@@ -130,25 +130,48 @@ def test_loop_stops_when_a_round_brings_no_new_chunks(monkeypatch):
     assert state["safe_answer"]  # partial grade still answers the safe part after the probe
 
 
-@pytest.mark.parametrize("draft, bad", [
-    ("In S1E1, they meet [S1E1].", True),                 # prose mention
-    ("They meet [S1E1]. Later, in S1E1 they argue.", True),
-    ("They meet [S1E1].", False),
-    ("They meet [S1E1, S1E1].", False),
+# Fake show, boundary 15 = "S2E5". Retrieved chunks: S1E1 and S2E5 (the boundary episode).
+BARE_CHUNKS = [{"label": "S1E1", "ep_index": 1, "title": "T1", "source_url": "u1"},
+               {"label": "S2E5", "ep_index": 15, "title": "T15", "source_url": "u15"}]
+
+
+def _verify(draft, outcome=False, chunks=BARE_CHUNKS):
+    return nodes.verify({"draft": draft, "show": SLUG, "boundary": 15, "boundary_label": "S2E5",
+                         "chunks": chunks, "asks_about_outcome": outcome, "revisions": 0})
+
+
+@pytest.mark.parametrize("draft", [
+    "As of S2E5, they are apart [S1E1].",
+    "They meet [S1E1]. Nothing has changed by S2E5.",   # boundary label anywhere
 ])
-def test_verify_rejects_unbracketed_episode_mentions(draft, bad):
-    chunks = [{"label": "S1E1", "ep_index": 1, "title": "T1", "source_url": ""}]
-    state = {"draft": draft, "show": SLUG, "boundary": 15, "boundary_label": "S2E5",
-             "chunks": chunks, "asks_about_outcome": False, "revisions": 0}
-    errors = nodes.verify(state)["verify_errors"]
-    assert any("without brackets" in e for e in errors) == bad
+def test_boundary_label_is_allowed_as_plain_text(draft):
+    out = _verify(draft, outcome=draft.startswith("As of"))
+    assert out["verify_errors"] == []
+    assert out["final"] == draft  # not wrapped, even though S2E5 is a retrieved chunk
+    assert not any("repaired" in line for line in out["trace"])
 
 
-def test_as_of_prefix_is_the_only_allowed_bare_label():
-    chunks = [{"label": "S1E1", "ep_index": 1, "title": "T1", "source_url": ""}]
-    base = {"show": SLUG, "boundary": 15, "boundary_label": "S2E5", "chunks": chunks,
-            "asks_about_outcome": True, "revisions": 0}
-    ok = nodes.verify(base | {"draft": "As of S2E5, they are apart [S1E1]."})
-    assert ok["verify_errors"] == []
-    bad = nodes.verify(base | {"draft": "As of S2E5, they are apart [S1E1], unlike S1E1."})
-    assert any("without brackets" in e for e in bad["verify_errors"])
+def test_bare_label_of_retrieved_safe_chunk_is_repaired():
+    out = _verify("In S1E1, they meet. Later S1E1 shows it again.")
+    assert out["verify_errors"] == []
+    assert out["final"] == "In [S1E1], they meet. Later [S1E1] shows it again."
+    assert out["citations"] == [{"label": "S1E1", "title": "T1", "source_url": "u1"}]
+    assert out["trace"].count("verify: repaired bare label S1E1") == 1
+
+
+@pytest.mark.parametrize("draft, bad_label", [
+    ("They meet [S1E1]. In S1E4 they argue.", "S1E4"),   # watched, but not retrieved
+    ("They meet [S1E1]. In S3E2 they marry.", "S3E2"),   # past the boundary
+])
+def test_bare_label_not_retrieved_or_future_is_still_an_error(draft, bad_label):
+    out = _verify(draft)
+    assert any(f'"{bad_label}" is mentioned without brackets' in e for e in out["verify_errors"])
+    assert not any("repaired" in line for line in out["trace"])
+
+
+def test_forged_future_chunk_is_never_repaired():
+    # Even if a future chunk somehow reached state["chunks"], repair must not bless it.
+    forged = BARE_CHUNKS + [{"label": "S3E2", "ep_index": 22, "title": "T", "source_url": ""}]
+    out = _verify("They meet [S1E1]. In S3E2 they marry.", chunks=forged)
+    assert any('"S3E2" is mentioned without brackets' in e for e in out["verify_errors"])
+    assert "[S3E2]" not in out["draft"]

@@ -158,9 +158,32 @@ def answer(state: State) -> dict:
                                      + (f" (revision {state['revisions']})" if errors else "")]}
 
 
+def repair_bare_labels(draft: str, by_label: dict, boundary: int, boundary_label: str):
+    """Wrap bare labels ("In S1E10, ...") in brackets when they are retrieved chunks
+    at or before the boundary. Returns (new_draft, repaired labels). The boundary
+    label stays plain text; any other bare label is left for verify to reject."""
+    repaired = []
+
+    def fix(m):
+        l = m.group(0)
+        # GUARDRAIL (G4): repair only what we could have cited legitimately.
+        if l != boundary_label and l in by_label and by_label[l]["ep_index"] <= boundary:
+            if l not in repaired:
+                repaired.append(l)
+            return f"[{l}]"
+        return l
+
+    # Odd parts are existing [...] groups: leave them alone, repair only the prose.
+    parts = re.split(r"(\[[^\]]*\])", draft)
+    parts = [p if i % 2 else LABEL_RE.sub(fix, p) for i, p in enumerate(parts)]
+    return "".join(parts), repaired
+
+
 def verify(state: State) -> dict:
     draft, boundary, label = state["draft"], state["boundary"], state["boundary_label"]
     by_label = {c["label"]: c for c in state["chunks"]}
+    draft, repaired = repair_bare_labels(draft, by_label, boundary, label)
+    trace = [f"verify: repaired bare label {l}" for l in repaired]
     cited = []
     for group in re.findall(r"\[([^\]]*)\]", draft):
         cited += [l for l in LABEL_RE.findall(group) if l not in cited]
@@ -183,20 +206,17 @@ def verify(state: State) -> dict:
             ok = False
         if not ok:
             errors.append(f"{l} is not an episode the viewer has watched")
-    # GUARDRAIL (G4): an episode named in the prose ("In S2E1, ...") must be a
-    # bracketed citation of a retrieved chunk, so every episode claim is checkable.
-    # Only exemption: the required "As of <progress label>," prefix.
+    # GUARDRAIL (G4): after repair, a bare label left in the prose is one we could
+    # not check against a retrieved chunk (not retrieved, or past the boundary).
+    # The viewer's own progress label is the only one allowed as plain text.
     prose = re.sub(r"\[[^\]]*\]", " ", draft)
-    as_of = f"as of {label}".lower()
-    if prose.lstrip().lower().startswith(as_of):
-        prose = prose.lstrip()[len(as_of):]
     for l in dict.fromkeys(LABEL_RE.findall(prose)):
-        errors.append(f'"{l}" is mentioned without brackets: cite it as [{l}] after the fact')
+        if l != label:
+            errors.append(f'"{l}" is mentioned without brackets: cite it as [{l}] after the fact')
     # Hard rule on outcome questions: the answer is framed at the viewer's progress.
     if state.get("asks_about_outcome") and not draft.lstrip().lower().startswith(f"as of {label}".lower()):
         errors.append(f'answer must start with "As of {label},"')
 
-    trace = []
     # Soft check: outcome-sounding phrasing is logged as eval data, not an error.
     # The real defence is G3's groundedness check (Dec 7).
     if state.get("asks_about_outcome"):
@@ -206,7 +226,7 @@ def verify(state: State) -> dict:
 
     if errors:
         revisions = state.get("revisions", 0) + 1
-        update = {"verify_errors": errors, "revisions": revisions,
+        update = {"draft": draft, "verify_errors": errors, "revisions": revisions,
                   "trace": trace + [f"verify: FAIL {errors}"]}
         if revisions > MAX_REVISIONS:
             update["error"] = f"verify: failed after {MAX_REVISIONS} revisions"
@@ -214,7 +234,7 @@ def verify(state: State) -> dict:
 
     citations = [{"label": l, "title": by_label[l]["title"], "source_url": by_label[l]["source_url"]}
                  for l in cited]
-    return {"verify_errors": [], "citations": citations, "final": draft,
+    return {"draft": draft, "verify_errors": [], "citations": citations, "final": draft,
             "safe_answer": {"text": draft, "citations": citations},
             "trace": trace + [f"verify: ok, cites {cited}"]}
 
