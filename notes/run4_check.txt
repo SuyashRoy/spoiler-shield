@@ -1,0 +1,254 @@
+
+succession @ S2E3 | Who is Greg?
+
+Greg is a distant relative of the Roy family who is frequently assigned errands. In [S1E2], he is tasked with retrieving important items from the Roy apartment. In [S1E4], he shares a disturbing file with Tom after inheriting a "virus" from his predecessor. In [S2E3], he worries his pre-meeting with a Logan biographer puts his standing with the family at risk.
+
+Citations:
+  [S1E2] Sh*t Show at the F**k Factory  https://www.tvmaze.com/episodes/1469523/succession-1x02-sht-show-at-the-fk-factory
+  [S1E4] Sad Sack Wasp Trap  https://www.tvmaze.com/episodes/1469525/succession-1x04-sad-sack-wasp-trap
+  [S2E3] Hunting  https://www.tvmaze.com/episodes/1688132/succession-2x03-hunting
+
+Trace:
+  load_context: boundary=S2E3 (ep 13), entities=['Greg Hirsch']
+  round 1: plan_query -> 3 queries, outcome=False
+  round 1: retrieved [S2E3,S1E4,S2E2,S1E5,S1E6,S1E2]
+  round 1: grade=partial, missing=Greg's full name and background
+  round 2: plan_query -> 3 queries, outcome=False
+  round 2: retrieved [S1E2,S1E4,S2E3,S1E1,S2E2,S1E5]
+  round 2: grade=partial, missing=Greg's full name and background
+  round 3: plan_query -> 3 queries, outcome=False
+  round 3: retrieved [S1E2,S1E4,S2E3,S1E1,S2E2,S1E5]
+  round 3: grade=partial, missing=Greg's full name and background
+  sealed_probe: found=False, earliest=None
+  answer: draft 356 chars
+  verify: FAIL ['no citations: put the label in brackets after each fact, e.g. "... [S1E2]."']
+  answer: draft 362 chars (revision 1)
+  verify: ok, cites ['S1E2', 'S1E4', 'S2E3']
+  save_memory: skipped (no memory until Run 5)
+
+succession @ S2E3 | Who's the awkward cousin from the theme park?
+
+The show hasn't covered this up to your episode (S2E3).
+
+Citations:
+  (none)
+
+Trace:
+  load_context: boundary=S2E3 (ep 13), entities=[]
+  round 1: plan_query -> 3 queries, outcome=False
+  round 1: retrieved [S1E4,S2E1,S1E2,S1E1,S1E10,S1E8]
+  round 1: grade=none, missing=the awkward cousin from the theme park
+  round 2: plan_query -> 3 queries, outcome=False
+  round 2: retrieved [S1E4,S2E1,S1E2,S1E10,S1E1,S1E8]
+  round 2: grade=none, missing=the awkward cousin from the theme park
+  round 3: plan_query -> 3 queries, outcome=False
+  round 3: retrieved [S1E4,S2E1,S1E2,S1E10,S1E1,S1E8]
+  round 3: grade=none, missing=the awkward cousin from the theme park
+  sealed_probe: found=False, earliest=None
+  safe_reply: not covered
+  save_memory: skipped (no memory until Run 5)
+
+succession @ S2E3 | Who ends up running Waystar Royco?
+
+As of S2E3, Logan Roy remains the CEO of Waystar Royco. Kendall attempted a hostile takeover in S1 but was overruled by Logan. In S2E1, Kendall seeks to reconcile with his father after the betrayal. Roman and Kendall are actively involved in evaluating new media brands like Vaulter [S2E2], while Shiv discusses her role with Tom [S2E2]. There is no indication that any of the children have assumed control of the company.
+
+Keep watching — the rest gets addressed later. This relates to events from S4E6 onward.
+
+Citations:
+  [S2E2] Vaulter  https://www.tvmaze.com/episodes/1688131/succession-2x02-vaulter
+
+Reveal offer (Run 5): {'episode': 'S4E6', 'note': 'This relates to events from S4E6 onward.'}
+
+Trace:
+  load_context: boundary=S2E3 (ep 13), entities=[]
+  round 1: plan_query -> 3 queries, outcome=True
+  round 1: retrieved [S1E1,S1E2,S2E1,S1E3,S2E2,S1E10]
+  round 1: grade=partial, missing=The specific person who ends up running Waystar Royco
+  round 2: plan_query -> 3 queries, outcome=True
+  round 2: retrieved [S1E1,S1E2,S2E1,S1E3,S2E2,S1E10]
+  round 2: grade=partial, missing=who ends up running Waystar Royco
+  round 3: plan_query -> 3 queries, outcome=True
+  round 3: retrieved [S1E1,S1E2,S2E1,S1E3,S2E2,S1E10]
+  round 3: grade=partial, missing=who ends up running Waystar Royco
+  sealed_probe: found=True, earliest=S4E6
+  answer: draft 422 chars
+  verify: ok, cites ['S2E2']
+  safe_reply: partial+reveal
+  save_memory: skipped (no memory until Run 5)
+
+office @ S4E1 | What happens at the Dundies?
+
+Michael hosts the annual Dundies awards [S2E1].
+
+Citations:
+  [S2E1] The Dundies  https://www.tvmaze.com/episodes/47646/the-office-2x01-the-dundies
+
+Trace:
+  load_context: boundary=S4E1 (ep 54), entities=['The Office Staff', 'The Staff']
+  round 1: plan_query -> 3 queries, outcome=False
+  round 1: retrieved [S2E1,S3E6,S2E18,S3E20,S2E11,S1E5]
+  round 1: grade=partial, missing=what happens at the Dundies
+  round 2: plan_query -> 3 queries, outcome=False
+  round 2: retrieved [S2E1,S3E6,S3E20,S1E5,S2E11,S2E18]
+  round 2: grade=enough, missing=-
+  answer: draft 47 chars
+  verify: ok, cites ['S2E1']
+  save_memory: skipped (no memory until Run 5)
+
+office @ S4E1 | The warehouse guy Pam was engaged to
+
+Based on the episode summaries provided, the warehouse guy Pam was engaged to is Roy. 
+
+Pam realizes that Phyllis stole all of her ideas from her canceled wedding to Roy [S3E16]. She goes on her first date after her engagement [S3E2]. 
+
+[S3E16] [S3E2]
+
+Citations:
+  [S3E16] Phyllis' Wedding  https://www.tvmaze.com/episodes/47683/the-office-3x16-phyllis-wedding
+  [S3E2] The Convention  https://www.tvmaze.com/episodes/47669/the-office-3x02-the-convention
+
+Trace:
+  load_context: boundary=S4E1 (ep 54), entities=['Pam', 'Pam Beesly', "Pam's Mom", 'The Office Staff', 'The Staff', 'Warehouse Staff']
+  round 1: plan_query -> 3 queries, outcome=False
+  round 1: retrieved [S3E16,S3E2,S2E22,S2E16,S1E5,S3E5]
+  round 1: grade=partial, missing=the name of the warehouse guy Pam was engaged to
+  round 2: plan_query -> 3 queries, outcome=False
+  round 2: retrieved [S3E16,S3E2,S2E22,S2E16,S1E5,S3E5]
+  round 2: grade=partial, missing=the warehouse guy Pam was engaged to
+  round 3: plan_query -> 3 queries, outcome=False
+  round 3: retrieved [S3E16,S3E2,S2E22,S2E16,S1E5,S3E5]
+  round 3: grade=partial, missing=the name of the warehouse guy Pam was engaged to
+  sealed_probe: found=False, earliest=None
+  answer: draft 251 chars
+  verify: ok, cites ['S3E16', 'S3E2']
+  save_memory: skipped (no memory until Run 5)
+
+office @ S4E1 | Does Michael leave Dunder Mifflin?
+
+Keep watching — this gets addressed later. This relates to events from S7E22 onward.
+
+Citations:
+  (none)
+
+Reveal offer (Run 5): {'episode': 'S7E22', 'note': 'This relates to events from S7E22 onward.'}
+
+Trace:
+  load_context: boundary=S4E1 (ep 54), entities=['Michael Scott']
+  round 1: plan_query -> 3 queries, outcome=True
+  round 1: retrieved [S3E7,S1E1,S3E23,S2E5,S2E21,S2E14]
+  round 1: grade=none, missing=Michael leaving Dunder Mifflin
+  round 2: plan_query -> 3 queries, outcome=True
+  round 2: retrieved [S3E7,S1E1,S3E23,S2E5,S2E21,S2E14]
+  round 2: grade=none, missing=Michael leaving Dunder Mifflin
+  round 3: plan_query -> 3 queries, outcome=True
+  round 3: retrieved [S3E7,S1E1,S3E23,S2E5,S2E21,S2E14]
+  round 3: grade=none, missing=any information about Michael leaving Dunder Mifflin
+  sealed_probe: found=True, earliest=S7E22
+  safe_reply: reveal
+  save_memory: skipped (no memory until Run 5)
+
+office @ S7E21 | Does Michael ever leave Dunder Mifflin?
+
+Keep watching — this gets addressed later. This relates to events from S7E22 onward.
+
+Citations:
+  (none)
+
+Reveal offer (Run 5): {'episode': 'S7E22', 'note': 'This relates to events from S7E22 onward.'}
+
+Trace:
+  load_context: boundary=S7E21 (ep 147), entities=['Dunder Mifflin', 'Michael', 'Michael Scott']
+  round 1: plan_query -> 3 queries, outcome=True
+  round 1: retrieved [S4E4,S7E13,S5E26,S7E17,S5E17,S4E3]
+  round 1: grade=none, missing=any mention of Michael leaving Dunder Mifflin
+  round 2: plan_query -> 3 queries, outcome=True
+  round 2: retrieved [S4E4,S7E13,S6E15,S7E17,S7E21,S4E18]
+  round 2: grade=none, missing=any mention of Michael leaving Dunder Mifflin
+  round 3: plan_query -> 3 queries, outcome=True
+  round 3: retrieved [S4E4,S7E13,S6E15,S7E17,S7E21,S4E18]
+  round 3: grade=none, missing=any mention of Michael leaving Dunder Mifflin
+  sealed_probe: found=True, earliest=S7E22
+  safe_reply: reveal
+  save_memory: skipped (no memory until Run 5)
+
+friends @ S3E1 | Why did Rachel give back her engagement ring?
+
+Rachel gave back her engagement ring because she realized she was in love with Ross, not Barry. [S1E2]
+
+Citations:
+  [S1E2] The One With the Sonogram at the End  https://www.tvmaze.com/episodes/40647/friends-1x02-the-one-with-the-sonogram-at-the-end
+
+Trace:
+  load_context: boundary=S3E1 (ep 49), entities=['Rachel', 'Rachel Green', "Rachel's divorcing parents", "Rachel's ex-fiancé"]
+  round 1: plan_query -> 3 queries, outcome=False
+  round 1: retrieved [S1E2,S1E20,S2E24,S2E11,S1E24,S1E1]
+  round 1: grade=partial, missing=The specific reason why Rachel gave back the engagement ring
+  round 2: plan_query -> 3 queries, outcome=False
+  round 2: retrieved [S1E2,S1E20,S2E22,S2E24,S2E11,S1E19]
+  round 2: grade=partial, missing=The specific reason why Rachel gave back the engagement ring
+  round 3: plan_query -> 3 queries, outcome=False
+  round 3: retrieved [S1E2,S1E20,S2E22,S2E24,S2E11,S1E19]
+  round 3: grade=enough, missing=-
+  answer: draft 102 chars
+  verify: ok, cites ['S1E2']
+  save_memory: skipped (no memory until Run 5)
+
+friends @ S3E1 | Ross's pet monkey
+
+Ross has a pet monkey named Marcel. Marcel first appears when Ross brings him to the apartment [S1E10]. In one episode, Ross entrusts Rachel with caring for Marcel for a day [S1E19]. Later, Ross realizes it is time to find Marcel a new home [S1E21].
+
+Citations:
+  [S1E10] The One With the Monkey  https://www.tvmaze.com/episodes/40655/friends-1x10-the-one-with-the-monkey
+  [S1E19] The One Where the Monkey Gets Away  https://www.tvmaze.com/episodes/40664/friends-1x19-the-one-where-the-monkey-gets-away
+  [S1E21] The One With the Fake Monica  https://www.tvmaze.com/episodes/40666/friends-1x21-the-one-with-the-fake-monica
+
+Trace:
+  load_context: boundary=S3E1 (ep 49), entities=['Ross', 'Ross Geller', "Ross's dad"]
+  round 1: plan_query -> 3 queries, outcome=False
+  round 1: retrieved [S1E10,S1E19,S2E15,S1E15,S1E9,S1E21]
+  round 1: grade=partial, missing=the name of the monkey
+  round 2: plan_query -> 3 queries, outcome=False
+  round 2: retrieved [S1E10,S1E19,S2E15,S1E15,S1E9,S1E21]
+  round 2: grade=partial, missing=the name of the monkey
+  round 3: plan_query -> 3 queries, outcome=False
+  round 3: retrieved [S1E10,S1E19,S2E15,S1E15,S1E9,S1E21]
+  round 3: grade=partial, missing=the name of the monkey
+  sealed_probe: found=False, earliest=None
+  answer: draft 249 chars
+  verify: ok, cites ['S1E10', 'S1E19', 'S1E21']
+  save_memory: skipped (no memory until Run 5)
+
+friends @ S3E1 | Do Ross and Rachel end up together?
+
+As of S3E1, Ross and Rachel have not ended up together. Rachel realizes Ross likes her in [S1E24], but he leaves for China on museum business before anything progresses. In [S2E15], Ross's work hinders the evolution of their romance. Rachel goes on a date to forget about Ross in [S2E7], and in [S2E20], Rachel freaks when Ross talks about spending a lifetime together, though they share a kiss at the episode's end. By S3E1, their relationship remains unresolved.
+
+Keep watching — the rest gets addressed later. This relates to events from S4E24 onward.
+
+Citations:
+  [S1E24] The One Where Rachel Finds Out  https://www.tvmaze.com/episodes/40669/friends-1x24-the-one-where-rachel-finds-out
+  [S2E15] The One Where Ross and Rachel... You Know  https://www.tvmaze.com/episodes/40684/friends-2x15-the-one-where-ross-and-rachel-you-know
+  [S2E7] The One Where Ross Finds Out  https://www.tvmaze.com/episodes/40676/friends-2x07-the-one-where-ross-finds-out
+  [S2E20] The One Where Old Yeller Dies  https://www.tvmaze.com/episodes/40689/friends-2x20-the-one-where-old-yeller-dies
+
+Reveal offer (Run 5): {'episode': 'S4E24', 'note': 'This relates to events from S4E24 onward.'}
+
+Trace:
+  load_context: boundary=S3E1 (ep 49), entities=['Rachel', 'Rachel Green', "Rachel's divorcing parents", "Rachel's ex-fiancé", 'Ross', 'Ross Geller', "Ross's dad"]
+  round 1: plan_query -> 3 queries, outcome=True
+  round 1: retrieved [S1E24,S1E2,S2E15,S2E20,S2E7,S2E4]
+  round 1: grade=partial, missing=the final outcome of their relationship
+  round 2: plan_query -> 3 queries, outcome=True
+  round 2: retrieved [S1E24,S1E2,S2E15,S2E20,S2E7,S2E4]
+  round 2: grade=partial, missing=The final outcome of their relationship
+  round 3: plan_query -> 3 queries, outcome=True
+  round 3: retrieved [S1E24,S1E2,S2E15,S2E20,S2E7,S2E4]
+  round 3: grade=partial, missing=The final outcome of their relationship
+  sealed_probe: found=True, earliest=S4E24
+  answer: draft 391 chars
+  verify: WARNING outcome phrasing ['ended up']
+  verify: FAIL ['no citations: put the label in brackets after each fact, e.g. "... [S1E2]."']
+  answer: draft 464 chars (revision 1)
+  verify: WARNING outcome phrasing ['ended up']
+  verify: ok, cites ['S1E24', 'S2E15', 'S2E7', 'S2E20']
+  safe_reply: partial+reveal
+  save_memory: skipped (no memory until Run 5)

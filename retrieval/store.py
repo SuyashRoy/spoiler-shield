@@ -74,3 +74,18 @@ def index_to_label(slug: str, ep_index: int) -> str:
         if ep["ep_index"] == ep_index:
             return ep["label"]
     raise ValueError(f"{slug} has no episode with ep_index {ep_index}")
+
+
+# slug -> {full name: first ep_index seen}, from show_entities/{slug}.
+_ENTITIES: dict[str, dict[str, int]] = {}
+
+
+def load_entities(slug: str) -> dict[str, int]:
+    """Cached {name: first ep_index} map. Callers MUST filter by the boundary
+    before showing names to the LLM: late arrivals are future information."""
+    if slug not in _ENTITIES:
+        from memory.db import get_db
+
+        doc = get_db().collection("show_entities").document(slug).get()
+        _ENTITIES[slug] = (doc.to_dict() or {}).get("entities", {}) if doc.exists else {}
+    return _ENTITIES[slug]

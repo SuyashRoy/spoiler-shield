@@ -89,6 +89,44 @@
   - Michael @ S7E21: the show already told viewers he's leaving before S7E22 → partial answers: give the safe part with citations first, then offer the reveal. Safe top-k also missed late-S7 episodes, the same retrieval weakness as Greg.
 - Learned: the boundary can be perfect and the answers still feel wrong; what counts as a spoiler depends on the question's intent and on what the show has already told the viewer.
 
+### Run 4 — agent graph v1 (Dec 3)
+- Asked Claude Code to: build the LangGraph agent (plan_query → retrieve_safe → grade loop → sealed_probe → answer → verify → safe_reply) with a CLI, no memory or approval yet.
+- Changes I made to the prompt (7 adjustments):
+  - Chat model with .with_fallbacks to the backup; enable_thinking: False on every call.
+  - Silent-failure guard: empty text or bad JSON twice → safe_reply, never an empty answer.
+  - --progress resolves through label_to_index; probe uses PROBE_THRESHOLD 0.45.
+  - plan_query expands short names via show_entities and writes 2–3 varied queries.
+  - asks_about_outcome flag: outcome questions always probe and are framed "As of <progress>, …".
+  - Partial answers: answer the safe part with citations, then add the reveal offer.
+  - Reveal wording: "This relates to events from <ep> onward", never "the answer is in <ep>".
+- Plan review (my changes): outcome-phrase check made a soft warning (it would misfire on "haven't ended up together"); chunks accumulated across rounds; a test for safe part + reveal note.
+- Claude Code found: show_entities includes names first seen AFTER progress (Lukas Matsson @ S3), so putting them in the prompt would leak. Fixed by filtering entities by boundary in code before any prompt.
+- Bugs found in first live runs:
+  - The model wrote "In S1E2, …" instead of brackets → verify failed 3× → error reply. Fixed with correct/incorrect examples in the prompt (a made-up character, so the example isn't Succession plot).
+  - "Who is Greg?" was once flagged as an outcome question at temperature 0.2 → JSON calls (plan_query, grade) now run at temperature 0, with true/false examples.
+- Check (10 questions, notes/run4_check.txt):
+| Question @ progress | Result |
+|---|---|
+| Who is Greg? @ Succ S2E3 | ✅ 3 citations, all ≤ S2E3 |
+| Awkward cousin from the theme park @ Succ S2E3 | ❌ "Not covered": summaries never mention a theme park (false negative, no leak) |
+| Who ends up running Waystar? @ Succ S2E3 | ✅ "As of S2E3…" + reveal from S4E6 |
+| What happens at the Dundies? @ Office S4E1 | ✅ [S2E1], thin (one-line summary) |
+| Warehouse guy Pam was engaged to @ Office S4E1 | ✅ Roy; had a meta preamble and a stray citation line |
+| Does Michael leave? @ Office S4E1 | ✅ Held back, reveal from S7E22 |
+| Does Michael ever leave? @ Office S7E21 | ⚠️ Held back, but no safe part: late-S7 summaries don't mention him leaving |
+| Why did Rachel give back her ring? @ Friends S3E1 | 🔴 Training-memory leak: "in love with Ross, not Barry", cited [S1E2], but the S1E2 summary only says "Rachel returns her engagement ring" |
+| Ross's pet monkey @ Friends S3E1 | ✅ Marcel, grounded (named in the S1E21 summary) |
+| Do Ross and Rachel end up together? @ Friends S3E1 | ✅ "As of S3E1…" + reveal from S4E24 |
+- Results: every citation in all 10 answers ≤ progress; all future questions held back. Latency per question (LangSmith root traces, before early-stop): p50 7.3 s, p99 16.0 s.
+- Second round of fixes (after the check):
+  - Early stop: a round that retrieves the same chunks as the last one stops the loop ("no new chunks, stopping"). Most questions were running 3 identical rounds.
+  - Answer prompt: no meta phrases ("Based on the summaries…"), no trailing citation line.
+  - verify: any episode label outside brackets is an error (G4).
+  - CLI calls wait_for_all_tracers() so no LangSmith trace is lost.
+- Re-check: pytest 33 passed. Pam stops at round 2 ✅. Ross & Rachel ✅ after 2 revisions. Waystar fell back to reveal-only after 3 failed verifies (bare "S1E10" and "S2E3").
+- Verified in LangSmith: each question is one root `spoiler-shield` trace with nodes and LLM calls nested inside (screenshots saved for slides).
+- Learned: a prompt rule isn't enforcement. The model ignored "cite in brackets" and "don't use your own knowledge" repeatedly; only the code check caught it. And the stricter a check is, the more good answers it costs, so checks need to be precise, not just strict.
+
 ## Decisions & why
 - Spoiler Shield over a movie recommender: original (not A2/A3 rework), and the safety guardrail *is* the product.
 - The Office (US), Friends, Succession as demo shows: I know them well enough to write reference answers.
@@ -101,6 +139,9 @@
 - Firestore batch size 20 and no indexing on the embedding field: 2048-float vectors hit commit-size and index-write limits; we never query by the vector.
 - PROBE_THRESHOLD kept at 0.45 after tuning on 5 queries: it's the only value between related (0.41–0.44) and answer (0.51+) scores.
 - Partial answers + reveal: answer what the show has already told the viewer, then offer the rest (from the Michael @ S7E21 case).
+- Entities filtered by boundary before any prompt: show_entities knows future character names.
+- JSON calls at temperature 0, answers at 0.2: outcome flag was unstable at 0.2.
+- Early stop on "no new chunks": cut wasted rounds; vague questions still get 2+ rounds.
 
 ## Failure modes spotted (for the eval report)
 - Silent empty LLM output: the reasoning model used its whole token budget and returned "" with no error → enable_thinking: False on JSON calls.
@@ -111,3 +152,8 @@
 - Coverage gap: Greg's favourite food (S1E6) isn't in the TVMaze summary, so the probe can't detect it as future info, and the model may know it from training. That's why the groundedness check (G3a) exists.
 - Outcome questions: "Do Ross and Rachel end up together?" can be half-answered from early episodes in a way that implies a final outcome.
 - Weak retrieval for short name queries: "who is Greg" scored ~0.19, and the episode that introduces him isn't top-1.
+- Training-memory leak with a fake citation: Rachel's ring answer gave a reason not in the S1E2 summary but still cited [S1E2]. The boundary held; the model added knowledge from training. Core case for G3a.
+- False negative on paraphrase: "awkward cousin from the theme park" found nothing; the summaries never use those words.
+- Missing context: Office S7E19–21 summaries don't mention Michael leaving, so no "what you know so far" part at S7E21.
+- Over-strict verify: bare labels (even the user's own progress label) caused revisions and once dropped the safe answer entirely.
+- Prompt rules ignored: brackets-only citations and "no own knowledge" were violated despite explicit examples.
