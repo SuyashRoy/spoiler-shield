@@ -18,6 +18,9 @@ Hard rules
 - In-process caches are fine; Firestore is the system of record.
 - Keep it simple: no new dependencies, classes or abstractions beyond what the
   task needs. Ask before adding a library.
+- NIM chat calls that must return JSON or short output use
+  enable_thinking: False. The model otherwise spends its whole token budget
+  on reasoning and returns an empty string with no error.
 - Short docstring on every module. Code adapted from the web gets
   "# Adapted from <url> — <reason>".
 
