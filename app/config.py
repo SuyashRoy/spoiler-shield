@@ -45,6 +45,8 @@ NIM_BASE_URL = os.getenv("NIM_BASE_URL") or None  # None -> NIM's default endpoi
 FIRESTORE_DATABASE = os.getenv("FIRESTORE_DATABASE") or None  # None -> "(default)" database
 
 # Minimum cosine score for the sealed probe (G2) to count a future episode as a match.
+# 0.45 is a PLACEHOLDER guessed for a different embedding model; tune it with
+# `python -m retrieval.debug ... --scores` (Run 3 Check) and set it in .env.
 PROBE_THRESHOLD = float(os.getenv("PROBE_THRESHOLD") or 0.45)
 
 # TVMaze IDs are pinned: a name search for "The Office" can return a remake.

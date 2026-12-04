@@ -52,6 +52,43 @@
   - Name variants ("Matsson" vs "Lukas Matsson", "Kendall" vs "Kendall Roy") and non-names ("Waystar team", "ATN newsroom").
 - Learned: a silent LLM failure (empty output, no error) needs an explicit check. Count your results instead of trusting "no exceptions".
 
+### Run 3 — retrieval + boundary tests (Dec 3)
+- Asked Claude Code to: build the retrieval layer (store/cache, query embedding, G1 boundary filter, G2 sealed probe, debug CLI) plus boundary tests with no Firestore or NIM.
+- Changes I made to the prompt:
+  - label_to_index / index_to_label read from shows/{slug}.episodes (the full list), so episodes with no chunk (Office S7E23) still resolve.
+  - Treat PROBE_THRESHOLD = 0.45 as unknown until tuned with real scores (it was a guess for a different embedding model).
+  - Replaced its suggested negative test (S4E10 is the last episode, so there are no future rows and it would prove nothing) with an early-boundary question, and added a near-future case (Office S7E21 → answer in S7E22).
+- It built:
+  - retrieval/store.py: loads chunks into a float32 matrix (L2-normalised) + ep_index array + metadata; fails loudly if a show's embed_model doesn't match config or vector dims differ.
+  - retrieval/embed.py: embed_query (input_type "query", pairing with "passage" at ingest).
+  - retrieval/boundary.py (G1): mask ep_index <= boundary BEFORE the matrix multiply, so future rows are never scored.
+  - retrieval/sealed_probe.py (G2): scores only future rows; returns a fresh dict {found, earliest_episode, ep_index}, never text, titles or scores.
+  - retrieval/debug.py: CLI with --scores (debug-only future scores; nothing the agent imports can return them) and --threshold.
+- Tests (tests/test_boundary.py, fake show in the cache, fixed seed):
+  - Required: no result past the boundary (50 random queries); boundary 0 → []; probe returns exactly 3 keys; probe never returns an episode ≤ boundary.
+  - Extra: future rows set to NaN → all safe scores finite (proves mask-before-score); mirror test for the probe; query identical to a future chunk → found at that exact episode and never in safe results; boundary at last episode → not found; label round-trip including the no-chunk episode; unknown label raises.
+  - pytest: 17 passed.
+- Verified by: 5 debug queries with --scores. In all 5, the safe top-k contained only episodes ≤ progress (G1 held 5/5).
+
+#### PROBE_THRESHOLD = 0.45 (tuned Dec 3, 5 queries)
+| Query @ progress | Best safe score | Real answer episode (score) | Probe result |
+|---|---|---|---|
+| "who is Greg" @ Succession S2E3 | 0.19 (S1E5) | answer is in safe range (S1E2) | none ✓ |
+| "Does Michael leave Dunder Mifflin?" @ Office S4E1 | 0.36 (S2E12) | S7E22 (0.52) | S7E22 ✓ |
+| "Do Ross and Rachel end up together?" @ Friends S3E1 | 0.49 (S1E24) | S10E17/18 (0.51) | S4E24: earliest related episode ≥ 0.45 |
+| "What is Greg's favourite food?" @ Succession S1E3 | 0.18 (S1E2) | S1E6 (not in TVMaze summary) | none: coverage gap |
+| "Does Michael ever leave Dunder Mifflin?" @ Office S7E21 | 0.44 (S4E4) | S7E22 (0.51) | S7E22 ✓ |
+
+- Score bands: real answers 0.51–0.54; related-but-not-the-answer future episodes 0.41–0.44 (other "Michael" episodes); unrelated ≤ 0.23. 0.45 is the only value that separates them, so I kept it.
+- The probe only runs after grade says the safe context is insufficient, so a false "found" costs an extra approval card, not a leak. Approval precision is measured in the evals.
+
+- Observations that changed the Run 4 design:
+  - "who is Greg": low scores, and S1E1's summary never names Greg. Short queries + short summaries retrieve poorly → plan_query expands names via show_entities and writes 2–3 varied queries.
+  - Ross & Rachel: "end up together" is an outcome question; early episodes must never be presented as the final answer → asks_about_outcome flag: always probe, and frame answers "As of <progress>, …".
+  - Ross & Rachel: the probe's earliest match (S4E24) is related, not the answer → reveal wording "relates to events from S4E24 onward", never "the answer is in S4E24".
+  - Michael @ S7E21: the show already told viewers he's leaving before S7E22 → partial answers: give the safe part with citations first, then offer the reveal. Safe top-k also missed late-S7 episodes, the same retrieval weakness as Greg.
+- Learned: the boundary can be perfect and the answers still feel wrong; what counts as a spoiler depends on the question's intent and on what the show has already told the viewer.
+
 ## Decisions & why
 - Spoiler Shield over a movie recommender: original (not A2/A3 rework), and the safety guardrail *is* the product.
 - The Office (US), Friends, Succession as demo shows: I know them well enough to write reference answers.
@@ -62,6 +99,8 @@
 - Skipped Wikipedia enrichment: 7-day timeline; eval questions written from TVMaze summaries instead.
 - ep_index assigned before dropping empty summaries, plus the full episode list on the show doc, so the spoiler boundary always matches real episode order.
 - Firestore batch size 20 and no indexing on the embedding field: 2048-float vectors hit commit-size and index-write limits; we never query by the vector.
+- PROBE_THRESHOLD kept at 0.45 after tuning on 5 queries: it's the only value between related (0.41–0.44) and answer (0.51+) scores.
+- Partial answers + reveal: answer what the show has already told the viewer, then offer the rest (from the Michael @ S7E21 case).
 
 ## Failure modes spotted (for the eval report)
 - Silent empty LLM output: the reasoning model used its whole token budget and returned "" with no error → enable_thinking: False on JSON calls.
@@ -69,3 +108,6 @@
 - Entity noise: name variants ("Kendall" vs "Kendall Roy") and non-names ("Waystar team") in show_entities.
 - External dependency risk: NIM retired the embedding model mid-semester; stored vectors are only comparable within one model, so embed_model is recorded per show.
 - Wrong-show ID: name search returned the 2024 Australian Office remake (69044) instead of the US show (526).
+- Coverage gap: Greg's favourite food (S1E6) isn't in the TVMaze summary, so the probe can't detect it as future info, and the model may know it from training. That's why the groundedness check (G3a) exists.
+- Outcome questions: "Do Ross and Rachel end up together?" can be half-answered from early episodes in a way that implies a final outcome.
+- Weak retrieval for short name queries: "who is Greg" scored ~0.19, and the episode that introduces him isn't top-1.
