@@ -27,6 +27,10 @@ MAX_ENTITIES = 10
 
 GRADE_RANK = {"none": 0, "partial": 1, "enough": 2}
 LABEL_RE = re.compile(r"S\d+E\d+")
+# Citations lumped at the end: a comma list "... [S1E1], [S1E2], [S2E1]." or a
+# last line holding only citations. "fact [S1E1] [S1E2]." is NOT a lump.
+TRAILING_CITES_RE = re.compile(
+    r"\s*(?:\[[^\]]*\]\s*[,;]\s*)+\[[^\]]*\]\.?\s*$|\n\s*(?:\[[^\]]*\][\s,;.]*)+$")
 OUTCOME_PHRASES = re.compile(
     r"\b(end(s|ed)? up|eventually|in the end|ultimately|finally|for good|by the end)\b", re.I)
 
@@ -115,32 +119,52 @@ def plan_query(state: State) -> dict:
     return update
 
 
+def _top_chunks(slug: str, vecs: list, boundary: int, after: int, k: int, seed=()) -> list:
+    """Best-scoring k chunks over all query vectors (merged with `seed`)."""
+    best = {c["chunk_id"]: c for c in seed}
+    for vec in vecs:
+        # GUARDRAIL G1: the ONLY source of episode text for the LLM. Rows outside
+        # (after, boundary] are masked out before scoring inside g1_retrieve.
+        for c in g1_retrieve(slug, vec, boundary, k=k, after=after):
+            if c["chunk_id"] not in best or c["score"] > best[c["chunk_id"]]["score"]:
+                best[c["chunk_id"]] = c
+    return sorted(best.values(), key=lambda c: -c["score"])[:k]
+
+
 def retrieve_safe(state: State) -> dict:
     slug, boundary = state["show"], _eff_boundary(state)
     # GUARDRAIL (G6): the lower bound (future-only search) is used ONLY when
     # reveal_boundary is set. Only approval sets it, after {"reveal": True} from
     # graph.resume; load_context resets it to None at the start of every run.
     after = state["boundary"] if state.get("reveal_boundary") else 0
-    found = []
-    for q in state["queries"]:
-        # GUARDRAIL G1: the ONLY source of episode text for the LLM. Rows past
-        # the boundary are masked out before scoring inside g1_retrieve.
-        found += g1_retrieve(slug, embed_query(q), boundary, k=TOP_K, after=after)
+    vecs = [embed_query(q) for q in state["queries"]]
 
-    # Merge with earlier rounds so a later rewrite can't drop a good round-1 chunk.
-    # top6(old top6 ∪ new) == top6(all rounds' results): anything dropped earlier
-    # already had 6 better chunks above it.
-    best = {c["chunk_id"]: c for c in state.get("chunks", [])}
-    for c in found:
-        if c["chunk_id"] not in best or c["score"] > best[c["chunk_id"]]["score"]:
-            best[c["chunk_id"]] = c
-    chunks = sorted(best.values(), key=lambda c: -c["score"])[:TOP_K]
+    if after:
+        trace = ""
+        if state.get("asks_about_outcome"):
+            # Outcome reveal: the ending is often not the best-scoring match, so
+            # take the top 3 future chunks PLUS the top 3 from the final season.
+            final_after = max(after, store.final_season_start(slug) - 1)
+            top = _top_chunks(slug, vecs, boundary, after, 3)
+            final = _top_chunks(slug, vecs, boundary, final_after, 3)
+            chunks = list({c["chunk_id"]: c for c in top + final}.values())
+            trace = f" = top [{','.join(c['label'] for c in top)}] + final season " \
+                    f"[{','.join(c['label'] for c in final)}]"
+        else:
+            chunks = _top_chunks(slug, vecs, boundary, after, TOP_K)
+        # Episode order, so the answer reads the latest events last.
+        chunks.sort(key=lambda c: c["ep_index"])
+    else:
+        # Merge with earlier rounds so a later rewrite can't drop a good round-1 chunk.
+        # top6(old top6 ∪ new) == top6(all rounds' results): anything dropped earlier
+        # already had 6 better chunks above it.
+        chunks = _top_chunks(slug, vecs, boundary, 0, TOP_K, seed=state.get("chunks", []))
     # Defence in depth: G1 already guarantees this; fail loudly if it ever breaks.
     assert all(after < c["ep_index"] <= boundary for c in chunks), "G1 violated: chunk out of range"
     labels = ",".join(c["label"] for c in chunks)
     if after:
         return {"chunks": chunks, "stalled": False,
-                "trace": [f"reveal: retrieved [{labels}] (eps {after + 1}..{boundary})"]}
+                "trace": [f"reveal: retrieved [{labels}] (eps {after + 1}..{boundary}){trace}"]}
     trace = [f"round {state['round']}: retrieved [{labels}]"]
     # Same chunk IDs as last round = no new info: grading them again can't help.
     stalled = state["round"] > 1 and \
@@ -191,6 +215,7 @@ def answer(state: State) -> dict:
         # safe part (watched episodes) is already in safe_answer and shown first.
         prompt = prompts.REVEAL_PROMPT.format(
             show_name=_show_name(state), boundary_label=label, question=state["question"],
+            outcome_rule=prompts.REVEAL_OUTCOME_RULE if state.get("asks_about_outcome") else "",
             revision_note=revision_note, chunks=_chunks_block(state["chunks"]))
     else:
         prompt = prompts.ANSWER_PROMPT.format(
@@ -236,11 +261,22 @@ def verify(state: State) -> dict:
     by_label = {c["label"]: c for c in state["chunks"]}
     draft, repaired = repair_bare_labels(draft, by_label, boundary, label)
     trace = [f"verify: repaired bare label {l}" for l in repaired]
+    errors = []
+    # Lumped citations at the end: drop them if every label is also cited inline
+    # (nothing lost), otherwise ask for inline citations.
+    lump = TRAILING_CITES_RE.search(draft)
+    if lump:
+        body = draft[:lump.start()]
+        inline = set(LABEL_RE.findall(body))
+        if set(LABEL_RE.findall(lump.group(0))) <= inline:
+            draft = body.rstrip() + ("" if body.rstrip().endswith((".", "!", "?")) else ".")
+            trace.append("verify: dropped trailing citation list")
+        else:
+            errors.append("citations lumped at the end: cite each fact right after it, inline")
     cited = []
     for group in re.findall(r"\[([^\]]*)\]", draft):
         cited += [l for l in LABEL_RE.findall(group) if l not in cited]
 
-    errors = []
     if not cited:
         errors.append('no citations: put the label in brackets after each fact, e.g. "... [S1E2]."')
     for l in cited:
@@ -268,6 +304,15 @@ def verify(state: State) -> dict:
     # Hard rule on outcome questions: the answer is framed at the viewer's progress.
     if state.get("asks_about_outcome") and not revealed and not draft.lstrip().lower().startswith(f"as of {label}".lower()):
         errors.append(f'answer must start with "As of {label},"')
+
+    # Soft check (trace warning only): an outcome reveal should lead with the final
+    # state, citing the latest episode it cites. NOT an error: as an error it pushed
+    # the model to pin unsupported outcome claims on the finale's citation.
+    if revealed and state.get("asks_about_outcome") and cited and all(l in by_label for l in cited):
+        latest = max(cited, key=lambda l: by_label[l]["ep_index"])
+        first = re.split(r"(?<=[.!?])\s", draft.strip(), maxsplit=1)[0]
+        if latest not in first:
+            trace.append(f"verify: WARNING reveal does not lead with latest cited episode [{latest}]")
 
     # Soft check: outcome-sounding phrasing is logged as eval data, not an error.
     # The real defence is G3's groundedness check (Dec 7).
@@ -318,7 +363,8 @@ def approval(state: State) -> dict:
     # Full reveal for THIS answer only: the probe's earliest match is often only
     # related, the real answer can be much later. Progress is never written.
     last = store.last_index(state["show"])
-    return {"reveal_boundary": last, "chunks": [], "verify_errors": [], "revisions": 0,
+    # error is cleared: the safe part may have failed, the reveal gets a fresh try.
+    return {"reveal_boundary": last, "chunks": [], "verify_errors": [], "revisions": 0, "error": None,
             "queries": [state["question"]] + (state.get("queries") or []),
             "trace": [f"approval: reveal ({where}) -> reveal_boundary=ep {last}"]}
 
@@ -404,13 +450,21 @@ def route_after_probe(state: State) -> str:
     return "approval" if state["probe"].get("found") else "safe_reply"
 
 
+def _after_failure(state: State) -> str:
+    """The safe part failed (LLM error or verify gave up). If the probe found the
+    topic later, still offer the reveal (approval shows no safe text)."""
+    if not state.get("reveal_boundary") and (state.get("probe") or {}).get("found"):
+        return "approval"
+    return "safe_reply"
+
+
 def route_after_answer(state: State) -> str:
-    return "safe_reply" if state.get("error") else "verify"
+    return _after_failure(state) if state.get("error") else "verify"
 
 
 def route_after_verify(state: State) -> str:
     if state.get("error"):
-        return "safe_reply"
+        return _after_failure(state)
     if state["verify_errors"]:
         return "answer"
     if state.get("reveal_boundary"):

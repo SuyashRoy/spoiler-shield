@@ -134,6 +134,24 @@
 - Found: in Waystar run 1, a final "none" grade overwrote an earlier "partial" with near-identical chunks → reveal-only reply. To fix in Run 5 (keep the best grade across rounds).
 - Still open (G3, Dec 7): uncited claims pass verify ("Kendall's takeover attempt in S1"; season refs like "S1" don't match the label pattern).
 
+### Run 5 — memory + approval (Dec 4)
+- Asked Claude Code to: add user memory (progress, prefs, history, reveals), the approval interrupt, durable checkpoints, and a CLI with ask/resume/progress/prefs.
+- My changes to the prompt: keep best grade across rounds; full-show reveal for one answer; revealed answers stored as a history marker only; strict/mild tolerance; progress set via CLI only (agent has no write tool).
+- Plan decisions: strict mode hides the episode and distance on the approval card; drop history turns past current progress.
+- Checkpointer: FirestoreSaver (langgraph-checkpoint-firestore 0.4.0) worked with langgraph 1.2.25 in ~10 min, no fallback needed. Quirks fixed: it ignored FIRESTORE_DATABASE; a finished thread could be resumed again (resume() now refuses threads not waiting at approval).
+- First reveal was weak ("not stated who runs Waystar"): whole-show retrieval let watched episodes crowd out late ones → reveal now searches only past-progress episodes.
+- Check (user u_8631fe5e7d620ffd, Succession @ S2E3):
+  - ask → strict card "The answer goes past your progress. Reveal?" + safe part ✓
+  - resume no (separate process) → "I can't answer the rest without going past your progress." ✓
+  - resume yes → reveal retrieved eps 14..39, revealed=True, reveals doc written, progress still S2E3 ✓
+  - "Who is Greg?" afterwards → history 2 turns loaded, no spoiler text in answer or plan_query input ✓
+  - G6: resuming my thread as "someoneelse" → PermissionError ✓
+  - Mild mode: <result>
+- Found: revealed answer was WRONG for an outcome question: "Kendall Roy takes over" (true at S4E6, but the finale has Tom as CEO). The finale was never retrieved; similarity ranking doesn't know "ends up" means the latest events → Run 5.1.
+- Known limitation: checkpoints hold full state, including future text after a reveal; protected by the G6 ownership check, never read back into prompts.
+- Tests: <n> passing.
+- Learned: "spoiler-safe" isn't enough. A reveal the user asked for must also be *correct*, and outcome questions need retrieval that respects time, not just similarity.
+
 ## Decisions & why
 - Spoiler Shield over a movie recommender: original (not A2/A3 rework), and the safety guardrail *is* the product.
 - The Office (US), Friends, Succession as demo shows: I know them well enough to write reference answers.
@@ -164,3 +182,4 @@
 - Missing context: Office S7E19–21 summaries don't mention Michael leaving, so no "what you know so far" part at S7E21.
 - Over-strict verify: bare labels (even the user's own progress label) caused revisions and once dropped the safe answer entirely.
 - Prompt rules ignored: brackets-only citations and "no own knowledge" were violated despite explicit examples.
+- Wrong outcome on reveal: similarity ranking surfaced a mid-season state (S4E6 "co-CEO") instead of the finale.

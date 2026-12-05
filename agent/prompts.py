@@ -70,12 +70,18 @@ Rules:
 - Do not use your own knowledge of the show. If the summaries don't settle the
   question, say what they do show.
 - No meta phrases such as "Based on the summaries provided".
-{revision_note}
+- Citations go inline only. Do not end with a list of citations.
+{outcome_rule}{revision_note}
 Question: {question}
 
 {chunks}
 
 Answer in at most 120 words."""
+
+REVEAL_OUTCOME_RULE = """- The summaries are in episode order: the last ones are the latest events.
+  Your FIRST sentence states the final state, as of the latest summary that
+  addresses the question, and cites that latest episode. Earlier steps come after.
+"""
 
 OUTCOME_RULE = """- This question asks about an eventual outcome. Start your answer with
   "As of {boundary_label}," and describe only where things stand at that point.

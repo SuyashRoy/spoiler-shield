@@ -10,6 +10,7 @@ progress/prefs call memory.user_store directly; the agent has no tool for them.
 """
 
 import argparse
+import sys
 
 
 def _print_result(state: dict, user: str) -> None:
@@ -67,7 +68,17 @@ def main() -> None:
     res.add_argument("--thread", required=True)
     res.add_argument("--reveal", required=True, choices=["yes", "no"])
     args = parser.parse_args()
+    try:
+        _dispatch(args)
+    except (PermissionError, ValueError) as e:
+        # Expected refusals (another user's thread, no progress set, bad label,
+        # thread not waiting): one clean line for logs and the video, no traceback.
+        kind = "denied" if isinstance(e, PermissionError) else "error"
+        print(f"{kind}: {e}", file=sys.stderr)
+        sys.exit(1)
 
+
+def _dispatch(args) -> None:
     from memory import user_store
     user_id = user_store.get_or_create_user(args.user)
 

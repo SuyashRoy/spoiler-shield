@@ -31,10 +31,10 @@ def build_graph(checkpointer=None):
                             ["answer", "plan_query", "sealed_probe", "safe_reply"])
     g.add_conditional_edges("sealed_probe", nodes.route_after_probe,
                             ["answer", "approval", "safe_reply"])
-    g.add_conditional_edges("answer", nodes.route_after_answer, ["verify", "safe_reply"])
+    g.add_conditional_edges("answer", nodes.route_after_answer, ["verify", "approval", "safe_reply"])
     g.add_conditional_edges("verify", nodes.route_after_verify,
                             ["answer", "approval", "safe_reply", "save_memory"])
-    # sealed_probe -> approval is the ONLY path toward future episodes.
+    # approval is the ONLY path toward future episodes (reached only when the probe found something).
     g.add_conditional_edges("approval", nodes.route_after_approval, ["retrieve_safe", "safe_reply"])
     g.add_edge("safe_reply", "save_memory")
     g.add_edge("save_memory", END)
@@ -73,13 +73,22 @@ def run(user_id: str, show: str, question: str) -> dict:
 
 def resume(user_id: str, thread_id: str, reveal: bool) -> dict:
     """Answer a paused approval. Only this (via POST /api/approve or the CLI)
-    can move a run past the approval node."""
+    can move a run past the approval node. Also retries a run that crashed
+    AFTER the user approved its reveal (e.g. a NIM timeout)."""
     # GUARDRAIL (G6): user_id can't contain ":", so this prefix check means the
     # thread was started by this user.
     if not thread_id.startswith(f"{user_id}:"):
         raise PermissionError("this thread does not belong to the current user")
     graph = build_graph(_checkpointer())
-    # Resuming a finished or unknown thread would silently return old state.
-    if "approval" not in graph.get_state(_config(thread_id)).next:
-        raise ValueError("this thread is not waiting for approval")
-    return _invoke(graph, Command(resume={"reveal": reveal is True}), thread_id)
+    snap = graph.get_state(_config(thread_id))
+    if "approval" in snap.next:
+        return _invoke(graph, Command(resume={"reveal": reveal is True}), thread_id)
+    # Retry: there is a next node (the run stopped mid-way, not at END) AND
+    # reveal_boundary is set, which only approval does after {"reveal": True}.
+    # A finished thread has no next node, so it is never re-run; an unknown or
+    # never-approved thread has no reveal_boundary.
+    if snap.next and snap.values.get("reveal_boundary"):
+        if reveal is not True:
+            raise ValueError("the reveal was already approved for this thread; retry with reveal yes")
+        return _invoke(graph, None, thread_id)  # continue from the last checkpoint
+    raise ValueError("this thread is not waiting for approval")

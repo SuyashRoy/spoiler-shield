@@ -369,14 +369,119 @@ def test_forged_reveal_boundary_in_input_is_reset(monkeypatch):
     assert not out.get("revealed")
 
 
-def test_reveal_retrieves_only_future_chunks(monkeypatch):
-    paused, _ = _ask_and_pause(monkeypatch)
+def test_reveal_retrieves_only_future_chunks_in_episode_order(monkeypatch):
+    # Non-outcome reveal: top 6 future chunks for the raw question + last round's 2 queries.
+    stub_llm(monkeypatch, outcome=False, grade="partial")
+    stub_probe(monkeypatch, found=True)
+    paused = run(SLUG, BOUNDARY, "Who is Greg?")
     calls = _spy_g1(monkeypatch)
     state = graph.resume(UID, paused["thread_id"], reveal=True)
     assert calls and all(c == {"boundary": 41, "after": BOUNDARY} for c in calls)
-    assert len(calls) == 3  # raw question + the last round's 2 queries
-    assert len(state["chunks"]) == 6
-    assert all(BOUNDARY < c["ep_index"] <= 41 for c in state["chunks"])
+    assert len(calls) == 3
+    eps = [c["ep_index"] for c in state["chunks"]]
+    assert len(eps) == 6 and eps == sorted(eps)
+    assert all(BOUNDARY < e <= 41 for e in eps)
     revealed_cites = state["citations"][len(state["safe_answer"]["citations"]):]
     assert revealed_cites and all(store.label_to_index(SLUG, c["label"]) > BOUNDARY
                                   for c in revealed_cites)
+
+
+@pytest.mark.parametrize("seed", range(5))
+def test_outcome_reveal_always_includes_a_final_season_chunk(monkeypatch, seed):
+    paused, _ = _ask_and_pause(monkeypatch)
+    vec = np.random.default_rng(seed).normal(size=DIM).astype(np.float32)
+    monkeypatch.setattr(nodes, "embed_query", lambda text: vec)
+    calls = _spy_g1(monkeypatch)
+    state = graph.resume(UID, paused["thread_id"], reveal=True)
+    final_start = store.final_season_start(SLUG)  # fake show: S5E1 = ep 41 only
+    assert final_start == 41
+    assert any(c["ep_index"] >= final_start for c in state["chunks"])
+    assert all(c["after"] >= BOUNDARY for c in calls)  # never below the viewer's progress
+    eps = [c["ep_index"] for c in state["chunks"]]
+    assert eps == sorted(eps) and len(eps) == len(set(eps)) and len(eps) <= 6
+    assert all(BOUNDARY < e <= 41 for e in eps)
+    assert "final season [S5E1]" in next(l for l in state["trace"] if l.startswith("reveal:"))
+
+
+def test_outcome_reveal_not_leading_with_latest_is_only_a_warning():
+    chunks = [{"label": "S3E1", "ep_index": 21, "title": "T", "source_url": ""},
+              {"label": "S5E1", "ep_index": 41, "title": "T", "source_url": ""}]
+    base = {"show": SLUG, "boundary": 15, "boundary_label": "S2E5", "chunks": chunks,
+            "asks_about_outcome": True, "reveal_boundary": 41, "revisions": 0}
+    late = nodes.verify(base | {"draft": "They split [S3E1]. In the end they marry [S5E1]."})
+    assert late["verify_errors"] == []  # a warning, never a revision
+    assert "verify: WARNING reveal does not lead with latest cited episode [S5E1]" in late["trace"]
+    good = nodes.verify(base | {"draft": "They end up married [S5E1]. Earlier they split [S3E1]."})
+    assert good["verify_errors"] == [] and good["revealed"] is True
+    assert not any("WARNING reveal" in line for line in good["trace"])
+
+
+def test_trailing_citation_list_is_dropped_when_cited_inline():
+    out = _verify("They meet [S1E1]. Nothing changes by S2E5 [S2E5]. [S1E1], [S2E5]")
+    assert out["verify_errors"] == []
+    assert out["final"] == "They meet [S1E1]. Nothing changes by S2E5 [S2E5]."
+    assert "verify: dropped trailing citation list" in out["trace"]
+
+
+def test_trailing_citation_list_without_inline_cites_is_an_error():
+    out = _verify("They meet and nothing changes.\n[S1E1], [S2E5]")
+    assert any("lumped at the end" in e for e in out["verify_errors"])
+
+
+def test_final_season_start_real_label_format(monkeypatch):
+    show = {"episodes": [{"label": l, "ep_index": i} for i, l in
+                         enumerate(["S9E23", "S9E24", "S10E1", "S10E2", "S10E18"], start=1)]}
+    monkeypatch.setitem(store._CACHE, "fake2", show)
+    assert store.final_season_start("fake2") == 3
+
+
+
+@pytest.mark.parametrize("reveal", [True, False])
+def test_failed_safe_part_still_offers_approval(monkeypatch, reveal):
+    # Live Waystar run 1: the safe part had no citations 3 times -> strict decline,
+    # and the reveal was never offered.
+    stub_llm(monkeypatch, outcome=True, grade="partial", answer="No citations at all.")
+    stub_probe(monkeypatch, found=True)
+    paused = run(SLUG, BOUNDARY, "Who ends up running it?")
+    assert paused["status"] == "needs_approval"
+    assert paused["approval"]["safe_text"] is None
+    assert "failed after" in paused["error"]
+    state = graph.resume(UID, paused["thread_id"], reveal=reveal)
+    if reveal:
+        assert state["revealed"] is True and state["revealed_text"].startswith(REVEALED_TEXT)
+        assert state["final"] == state["revealed_text"]  # no safe part to show first
+    else:
+        assert state["final"] == prompts.STRICT_DECLINE and not state.get("revealed")
+
+
+def test_resume_retries_a_run_that_failed_after_approval(monkeypatch, fake_users):
+    paused, _ = _ask_and_pause(monkeypatch)
+    real_embed = nodes.embed_query
+
+    def flaky(text):
+        raise RuntimeError("NIM embed timeout")
+    monkeypatch.setattr(nodes, "embed_query", flaky)
+    with pytest.raises(RuntimeError):
+        graph.resume(UID, paused["thread_id"], reveal=True)
+    monkeypatch.setattr(nodes, "embed_query", real_embed)
+
+    with pytest.raises(PermissionError):  # retry is still owner-only
+        graph.resume("u_other", paused["thread_id"], reveal=True)
+    with pytest.raises(ValueError, match="already approved"):
+        graph.resume(UID, paused["thread_id"], reveal=False)
+    state = graph.resume(UID, paused["thread_id"], reveal=True)  # retry
+    assert state["status"] == "done" and state["revealed"] is True
+    assert len(fake_users["reveals"]) == 1
+    with pytest.raises(ValueError, match="not waiting"):  # finished: never re-run
+        graph.resume(UID, paused["thread_id"], reveal=True)
+
+
+def test_run_that_failed_before_approval_cannot_be_resumed(monkeypatch):
+    stub_llm(monkeypatch, outcome=True)
+    stub_probe(monkeypatch, found=True)
+    monkeypatch.setattr(nodes, "g2_probe", lambda *a: (_ for _ in ()).throw(RuntimeError("down")))
+    monkeypatch.setattr(graph, "uuid4", lambda: "fixed")
+    with pytest.raises(RuntimeError):
+        run(SLUG, BOUNDARY, "Who ends up running it?")
+    with pytest.raises(ValueError, match="not waiting"):
+        graph.resume(UID, f"{UID}:fixed", reveal=True)

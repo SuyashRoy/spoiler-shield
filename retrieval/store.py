@@ -81,6 +81,13 @@ def last_index(slug: str) -> int:
     return max(ep["ep_index"] for ep in load_show(slug)["episodes"])
 
 
+def final_season_start(slug: str) -> int:
+    """ep_index of episode 1 of the show's final season."""
+    eps = load_show(slug)["episodes"]
+    season = max(eps, key=lambda e: e["ep_index"])["label"].split("E")[0]  # "S10E18" -> "S10"
+    return min(e["ep_index"] for e in eps if e["label"].split("E")[0] == season)
+
+
 # slug -> {full name: first ep_index seen}, from show_entities/{slug}.
 _ENTITIES: dict[str, dict[str, int]] = {}
 
