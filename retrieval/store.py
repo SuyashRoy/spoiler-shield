@@ -76,6 +76,11 @@ def index_to_label(slug: str, ep_index: int) -> str:
     raise ValueError(f"{slug} has no episode with ep_index {ep_index}")
 
 
+def last_index(slug: str) -> int:
+    """ep_index of the show's final episode (the reveal boundary)."""
+    return max(ep["ep_index"] for ep in load_show(slug)["episodes"])
+
+
 # slug -> {full name: first ep_index seen}, from show_entities/{slug}.
 _ENTITIES: dict[str, dict[str, int]] = {}
 

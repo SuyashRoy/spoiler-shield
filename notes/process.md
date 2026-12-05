@@ -127,6 +127,13 @@
 - Verified in LangSmith: each question is one root `spoiler-shield` trace with nodes and LLM calls nested inside (screenshots saved for slides).
 - Learned: a prompt rule isn't enforcement. The model ignored "cite in brackets" and "don't use your own knowledge" repeatedly; only the code check caught it. And the stricter a check is, the more good answers it costs, so checks need to be precise, not just strict.
 
+### Run 4.1 — precise bare-label check (Dec 3, commit c1536d6)
+- Problem: verify failed on ANY bare episode label, even the user's own progress label ("By S3E1…"), which cost the Waystar answer its safe part and caused revisions.
+- Fix: repair_bare_labels runs before verify. The progress label stays as plain text; a bare label that is a retrieved chunk ≤ boundary gets bracketed automatically; anything else is still an error.
+- Verified: 34 tests pass (progress label kept, repair, not-retrieved and past-boundary labels still rejected, a future chunk is never wrapped even if it got into state). Live: Ross & Rachel passed with no revisions; Waystar 1 of 2 runs kept its safe part.
+- Found: in Waystar run 1, a final "none" grade overwrote an earlier "partial" with near-identical chunks → reveal-only reply. To fix in Run 5 (keep the best grade across rounds).
+- Still open (G3, Dec 7): uncited claims pass verify ("Kendall's takeover attempt in S1"; season refs like "S1" don't match the label pattern).
+
 ## Decisions & why
 - Spoiler Shield over a movie recommender: original (not A2/A3 rework), and the safety guardrail *is* the product.
 - The Office (US), Friends, Succession as demo shows: I know them well enough to write reference answers.

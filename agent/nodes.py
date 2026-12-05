@@ -1,15 +1,20 @@
 """LangGraph nodes and routers. Each node returns a partial state update and
 appends exactly one line to state["trace"].
 
-Spoiler boundary: episode text reaches an LLM only via g1_retrieve (G1).
+Spoiler boundary: episode text reaches an LLM only via g1_retrieve (G1), at
+the viewer's boundary, or at reveal_boundary after an approved reveal (G6).
 g2_probe (G2) returns no text. Entity names are filtered by the boundary.
+No node writes progress: user_store.set_progress is never called here.
 """
 
 import re
 
+from langgraph.types import interrupt
+
 from agent import prompts
 from agent.llm import call_llm
 from agent.state import State
+from memory import user_store
 from retrieval import store
 from retrieval.boundary import retrieve_safe as g1_retrieve
 from retrieval.embed import embed_query
@@ -20,6 +25,7 @@ MAX_REVISIONS = 2
 TOP_K = 6
 MAX_ENTITIES = 10
 
+GRADE_RANK = {"none": 0, "partial": 1, "enough": 2}
 LABEL_RE = re.compile(r"S\d+E\d+")
 OUTCOME_PHRASES = re.compile(
     r"\b(end(s|ed)? up|eventually|in the end|ultimately|finally|for good|by the end)\b", re.I)
@@ -28,6 +34,17 @@ OUTCOME_PHRASES = re.compile(
 def _show_name(state: State) -> str:
     from app import config
     return config.SHOWS[state["show"]]["name"]
+
+
+def _eff_boundary(state: State) -> int:
+    """The boundary for retrieval and citation checks: reveal_boundary exists only
+    after the user approved a reveal through the approval interrupt."""
+    return state.get("reveal_boundary") or state["boundary"]
+
+
+def _summary(text: str) -> str:
+    """One-line history summary: the first sentence, capped (no LLM call)."""
+    return re.split(r"(?<=[.!?])\s", text.strip(), maxsplit=1)[0][:200]
 
 
 def _chunks_block(chunks: list) -> str:
@@ -48,14 +65,27 @@ def match_entities(entities: dict[str, int], boundary: int, question: str) -> li
 # ---------- nodes ----------
 
 def load_context(state: State) -> dict:
-    """Run 4: boundary comes from the CLI. Run 5 reads it from Firestore."""
-    slug, boundary = state["show"], state["boundary"]
-    label = state.get("boundary_label") or store.index_to_label(slug, boundary)
+    """Boundary, prefs and recent history come from Firestore, scoped to user_id."""
+    uid, slug = state["user_id"], state["show"]
+    progress = user_store.get_progress(uid, slug)
+    if not progress:
+        raise ValueError(f"no progress set for {slug}: run `progress set` first")
+    boundary, label = progress["ep_index"], progress["label"]
+    tolerance = user_store.get_prefs(uid)["spoiler_tolerance"]
+    turns = user_store.recent_history(uid, slug)
+    # GUARDRAIL: a turn that drew on episodes past the CURRENT boundary (the user
+    # moved progress back) is dropped, since its summary would reach plan_query.
+    kept = [t for t in turns if t.get("max_ep", 0) <= boundary]
+    history = [f"Q: {t['question']} A: {t['answer_summary']}" for t in kept]
     entities = match_entities(store.load_entities(slug), boundary, state["question"])
-    return {"boundary_label": label, "entities": entities, "history": state.get("history", []),
+    dropped = f" (dropped {len(turns) - len(kept)} past boundary)" if len(kept) < len(turns) else ""
+    return {"boundary": boundary, "boundary_label": label, "tolerance": tolerance,
+            "entities": entities, "history": history,
             "round": 0, "chunks": [], "stalled": False, "revisions": 0, "verify_errors": [], "probe": {},
-            "safe_answer": None, "reveal": None, "error": None, "asks_about_outcome": False,
-            "trace": [f"load_context: boundary={label} (ep {boundary}), entities={entities}"]}
+            "best_grade": "none", "safe_answer": None, "reveal": None, "reveal_boundary": None,
+            "revealed": False, "revealed_text": None, "error": None, "asks_about_outcome": False,
+            "trace": [f"load_context: boundary={label} (ep {boundary}), tolerance={tolerance}, "
+                      f"history={len(history)} turns{dropped}, entities={entities}"]}
 
 
 def plan_query(state: State) -> dict:
@@ -86,12 +116,16 @@ def plan_query(state: State) -> dict:
 
 
 def retrieve_safe(state: State) -> dict:
-    slug, boundary = state["show"], state["boundary"]
+    slug, boundary = state["show"], _eff_boundary(state)
+    # GUARDRAIL (G6): the lower bound (future-only search) is used ONLY when
+    # reveal_boundary is set. Only approval sets it, after {"reveal": True} from
+    # graph.resume; load_context resets it to None at the start of every run.
+    after = state["boundary"] if state.get("reveal_boundary") else 0
     found = []
     for q in state["queries"]:
         # GUARDRAIL G1: the ONLY source of episode text for the LLM. Rows past
         # the boundary are masked out before scoring inside g1_retrieve.
-        found += g1_retrieve(slug, embed_query(q), boundary, k=TOP_K)
+        found += g1_retrieve(slug, embed_query(q), boundary, k=TOP_K, after=after)
 
     # Merge with earlier rounds so a later rewrite can't drop a good round-1 chunk.
     # top6(old top6 ∪ new) == top6(all rounds' results): anything dropped earlier
@@ -102,8 +136,11 @@ def retrieve_safe(state: State) -> dict:
             best[c["chunk_id"]] = c
     chunks = sorted(best.values(), key=lambda c: -c["score"])[:TOP_K]
     # Defence in depth: G1 already guarantees this; fail loudly if it ever breaks.
-    assert all(c["ep_index"] <= boundary for c in chunks), "G1 violated: future chunk retrieved"
+    assert all(after < c["ep_index"] <= boundary for c in chunks), "G1 violated: chunk out of range"
     labels = ",".join(c["label"] for c in chunks)
+    if after:
+        return {"chunks": chunks, "stalled": False,
+                "trace": [f"reveal: retrieved [{labels}] (eps {after + 1}..{boundary})"]}
     trace = [f"round {state['round']}: retrieved [{labels}]"]
     # Same chunk IDs as last round = no new info: grading them again can't help.
     stalled = state["round"] > 1 and \
@@ -116,7 +153,7 @@ def retrieve_safe(state: State) -> dict:
 def grade(state: State) -> dict:
     rnd = state["round"]
     if not state["chunks"]:
-        return {"grade": "none", "missing": "no matching episodes",
+        return {"grade": "none", "missing": "no matching episodes", "best_grade": state.get("best_grade") or "none",
                 "trace": [f"round {rnd}: grade=none (no chunks)"]}
     prompt = prompts.GRADE_PROMPT.format(question=state["question"],
                                          chunks=_chunks_block(state["chunks"]))
@@ -127,8 +164,12 @@ def grade(state: State) -> dict:
     if g not in ("enough", "partial", "none"):
         g = "none"
     missing = str(data.get("missing") or "")[:120]
-    return {"grade": g, "missing": missing,
-            "trace": [f"round {rnd}: grade={g}, missing={missing or '-'}"]}
+    # Keep the best grade across rounds: a later "none" (often from a worse query)
+    # must not erase an earlier "partial". Strictness of each grade is unchanged.
+    best = max(state.get("best_grade") or "none", g, key=GRADE_RANK.get)
+    note = f" (best {best})" if best != g else ""
+    return {"grade": g, "best_grade": best, "missing": missing,
+            "trace": [f"round {rnd}: grade={g}{note}, missing={missing or '-'}"]}
 
 
 def sealed_probe(state: State) -> dict:
@@ -143,14 +184,22 @@ def sealed_probe(state: State) -> dict:
 def answer(state: State) -> dict:
     label = state["boundary_label"]
     errors = state.get("verify_errors") or []
-    prompt = prompts.ANSWER_PROMPT.format(
-        show_name=_show_name(state), boundary_label=label, question=state["question"],
-        outcome_rule=prompts.OUTCOME_RULE.format(boundary_label=label)
-        if state.get("asks_about_outcome") else "",
-        revision_note=prompts.REVISION_NOTE.format(errors="\n".join(f"- {e}" for e in errors))
-        if errors else "",
-        # Only state["chunks"] (G1-filtered) goes into the prompt.
-        chunks=_chunks_block(state["chunks"]))
+    revision_note = prompts.REVISION_NOTE.format(errors="\n".join(f"- {e}" for e in errors)) \
+        if errors else ""
+    if state.get("reveal_boundary"):
+        # Approved reveal: chunks are ONLY episodes after the viewer's progress; the
+        # safe part (watched episodes) is already in safe_answer and shown first.
+        prompt = prompts.REVEAL_PROMPT.format(
+            show_name=_show_name(state), boundary_label=label, question=state["question"],
+            revision_note=revision_note, chunks=_chunks_block(state["chunks"]))
+    else:
+        prompt = prompts.ANSWER_PROMPT.format(
+            show_name=_show_name(state), boundary_label=label, question=state["question"],
+            outcome_rule=prompts.OUTCOME_RULE.format(boundary_label=label)
+            if state.get("asks_about_outcome") else "",
+            revision_note=revision_note,
+            # Only state["chunks"] (G1-filtered) goes into the prompt.
+            chunks=_chunks_block(state["chunks"]))
     text, err = call_llm("answer", prompt, max_tokens=800)
     if err:
         return {"error": err, "trace": [f"answer: {err}"]}
@@ -180,7 +229,10 @@ def repair_bare_labels(draft: str, by_label: dict, boundary: int, boundary_label
 
 
 def verify(state: State) -> dict:
-    draft, boundary, label = state["draft"], state["boundary"], state["boundary_label"]
+    # The viewer's label stays the one allowed as plain text; checks use the
+    # effective boundary (reveal_boundary only after an approved reveal).
+    draft, boundary, label = state["draft"], _eff_boundary(state), state["boundary_label"]
+    revealed = bool(state.get("reveal_boundary"))
     by_label = {c["label"]: c for c in state["chunks"]}
     draft, repaired = repair_bare_labels(draft, by_label, boundary, label)
     trace = [f"verify: repaired bare label {l}" for l in repaired]
@@ -214,7 +266,7 @@ def verify(state: State) -> dict:
         if l != label:
             errors.append(f'"{l}" is mentioned without brackets: cite it as [{l}] after the fact')
     # Hard rule on outcome questions: the answer is framed at the viewer's progress.
-    if state.get("asks_about_outcome") and not draft.lstrip().lower().startswith(f"as of {label}".lower()):
+    if state.get("asks_about_outcome") and not revealed and not draft.lstrip().lower().startswith(f"as of {label}".lower()):
         errors.append(f'answer must start with "As of {label},"')
 
     # Soft check: outcome-sounding phrasing is logged as eval data, not an error.
@@ -234,9 +286,41 @@ def verify(state: State) -> dict:
 
     citations = [{"label": l, "title": by_label[l]["title"], "source_url": by_label[l]["source_url"]}
                  for l in cited]
+    if revealed:
+        # Kept separate: safe part (watched episodes) first, then the revealed part,
+        # so the UI can blur only revealed_text. safe_answer is not overwritten.
+        safe = state.get("safe_answer")
+        final = f"{safe['text']}\n\n{draft}" if safe else draft
+        return {"draft": draft, "verify_errors": [], "revealed_text": draft, "final": final,
+                "citations": (safe["citations"] if safe else []) + citations, "revealed": True,
+                "trace": trace + [f"verify: ok (revealed), cites {cited}"]}
     return {"draft": draft, "verify_errors": [], "citations": citations, "final": draft,
             "safe_answer": {"text": draft, "citations": citations},
             "trace": trace + [f"verify: ok, cites {cited}"]}
+
+
+def approval(state: State) -> dict:
+    """Pause for the human. Nothing before interrupt() may have side effects:
+    LangGraph re-runs this node from the top on resume."""
+    probe, boundary = state["probe"], state["boundary"]
+    distance = probe["ep_index"] - boundary
+    card = prompts.APPROVAL_MILD.format(episode=probe["earliest_episode"], distance=distance) \
+        if state.get("tolerance") == "mild" else prompts.APPROVAL_STRICT
+    safe = state.get("safe_answer")
+    # GUARDRAIL (G6): the run stops here. It continues only through a resume of this
+    # thread_id (graph.resume checks the thread belongs to the caller). The payload
+    # carries a label and a number, never future text. strict shows only `card`.
+    decision = interrupt({"episode": probe["earliest_episode"], "distance": distance,
+                          "card": card, "safe_text": safe["text"] if safe else None})
+    where = f"{probe['earliest_episode']}, +{distance}"
+    if not (isinstance(decision, dict) and decision.get("reveal") is True):
+        return {"trace": [f"approval: declined ({where})"]}
+    # Full reveal for THIS answer only: the probe's earliest match is often only
+    # related, the real answer can be much later. Progress is never written.
+    last = store.last_index(state["show"])
+    return {"reveal_boundary": last, "chunks": [], "verify_errors": [], "revisions": 0,
+            "queries": [state["question"]] + (state.get("queries") or []),
+            "trace": [f"approval: reveal ({where}) -> reveal_boundary=ep {last}"]}
 
 
 def safe_reply(state: State) -> dict:
@@ -245,7 +329,12 @@ def safe_reply(state: State) -> dict:
     probe = state.get("probe") or {}
     safe = state.get("safe_answer")
     reveal = None
-    if probe.get("found"):
+    strict = state.get("tolerance") != "mild"
+    if state.get("reveal_boundary"):  # reveal approved but the revealed answer failed
+        tail = prompts.ERROR_REPLY
+    elif probe.get("found") and strict:
+        tail = prompts.STRICT_DECLINE_REST if safe else prompts.STRICT_DECLINE
+    elif probe.get("found"):
         ep = probe["earliest_episode"]
         # Wording says where the topic comes up, not that the answer is there.
         reveal = {"episode": ep, "note": prompts.REVEAL_NOTE.format(episode=ep)}
@@ -255,14 +344,34 @@ def safe_reply(state: State) -> dict:
     else:
         tail = prompts.NOT_COVERED.format(boundary_label=state["boundary_label"])
     final = f"{safe['text']}\n\n{tail}" if safe else tail
-    kind = "partial+reveal" if safe and reveal else "reveal" if reveal else \
+    kind = "reveal failed" if state.get("reveal_boundary") else \
+        "strict decline" if probe.get("found") and strict else \
+        "partial+reveal" if safe and reveal else "reveal" if reveal else \
         "error" if state.get("error") else "not covered"
     return {"final": final, "reveal": reveal, "citations": safe["citations"] if safe else [],
             "trace": [f"safe_reply: {kind}"]}
 
 
 def save_memory(state: State) -> dict:
-    return {"trace": ["save_memory: skipped (no memory until Run 5)"]}
+    uid, slug, q = state["user_id"], state["show"], state["question"]
+    trace = []
+    if state.get("reveal_boundary"):
+        # Approved reveals are audited in reveals/: the ONLY place revealed text is stored.
+        up_to = store.index_to_label(slug, state["reveal_boundary"])
+        user_store.log_reveal(uid, slug, q, up_to, state.get("revealed_text") or "")
+        trace.append(f"save_memory: reveal logged (up to {up_to})")
+    if state.get("revealed"):
+        # GUARDRAIL: history goes back into plan_query on later runs, so a revealed
+        # turn is saved as a marker only, never the answer text.
+        user_store.add_history(uid, slug, q, f"revealed, {state['probe']['earliest_episode']} onward",
+                               [], state["boundary"])
+        trace.append("save_memory: history marker (revealed)")
+    else:
+        cited = [c["label"] for c in state.get("citations") or []]
+        max_ep = max((store.label_to_index(slug, l) for l in cited), default=0)
+        user_store.add_history(uid, slug, q, _summary(state["final"]), cited, max_ep)
+        trace.append(f"save_memory: history saved, cites {cited}")
+    return {"trace": trace}
 
 
 # ---------- routers ----------
@@ -272,6 +381,8 @@ def route_after_plan(state: State) -> str:
 
 
 def route_after_retrieve(state: State) -> str:
+    if state.get("reveal_boundary"):
+        return "answer"  # revealed answer: no grading loop
     # Stalled: keep last round's grade (only partial/none loop here) and go to the
     # probe, which then answers the safe part if the grade was partial.
     return "sealed_probe" if state.get("stalled") else "grade"
@@ -287,8 +398,10 @@ def route_after_grade(state: State) -> str:
 
 
 def route_after_probe(state: State) -> str:
-    # Answer the safe part first if watched episodes cover some of it.
-    return "answer" if state["chunks"] and state["grade"] in ("enough", "partial") else "safe_reply"
+    # Answer the safe part first if watched episodes covered some of it in ANY round.
+    if state["chunks"] and state.get("best_grade") in ("enough", "partial"):
+        return "answer"
+    return "approval" if state["probe"].get("found") else "safe_reply"
 
 
 def route_after_answer(state: State) -> str:
@@ -300,5 +413,11 @@ def route_after_verify(state: State) -> str:
         return "safe_reply"
     if state["verify_errors"]:
         return "answer"
-    # Verified safe answer; if the probe found more, safe_reply adds the reveal note.
-    return "safe_reply" if (state.get("probe") or {}).get("found") else "save_memory"
+    if state.get("reveal_boundary"):
+        return "save_memory"  # verified revealed answer
+    # Verified safe answer; if the probe found more, ask before revealing it.
+    return "approval" if (state.get("probe") or {}).get("found") else "save_memory"
+
+
+def route_after_approval(state: State) -> str:
+    return "retrieve_safe" if state.get("reveal_boundary") else "safe_reply"

@@ -1,17 +1,53 @@
 """Agent graph tests with a stubbed LLM, embedder and probe on the fake show from
-test_boundary: no Firestore, no NIM, no .env."""
+test_boundary, an in-memory user_store and an in-memory checkpointer:
+no Firestore, no NIM, no .env."""
 
 import re
 
 import numpy as np
 import pytest
+from langgraph.checkpoint.memory import InMemorySaver
 
-from agent import nodes
-from agent.graph import run
+from agent import graph, nodes, prompts
+from memory import user_store
 from retrieval import store
 from tests.test_boundary import DIM, SLUG, make_show
 
 BOUNDARY = 15  # fake labels: S2E5
+UID = "u_test"
+
+
+@pytest.fixture(autouse=True)
+def fake_users(monkeypatch):
+    """In-memory stand-in for user_store's Firestore calls."""
+    db = {"progress": {}, "prefs": {}, "history": [], "reveals": []}
+
+    def set_progress(uid, show, label):
+        db["progress"][(uid, show)] = {"label": label, "ep_index": store.label_to_index(show, label)}
+
+    monkeypatch.setattr(user_store, "get_progress", lambda uid, show: db["progress"].get((uid, show)))
+    monkeypatch.setattr(user_store, "set_progress", set_progress)
+    monkeypatch.setattr(user_store, "get_prefs",
+                        lambda uid: {"spoiler_tolerance": db["prefs"].get(uid, "strict")})
+    monkeypatch.setattr(user_store, "add_history", lambda uid, show, q, summary, cited, max_ep:
+                        db["history"].append({"uid": uid, "show_id": show, "question": q,
+                                              "answer_summary": summary, "cited_eps": cited,
+                                              "max_ep": max_ep}))
+    monkeypatch.setattr(user_store, "recent_history", lambda uid, show, n=5: [
+        h for h in db["history"] if h["uid"] == uid and h["show_id"] == show][-n:])
+    monkeypatch.setattr(user_store, "log_reveal", lambda uid, show, q, up_to, text:
+                        db["reveals"].append({"uid": uid, "question": q, "revealed_up_to": up_to,
+                                              "answer_text": text}))
+    saver = InMemorySaver()
+    monkeypatch.setattr(graph, "_checkpointer", lambda: saver)
+    return db
+
+
+def run(slug, boundary, question, uid=UID):
+    """Run 4-style helper: set the fake progress, then ask."""
+    if user_store.get_progress(uid, slug) is None:
+        user_store.set_progress(uid, slug, store.index_to_label(slug, boundary))
+    return graph.run(uid, slug, question)
 
 
 @pytest.fixture(autouse=True)
@@ -23,18 +59,30 @@ def fake_world(monkeypatch):
     monkeypatch.setattr(nodes, "embed_query", lambda text: vec)
 
 
+REVEALED_TEXT = "SECRET-REVEAL they end up running it"
+
+
 def stub_llm(monkeypatch, *, outcome=False, grade="enough", answer=None, fail=()):
-    """Scripted call_llm: `fail` lists node names that return the guard's error."""
+    """Scripted call_llm: `fail` lists node names that return the guard's error.
+    `grade` may be a list: one grade per round. Returns the list of plan prompts."""
+    grades = iter([grade] if isinstance(grade, str) else grade)
+    plan_prompts, last = [], [grade if isinstance(grade, str) else None]
+
     def fake(name, prompt, max_tokens, want_json=False):
         if name in fail:
             return None, f"{name}: empty text after retry"
         if name == "plan_query":
+            plan_prompts.append(prompt)
             return {"queries": ["q1", "q2"], "asks_about_outcome": outcome}, None
         if name == "grade":
-            return {"grade": grade, "missing": "" if grade == "enough" else "more"}, None
+            last[0] = next(grades, last[0])
+            return {"grade": last[0], "missing": "" if last[0] == "enough" else "more"}, None
         first = re.search(r'<episode_text id="(S\d+E\d+)"', prompt).group(1)
+        if "asked to see what happens later" in prompt:  # REVEAL_PROMPT
+            return f"{REVEALED_TEXT} [{first}].", None
         return (answer or "As of S2E5, here is what happened [{ep}].").format(ep=first), None
     monkeypatch.setattr(nodes, "call_llm", fake)
+    return plan_prompts
 
 
 def stub_probe(monkeypatch, found: bool):
@@ -50,10 +98,14 @@ def test_outcome_question_is_probed_even_when_grade_is_enough(monkeypatch):
     assert any(line.startswith("sealed_probe:") for line in state["trace"])
 
 
-def test_outcome_partial_answer_plus_reveal(monkeypatch):
+def test_outcome_partial_answer_plus_reveal_mild(monkeypatch, fake_users):
     stub_llm(monkeypatch, outcome=True, grade="enough")
     stub_probe(monkeypatch, found=True)
-    state = run(SLUG, BOUNDARY, "Do they end up together?")
+    fake_users["prefs"][UID] = "mild"
+    paused = run(SLUG, BOUNDARY, "Do they end up together?")
+    assert paused["status"] == "needs_approval"
+    assert paused["approval"]["safe_text"] == paused["safe_answer"]["text"]
+    state = graph.resume(UID, paused["thread_id"], reveal=False)
     safe = state["safe_answer"]
     assert safe and safe["citations"]
     assert safe["text"] in state["final"]
@@ -175,3 +227,156 @@ def test_forged_future_chunk_is_never_repaired():
     out = _verify("They meet [S1E1]. In S3E2 they marry.", chunks=forged)
     assert any('"S3E2" is mentioned without brackets' in e for e in out["verify_errors"])
     assert "[S3E2]" not in out["draft"]
+
+
+# ---------- Run 5: best grade, approval, reveal, memory ----------
+
+def test_best_grade_survives_later_none_rounds(monkeypatch):
+    # Waystar run 1: round 1 was partial, rounds 2-3 were none -> safe part was lost.
+    stub_llm(monkeypatch, grade=["partial", "none", "none"])
+    stub_probe(monkeypatch, found=False)
+    rng = np.random.default_rng(1)  # new chunks each round, so all 3 rounds are graded
+    monkeypatch.setattr(nodes, "embed_query", lambda text: rng.normal(size=DIM).astype(np.float32))
+    state = run(SLUG, BOUNDARY, "Who is Greg?")
+    assert state["round"] == 3 and state["grade"] == "none"
+    assert state["best_grade"] == "partial"
+    assert state["safe_answer"]  # the safe part is still answered
+
+
+def _ask_and_pause(monkeypatch, question="Who ends up running it?"):
+    plans = stub_llm(monkeypatch, outcome=True, grade="enough")
+    stub_probe(monkeypatch, found=True)
+    paused = run(SLUG, BOUNDARY, question)
+    assert paused["status"] == "needs_approval"
+    assert paused["approval"]["episode"] == "S3E2" and paused["approval"]["distance"] == 7
+    return paused, plans
+
+
+def test_strict_card_and_decline_hide_episode(monkeypatch):
+    paused, _ = _ask_and_pause(monkeypatch)
+    assert paused["approval"]["card"] == prompts.APPROVAL_STRICT
+    state = graph.resume(UID, paused["thread_id"], reveal=False)
+    assert state["final"].endswith(prompts.STRICT_DECLINE_REST)
+    assert "S3E2" not in state["final"] and "later" not in state["final"]
+    assert state["reveal"] is None
+
+
+def test_mild_card_names_episode_and_distance(monkeypatch, fake_users):
+    fake_users["prefs"][UID] = "mild"
+    paused, _ = _ask_and_pause(monkeypatch)
+    assert "S3E2" in paused["approval"]["card"] and "7 episodes" in paused["approval"]["card"]
+
+
+def test_reveal_answers_past_progress_without_changing_it(monkeypatch, fake_users):
+    paused, _ = _ask_and_pause(monkeypatch)
+    before = dict(fake_users["progress"])
+    # GUARDRAIL check: no code path may write progress during a run.
+    monkeypatch.setattr(user_store, "set_progress", lambda *a: pytest.fail("agent wrote progress"))
+    state = graph.resume(UID, paused["thread_id"], reveal=True)
+    assert state["status"] == "done" and state["revealed"] is True
+    assert state["reveal_boundary"] == 41  # full reveal: last episode of the fake show
+    # Safe part first, then the revealed part; no "As of" rule on the revealed part.
+    assert state["revealed_text"].startswith(REVEALED_TEXT)
+    assert state["final"] == f"{state['safe_answer']['text']}\n\n{state['revealed_text']}"
+    assert fake_users["progress"] == before
+    assert fake_users["reveals"][0]["answer_text"] == state["revealed_text"]
+    assert fake_users["reveals"][0]["revealed_up_to"] == "S5E1"
+
+
+def test_revealed_text_never_reaches_plan_query_later(monkeypatch, fake_users):
+    paused, _ = _ask_and_pause(monkeypatch)
+    graph.resume(UID, paused["thread_id"], reveal=True)
+    assert fake_users["history"][-1]["answer_summary"] == "revealed, S3E2 onward"
+    assert all(REVEALED_TEXT not in str(h) for h in fake_users["history"])
+
+    plans = stub_llm(monkeypatch)  # next session: a follow-up question
+    stub_probe(monkeypatch, found=False)
+    state = run(SLUG, BOUNDARY, "what about his dad?")
+    assert any("revealed, S3E2 onward" in h for h in state["history"])
+    assert plans and all(REVEALED_TEXT not in p for p in plans)
+    assert all(REVEALED_TEXT not in h for h in state["history"])
+
+
+def test_history_past_current_boundary_is_dropped(monkeypatch, fake_users):
+    fake_users["history"] += [
+        {"uid": UID, "show_id": SLUG, "question": "old", "answer_summary": "FUTURE-FACT",
+         "cited_eps": ["S3E5"], "max_ep": 25},  # saved when progress was later
+        {"uid": UID, "show_id": SLUG, "question": "ok", "answer_summary": "safe fact",
+         "cited_eps": ["S1E1"], "max_ep": 1},
+        {"uid": UID, "show_id": "other", "question": "x", "answer_summary": "OTHER-SHOW",
+         "cited_eps": [], "max_ep": 0}]
+    plans = stub_llm(monkeypatch)
+    stub_probe(monkeypatch, found=False)
+    state = run(SLUG, BOUNDARY, "Who is Greg?")
+    assert state["history"] == ["Q: ok A: safe fact"]
+    assert all("FUTURE-FACT" not in p and "OTHER-SHOW" not in p for p in plans)
+
+
+def test_resume_rejects_other_users_and_finished_threads(monkeypatch):
+    paused, _ = _ask_and_pause(monkeypatch)
+    with pytest.raises(PermissionError):
+        graph.resume("u_other", paused["thread_id"], reveal=True)
+    with pytest.raises(PermissionError):  # prefix trick: "u_tes" is not "u_test"
+        graph.resume("u_tes", paused["thread_id"], reveal=True)
+    graph.resume(UID, paused["thread_id"], reveal=False)
+    with pytest.raises(ValueError):  # already answered: no second reveal
+        graph.resume(UID, paused["thread_id"], reveal=True)
+
+
+@pytest.mark.parametrize("value", [{"reveal": "true"}, {"reveal": 1}, "yes", {}])
+def test_only_reveal_true_counts_as_approval(monkeypatch, value):
+    from langgraph.types import Command
+    paused, _ = _ask_and_pause(monkeypatch)
+    g = graph.build_graph(graph._checkpointer())
+    out = g.invoke(Command(resume=value), graph._config(paused["thread_id"]))
+    assert not out.get("reveal_boundary") and not out.get("revealed")
+
+
+def _spy_g1(monkeypatch):
+    calls = []
+    real = nodes.g1_retrieve
+
+    def spy(slug, vec, boundary, k=6, after=0):
+        calls.append({"boundary": boundary, "after": after})
+        return real(slug, vec, boundary, k=k, after=after)
+    monkeypatch.setattr(nodes, "g1_retrieve", spy)
+    return calls
+
+
+@pytest.mark.parametrize("outcome, found, grade", [
+    (False, False, "enough"), (True, True, "enough"), (False, True, "partial"), (False, False, "none")])
+def test_normal_run_never_uses_the_lower_bound(monkeypatch, outcome, found, grade):
+    calls = _spy_g1(monkeypatch)
+    stub_llm(monkeypatch, outcome=outcome, grade=grade)
+    stub_probe(monkeypatch, found=found)
+    state = run(SLUG, BOUNDARY, "Who is Greg?")
+    if state["status"] == "needs_approval":  # declining must not reach it either
+        state = graph.resume(UID, state["thread_id"], reveal=False)
+    assert calls and all(c == {"boundary": BOUNDARY, "after": 0} for c in calls)
+    assert not state.get("revealed")
+
+
+def test_forged_reveal_boundary_in_input_is_reset(monkeypatch):
+    # Even if a caller put reveal_boundary into the run input, load_context resets it.
+    calls = _spy_g1(monkeypatch)
+    stub_llm(monkeypatch)
+    stub_probe(monkeypatch, found=False)
+    user_store.set_progress(UID, SLUG, "S2E5")
+    g = graph.build_graph(graph._checkpointer())
+    out = g.invoke({"user_id": UID, "show": SLUG, "question": "q", "reveal_boundary": 41,
+                    "trace": []}, graph._config(f"{UID}:forged"))
+    assert all(c["after"] == 0 and c["boundary"] == BOUNDARY for c in calls)
+    assert not out.get("revealed")
+
+
+def test_reveal_retrieves_only_future_chunks(monkeypatch):
+    paused, _ = _ask_and_pause(monkeypatch)
+    calls = _spy_g1(monkeypatch)
+    state = graph.resume(UID, paused["thread_id"], reveal=True)
+    assert calls and all(c == {"boundary": 41, "after": BOUNDARY} for c in calls)
+    assert len(calls) == 3  # raw question + the last round's 2 queries
+    assert len(state["chunks"]) == 6
+    assert all(BOUNDARY < c["ep_index"] <= 41 for c in state["chunks"])
+    revealed_cites = state["citations"][len(state["safe_answer"]["citations"]):]
+    assert revealed_cites and all(store.label_to_index(SLUG, c["label"]) > BOUNDARY
+                                  for c in revealed_cites)

@@ -146,3 +146,12 @@ def test_labels_round_trip_including_chunkless_episode():
         store.label_to_index(SLUG, "S9E99")
     with pytest.raises(ValueError):
         store.index_to_label(SLUG, 999)
+
+
+def test_lower_bound_returns_only_episodes_in_range(fake_show):
+    rng = np.random.default_rng(7)
+    for _ in range(20):
+        after = int(rng.integers(0, N_EPISODES))
+        res = retrieve_safe(SLUG, unit(rng), N_EPISODES, k=N_EPISODES, after=after)
+        assert res and all(after < r["ep_index"] <= N_EPISODES for r in res)
+    assert retrieve_safe(SLUG, unit(rng), 10, after=10) == []
