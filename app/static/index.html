@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<!-- Spoiler Shield: the one-page frontend. No inline scripts or styles (CSP). -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Spoiler Shield</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+  <header class="top">
+    <h1>Spoiler Shield</h1>
+    <p class="tagline">Ask about a show. Answers only use episodes you've watched.</p>
+    <div id="who" class="who hidden">
+      Signed in as <strong id="who-name"></strong>
+      <button id="switch-user" class="link" type="button">Switch user</button>
+    </div>
+  </header>
+
+  <section id="signin" class="signin hidden">
+    <form id="signin-form" class="card">
+      <h2>Sign in</h2>
+      <label for="display-name">Display name</label>
+      <input id="display-name" maxlength="64" autocomplete="off" required>
+      <button type="submit">Continue</button>
+      <p id="signin-error" class="error hidden" role="alert"></p>
+    </form>
+  </section>
+
+  <main id="app" class="layout hidden">
+    <aside class="panel shows">
+      <h2>My shows</h2>
+      <label for="show">Show</label>
+      <select id="show"></select>
+
+      <div class="row">
+        <div>
+          <label for="season">Season</label>
+          <select id="season"></select>
+        </div>
+        <div>
+          <label for="episode">Episode</label>
+          <select id="episode"></select>
+        </div>
+      </div>
+      <button id="save-progress" type="button">Save progress</button>
+      <p id="progress-line" class="progress"></p>
+
+      <fieldset class="tolerance">
+        <legend>Spoiler tolerance</legend>
+        <label><input type="radio" name="tolerance" value="strict"> Strict</label>
+        <label><input type="radio" name="tolerance" value="mild"> Mild</label>
+      </fieldset>
+      <p id="shows-error" class="error hidden" role="alert"></p>
+
+      <h3>Recent questions</h3>
+      <ol id="history" class="history"></ol>
+    </aside>
+
+    <section class="panel chat">
+      <h2>Chat</h2>
+      <div id="messages" class="messages" aria-live="polite"></div>
+      <form id="ask-form" class="ask">
+        <textarea id="question" rows="2" maxlength="500"
+                  placeholder="e.g. Why is Ross mad at Rachel?"></textarea>
+        <div class="ask-bar">
+          <span id="counter" class="counter">0/500</span>
+          <span id="spinner" class="spinner hidden">Thinking… (5–20 s)</span>
+          <button id="send" type="submit">Send</button>
+        </div>
+      </form>
+      <p id="chat-error" class="error hidden" role="alert"></p>
+    </section>
+
+    <aside class="panel trace">
+      <button id="trace-toggle" class="trace-toggle" type="button" aria-expanded="true">
+        Behind the scenes ▾
+      </button>
+      <div id="trace-body">
+        <p id="trace-meta" class="trace-meta">No answer yet.</p>
+        <ol id="trace-lines" class="trace-lines"></ol>
+      </div>
+    </aside>
+  </main>
+</body>
+</html>

@@ -297,6 +297,20 @@ def test_revealed_text_never_reaches_plan_query_later(monkeypatch, fake_users):
     assert all(REVEALED_TEXT not in h for h in state["history"])
 
 
+def test_api_history_shows_reveal_marker_never_revealed_text(monkeypatch, fake_users):
+    from fastapi.testclient import TestClient
+    from app import config, main
+    monkeypatch.setattr(config, "SHOWS", {SLUG: {"name": "Fake Show"}})
+    paused, _ = _ask_and_pause(monkeypatch)
+    state = graph.resume(UID, paused["thread_id"], reveal=True)
+    assert REVEALED_TEXT in state["revealed_text"]
+    r = TestClient(main.app).get("/api/history", params={"user_id": UID, "show": SLUG})
+    assert r.status_code == 200
+    assert r.json()[-1]["summary"] == "revealed, S3E2 onward"
+    # GUARDRAIL: the revealed answer is stored only in reveals/, never shown as history.
+    assert REVEALED_TEXT not in r.text and state["revealed_text"] not in r.text
+
+
 def test_history_past_current_boundary_is_dropped(monkeypatch, fake_users):
     fake_users["history"] += [
         {"uid": UID, "show_id": SLUG, "question": "old", "answer_summary": "FUTURE-FACT",

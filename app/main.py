@@ -1,4 +1,5 @@
-"""FastAPI entry point: the JSON API over the agent graph and the user store.
+"""FastAPI entry point: the JSON API over the agent graph and the user store,
+plus the one-page frontend (app/static/) served at "/".
 
 All agent work goes through agent.graph.run / resume; progress and prefs go
 through memory.user_store. Routes are plain `def`, so FastAPI runs the blocking
@@ -7,10 +8,12 @@ graph calls in its threadpool.
 
 import logging
 from contextlib import asynccontextmanager
+from pathlib import Path
 from typing import Annotated, Literal
 
 from fastapi import FastAPI, HTTPException, Request
-from fastapi.responses import JSONResponse
+from fastapi.responses import FileResponse, JSONResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, field_validator
 
 from agent import graph
@@ -23,6 +26,13 @@ log = logging.getLogger("spoiler_shield")
 
 MAX_QUESTION = 500  # GUARDRAIL (G7): input length cap
 UserId = Annotated[str, Field(pattern=user_store._USER_ID_RE.pattern)]
+STATIC = Path(__file__).parent / "static"
+# GUARDRAIL: answers come from an LLM and Wikipedia. Even if text were ever put in
+# the DOM as HTML, this CSP blocks inline scripts and any script/connection not
+# from this origin. app.js renders server text with textContent only.
+CSP = ("default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; "
+       "connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; "
+       "frame-ancestors 'none'")
 
 
 @asynccontextmanager
@@ -38,6 +48,7 @@ async def lifespan(_app: FastAPI):
 
 
 app = FastAPI(title="Spoiler Shield", lifespan=lifespan)
+app.mount("/static", StaticFiles(directory=STATIC), name="static")
 
 
 @app.exception_handler(Exception)
@@ -141,10 +152,23 @@ def _to_response(state: dict) -> dict:
         answer, revealed_text = (safe["text"] if safe else ""), state.get("revealed_text")
     else:
         answer, revealed_text = state.get("final", ""), None
+    # GUARDRAIL: a citation past the viewer's progress is flagged `revealed`, so the
+    # UI puts its chip (titles alone can spoil) inside the blurred block.
+    revealed = bool(state.get("revealed"))
     citations = [{"label": c["label"], "title": c["title"], "url": c["source_url"],
-                  "plot_url": c.get("plot_url") or None} for c in state.get("citations") or []]
+                  "plot_url": c.get("plot_url") or None,
+                  "revealed": revealed and store.label_to_index(state["show"], c["label"]) > state["boundary"]}
+                 for c in state.get("citations") or []]
     return {"status": "answered", "answer": answer, "revealed_text": revealed_text,
             "citations": citations, "trace": trace}
+
+
+@app.get("/", include_in_schema=False)
+def index() -> FileResponse:
+    """The single page. CSP and nosniff are set here, on the HTML document."""
+    return FileResponse(STATIC / "index.html", headers={
+        "Content-Security-Policy": CSP, "X-Content-Type-Options": "nosniff",
+        "Cache-Control": "no-cache"})
 
 
 @app.get("/healthz")
@@ -196,6 +220,21 @@ def get_prefs(user_id: str) -> dict:
 def set_prefs(body: PrefsBody) -> dict:
     user_store.set_prefs(body.user_id, body.spoiler_tolerance)
     return {"spoiler_tolerance": body.spoiler_tolerance}
+
+
+@app.get("/api/history")
+def history(user_id: str, show: str) -> list[dict]:
+    """Last 5 turns for this show, oldest first: {question, summary}. Revealed
+    turns are stored as markers only (agent/nodes.py save_memory)."""
+    _query_args(user_id, show)
+    p = user_store.get_progress(user_id, show)
+    if not p:
+        return []
+    # GUARDRAIL: same rule as load_context. If the user moved progress back, a
+    # summary that drew on episodes past the CURRENT boundary is not shown.
+    return [{"question": t["question"], "summary": t["answer_summary"]}
+            for t in user_store.recent_history(user_id, show)
+            if t.get("max_ep", 0) <= p["ep_index"]]
 
 
 @app.post("/api/chat")

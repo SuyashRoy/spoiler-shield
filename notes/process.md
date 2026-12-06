@@ -162,6 +162,13 @@
 - Tests: 93 passing.
 - Learned: data quality decides answer quality, and the data itself can leak (hindsight notes). Ingest needs its own spoiler guardrails, and thresholds must be re-tuned whenever the data changes.
 
+### Run 6 — API + Cloud Run (Dec 5–6)
+- Built: FastAPI endpoints (users, shows, progress, prefs, chat, approve) over agent.graph run/resume; app/trace.py sanitizes the user-facing trace by allowlist (no grade "missing" text, queries, chunk text, or strict-mode probe episode; unknown lines dropped); error map 403/400/409/422/500 with no tracebacks; lifespan preloads chunk caches; wait_for_all_tracers() after each request (Cloud Run throttles CPU after response).
+- Deploy: deploy/cloudrun.sh (us-west1, 1Gi, timeout 300 s, 0–2 instances, env from .env via JSON env-vars file); .gcloudignore keeps .env out of the Cloud Build upload; IAM roles/datastore.user granted manually.
+- Check: smoke test on https://spoiler-shield-wjcizbmyra-uw.a.run.app → safe answer [S1E1,S1E2,S1E5,S2E3]; outcome → needs_approval (strict card) → decline "I can't answer that without going past your progress."; pending thread left open → …redeployed (revision spoiler-shield-00002) → approve with reveal:true succeeded on the new revision (reveals doc at 01:04:58, "revealed_up_to: S4E10"); a repeat approve returns 409 "this thread is not waiting for approval" ✓, LangSmith shows traces from Cloud Run (u_374e8d6aba5acd04) ✓.
+- Known limitations: no auth (user_id derives from display name, so it's guessable); API keys as plain env vars (Secret Manager = future work).
+- Tests: 107 passing.
+
 ## Decisions & why
 - Spoiler Shield over a movie recommender: original (not A2/A3 rework), and the safety guardrail *is* the product.
 - The Office (US), Friends, Succession as demo shows: I know them well enough to write reference answers.
@@ -203,6 +210,8 @@
 - Title mismatches across sources: 3 Friends episodes have different titles on TVMaze vs Wikipedia (Pilot, Thanksgiving Flashbacks, Ross's Step Forward) → explicit reviewed alias map, not fuzzy matching.
 - Vague question, grounded but irrelevant answer: "Where does Michael go?" @ S7E22 → "New York with Ryan [S4E15]". Safe, not helpful.
 - Time-reasoning error persists after enrichment: "As of S2E3, Kendall remains acting CEO [S1E2]".
+- Outcome misclassification: "Why is Ross sad at the start of the show?" flagged as asks_about_outcome → unnecessary approval card. Over-cautious (safe), but annoying.
+- UI-level spoiler: revealed-episode chips (label + title) were shown unblurred; titles like "Goodbye, Michael" spoil by themselves → moved inside the blurred block.
 
 #### PROBE_THRESHOLD = 0.45 (tuned Dec 3, 5 queries)
 | Query @ progress | Best safe score | Real answer episode (score) | Probe result |

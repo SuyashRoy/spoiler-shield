@@ -119,16 +119,27 @@ def test_needs_approval_mild_includes_episode_and_distance(client, monkeypatch):
 
 
 def test_revealed_answer_is_split(client, monkeypatch):
-    cite = {"label": "S1E2", "title": "T2", "source_url": "u", "plot_url": ""}
+    safe = {"label": "S1E2", "title": "T2", "source_url": "u", "plot_url": ""}
+    future = {"label": "S5E1", "title": "Finale", "source_url": "v", "plot_url": "w"}
     stub(monkeypatch, "resume", {
         "status": "done", "thread_id": f"{UID}:t1", "tolerance": "strict", "revealed": True,
-        "safe_answer": {"text": "safe part", "citations": [cite]}, "revealed_text": "future part",
-        "final": "safe part\n\nfuture part", "citations": [cite], "trace": []})
+        "show": SLUG, "boundary": 15,
+        "safe_answer": {"text": "safe part", "citations": [safe]}, "revealed_text": "future part",
+        "final": "safe part\n\nfuture part", "citations": [safe, future], "trace": []})
     body = client.post("/api/approve", json={"user_id": UID, "thread_id": f"{UID}:t1",
                                              "reveal": True}).json()
     assert body == {"status": "answered", "answer": "safe part", "revealed_text": "future part",
-                    "citations": [{"label": "S1E2", "title": "T2", "url": "u", "plot_url": None}],
+                    "citations": [
+                        {"label": "S1E2", "title": "T2", "url": "u", "plot_url": None, "revealed": False},
+                        {"label": "S5E1", "title": "Finale", "url": "v", "plot_url": "w", "revealed": True}],
                     "trace": []}
+
+
+def test_unrevealed_answer_never_flags_citations(client, monkeypatch):
+    cite = {"label": "S1E2", "title": "T2", "source_url": "u", "plot_url": ""}
+    stub(monkeypatch, "run", {"status": "done", "thread_id": f"{UID}:t1", "tolerance": "strict",
+                              "final": "a", "citations": [cite], "trace": []})
+    assert chat(client).json()["citations"][0]["revealed"] is False
 
 
 def test_shows_lists_names_counts_labels(client):
@@ -177,3 +188,24 @@ def test_unexpected_error_is_500_without_details(client, monkeypatch):
     stub(monkeypatch, "run", exc=RuntimeError("SECRET internal detail"))
     r = chat(client)
     assert r.status_code == 500 and r.json() == {"detail": "internal error"}
+
+
+# --- /api/history ---
+
+def test_history_validates_user_and_show(client):
+    assert client.get("/api/history", params={"user_id": "bad id!", "show": SLUG}).status_code == 422
+    assert client.get("/api/history", params={"user_id": UID, "show": "nope"}).status_code == 422
+
+
+def test_history_hides_turns_past_current_boundary(client, monkeypatch, fake_world):
+    fake_world[(UID, SLUG)] = {"label": "S1E5", "ep_index": 5}
+    monkeypatch.setattr(user_store, "recent_history", lambda uid, show, n=5: [
+        {"question": "early", "answer_summary": "ok", "max_ep": 3},
+        {"question": "later", "answer_summary": "FUTURE-FACT", "max_ep": 20}])
+    body = client.get("/api/history", params={"user_id": UID, "show": SLUG}).json()
+    assert body == [{"question": "early", "summary": "ok"}]
+
+
+def test_history_without_progress_is_empty(client, monkeypatch):
+    monkeypatch.setattr(user_store, "recent_history", lambda *a, **k: pytest.fail("read history"))
+    assert client.get("/api/history", params={"user_id": UID, "show": SLUG}).json() == []
