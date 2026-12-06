@@ -1,0 +1,12 @@
+# Files NOT uploaded to Cloud Build by `gcloud run deploy --source .`.
+# .env holds API keys: env vars are set by deploy/cloudrun.sh instead.
+.gcloudignore
+.git
+.gitignore
+.env
+.venv/
+__pycache__/
+.pytest_cache/
+.DS_Store
+notes/
+tests/

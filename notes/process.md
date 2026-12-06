@@ -143,6 +143,25 @@
 - History leak check ✓: plan_query history = safe answer + marker "revealed, S4E6 onward"; no revealed text.
 - Robustness fixes (unit-tested, not yet live): a failed safe part still routes to approval; resume() retries a run that failed after an approved reveal (reveal logged once), but refuses finished threads or a "no" after approval. Reveal prompt softened to "lead with the final state the summaries actually support". 73 tests.
 
+### Run 5.2 — Wikipedia enrichment (Dec 5)
+- Why: TVMaze summaries are teasers; outcome reveals were filled from model memory (Waystar wrong, Ross & Rachel right by luck). Reversed the Dec 3 "skip Wikipedia" decision based on that evidence.
+- Built: ingest/wikipedia.py fetches per-season Wikipedia pages (MediaWiki API), parses {{Episode list}} templates with a brace-depth scanner, strips markup, matches by (season, number) + title check. Chunk = TVMaze line + Wikipedia summary; IDs unchanged; citations keep the TVMaze episode URL + a "Plot: Wikipedia" link; CC BY-SA attribution in README.
+- Coverage: Succession 39/39 (avg chunk 310 → 1,309 chars), Office 186/202 (136 → 546), Friends 226/236 (240 → 871). Office S7E23 gained a chunk.
+- Bugs caught by dry runs: season page titles were redirects (0/39 matched); merged rows use NumParts/EpisodeNumber2_1/_2, not "17–18".
+- Guardrails added at ingest:
+  - Merged two-part rows attach to the LAST part only (else Part 1's chunk holds Part 2 events) — S7E22 "Goodbye, Michael (1)" keeps only its teaser; the Colorado/Holly ending sits on S7E23.
+  - Number match with wrong title is never used (a shifted number could put S4E10 text on S4E9).
+  - Friends "Note:" / "Guest star(s):" blocks stripped (5 hindsight spoilers, e.g. "Tom Selleck's last appearance as Richard"; one the keyword scan missed: "in all following appearances").
+  - Per-episode sentence drop with "DROP NOT FOUND" alert: Friends S2E15 "recurring guest role… Emmy nomination".
+  - Hindsight scan (eventually / final appearance / recurring / Emmy / nominat …) reported for review; same-episode "eventually" sentences kept.
+  - 3 Friends title aliases (Pilot, Thanksgiving Flashbacks, Ross's Step Forward) approved pair by pair; exact match only.
+- Outcome reveals: top-3 future + top-3 final season + the show's last 2 episodes, in episode order.
+- PROBE_THRESHOLD 0.45 → 0.38 (enrichment lowered answer scores to 0.43–0.57, raised noise to ≤0.33; see table).
+- Check: Waystar reveal → Tom as CEO [S4E10] ✓; Ross & Rachel reveal → together [S10E18] ✓; Office @ S7E22 "Where does Michael go?" → only citations ≤ S7E22, probe asked before S7E23 ✓ (but answered "New York with Ryan [S4E15]", unhelpful).
+- Still open: "As of S2E3, Kendall remains acting CEO [S1E2]": stale status (time reasoning) → Dec 7.
+- Tests: 93 passing.
+- Learned: data quality decides answer quality, and the data itself can leak (hindsight notes). Ingest needs its own spoiler guardrails, and thresholds must be re-tuned whenever the data changes.
+
 ## Decisions & why
 - Spoiler Shield over a movie recommender: original (not A2/A3 rework), and the safety guardrail *is* the product.
 - The Office (US), Friends, Succession as demo shows: I know them well enough to write reference answers.
@@ -182,6 +201,8 @@
 - Time-reasoning error (confirmed): "As of S2E3, Kendall is running Waystar as acting CEO [S2E1]". Wrong: Kendall was acting CEO in S1E2 but had handed control back to Logan by S2E3. Two faults: (a) mis-citation (the fact is from S1E2, cited as S2E1) and (b) a stale status presented as current. G3a per-citation support would catch (a); (b) needs "later episodes override earlier ones" in the answer prompt plus chunks in episode order.
 - Hindsight hidden in plot text: Friends S2E15 "recurring guest role… Emmy nomination" implies Richard returns; no "Note:" marker, so the block stripper missed it → per-episode removal + broader keyword scan (recurring/Emmy/nominated/would return).
 - Title mismatches across sources: 3 Friends episodes have different titles on TVMaze vs Wikipedia (Pilot, Thanksgiving Flashbacks, Ross's Step Forward) → explicit reviewed alias map, not fuzzy matching.
+- Vague question, grounded but irrelevant answer: "Where does Michael go?" @ S7E22 → "New York with Ryan [S4E15]". Safe, not helpful.
+- Time-reasoning error persists after enrichment: "As of S2E3, Kendall remains acting CEO [S1E2]".
 
 #### PROBE_THRESHOLD = 0.45 (tuned Dec 3, 5 queries)
 | Query @ progress | Best safe score | Real answer episode (score) | Probe result |
