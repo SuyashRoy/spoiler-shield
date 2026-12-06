@@ -23,7 +23,7 @@ class State(TypedDict, total=False):
     entities: list              # full names first seen <= boundary that match the question
     probe: dict                 # sealed probe result: found / earliest_episode / ep_index only
     draft: str
-    citations: list             # [{label, title, source_url}] for labels the answer cites
+    citations: list             # [{label, title, source_url, plot_url}] for labels the answer cites
     verify_errors: list
     revisions: int
     safe_answer: dict | None    # {text, citations}: verified answer from watched episodes

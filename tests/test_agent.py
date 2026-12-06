@@ -207,7 +207,7 @@ def test_bare_label_of_retrieved_safe_chunk_is_repaired():
     out = _verify("In S1E1, they meet. Later S1E1 shows it again.")
     assert out["verify_errors"] == []
     assert out["final"] == "In [S1E1], they meet. Later [S1E1] shows it again."
-    assert out["citations"] == [{"label": "S1E1", "title": "T1", "source_url": "u1"}]
+    assert out["citations"] == [{"label": "S1E1", "title": "T1", "source_url": "u1", "plot_url": ""}]
     assert out["trace"].count("verify: repaired bare label S1E1") == 1
 
 
@@ -398,9 +398,38 @@ def test_outcome_reveal_always_includes_a_final_season_chunk(monkeypatch, seed):
     assert any(c["ep_index"] >= final_start for c in state["chunks"])
     assert all(c["after"] >= BOUNDARY for c in calls)  # never below the viewer's progress
     eps = [c["ep_index"] for c in state["chunks"]]
-    assert eps == sorted(eps) and len(eps) == len(set(eps)) and len(eps) <= 6
+    assert eps == sorted(eps) and len(eps) == len(set(eps)) and len(eps) <= 8
     assert all(BOUNDARY < e <= 41 for e in eps)
     assert "final season [S5E1]" in next(l for l in state["trace"] if l.startswith("reveal:"))
+
+
+@pytest.mark.parametrize("seed", range(5))
+def test_outcome_reveal_always_includes_the_last_two_episodes(monkeypatch, seed):
+    """Live Waystar check: S4E10 (the answer) wasn't in the top-5 future scores.
+    The last 2 episodes are always added, whatever the query vector."""
+    paused, _ = _ask_and_pause(monkeypatch)
+    vec = np.random.default_rng(seed).normal(size=DIM).astype(np.float32)
+    monkeypatch.setattr(nodes, "embed_query", lambda text: vec)
+    calls = _spy_g1(monkeypatch)
+    state = graph.resume(UID, paused["thread_id"], reveal=True)
+    assert store.last_ep_index(SLUG) == 41
+    eps = [c["ep_index"] for c in state["chunks"]]
+    assert {40, 41} <= set(eps)  # S4E10 + S5E1: spans the season break
+    assert eps == sorted(eps) and len(eps) == len(set(eps))
+    assert all(c["after"] >= BOUNDARY for c in calls)  # still never below progress
+    line = next(l for l in state["trace"] if l.startswith("reveal:"))
+    assert set(line.split("last 2 [")[1].rstrip("]").split(",")) == {"S4E10", "S5E1"}
+
+
+def test_last_two_never_go_below_progress(monkeypatch):
+    # Progress at S4E10 (ep 40): "last 2" must not reach back to ep 39 or 40.
+    user_store.set_progress(UID, SLUG, "S4E10")
+    stub_llm(monkeypatch, outcome=True, grade="enough")
+    stub_probe(monkeypatch, found=True)
+    paused = run(SLUG, 40, "Who ends up running it?")
+    assert paused["status"] == "needs_approval"
+    state = graph.resume(UID, paused["thread_id"], reveal=True)
+    assert [c["ep_index"] for c in state["chunks"]] == [41]
 
 
 def test_outcome_reveal_not_leading_with_latest_is_only_a_warning():

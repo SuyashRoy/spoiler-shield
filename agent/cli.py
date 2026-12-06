@@ -32,6 +32,8 @@ def _print_result(state: dict, user: str) -> None:
         print("\nCitations:")
         for c in state.get("citations") or []:
             print(f"  [{c['label']}] {c['title']}  {c['source_url']}")
+            if c.get("plot_url"):
+                print(f"      Plot: Wikipedia  {c['plot_url']}")
         if not state.get("citations"):
             print("  (none)")
     print("\nTrace:")

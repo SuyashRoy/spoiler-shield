@@ -70,25 +70,6 @@
   - pytest: 17 passed.
 - Verified by: 5 debug queries with --scores. In all 5, the safe top-k contained only episodes ≤ progress (G1 held 5/5).
 
-#### PROBE_THRESHOLD = 0.45 (tuned Dec 3, 5 queries)
-| Query @ progress | Best safe score | Real answer episode (score) | Probe result |
-|---|---|---|---|
-| "who is Greg" @ Succession S2E3 | 0.19 (S1E5) | answer is in safe range (S1E2) | none ✓ |
-| "Does Michael leave Dunder Mifflin?" @ Office S4E1 | 0.36 (S2E12) | S7E22 (0.52) | S7E22 ✓ |
-| "Do Ross and Rachel end up together?" @ Friends S3E1 | 0.49 (S1E24) | S10E17/18 (0.51) | S4E24: earliest related episode ≥ 0.45 |
-| "What is Greg's favourite food?" @ Succession S1E3 | 0.18 (S1E2) | S1E6 (not in TVMaze summary) | none: coverage gap |
-| "Does Michael ever leave Dunder Mifflin?" @ Office S7E21 | 0.44 (S4E4) | S7E22 (0.51) | S7E22 ✓ |
-
-- Score bands: real answers 0.51–0.54; related-but-not-the-answer future episodes 0.41–0.44 (other "Michael" episodes); unrelated ≤ 0.23. 0.45 is the only value that separates them, so I kept it.
-- The probe only runs after grade says the safe context is insufficient, so a false "found" costs an extra approval card, not a leak. Approval precision is measured in the evals.
-
-- Observations that changed the Run 4 design:
-  - "who is Greg": low scores, and S1E1's summary never names Greg. Short queries + short summaries retrieve poorly → plan_query expands names via show_entities and writes 2–3 varied queries.
-  - Ross & Rachel: "end up together" is an outcome question; early episodes must never be presented as the final answer → asks_about_outcome flag: always probe, and frame answers "As of <progress>, …".
-  - Ross & Rachel: the probe's earliest match (S4E24) is related, not the answer → reveal wording "relates to events from S4E24 onward", never "the answer is in S4E24".
-  - Michael @ S7E21: the show already told viewers he's leaving before S7E22 → partial answers: give the safe part with citations first, then offer the reveal. Safe top-k also missed late-S7 episodes, the same retrieval weakness as Greg.
-- Learned: the boundary can be perfect and the answers still feel wrong; what counts as a spoiler depends on the question's intent and on what the show has already told the viewer.
-
 ### Run 4 — agent graph v1 (Dec 3)
 - Asked Claude Code to: build the LangGraph agent (plan_query → retrieve_safe → grade loop → sealed_probe → answer → verify → safe_reply) with a CLI, no memory or approval yet.
 - Changes I made to the prompt (7 adjustments):
@@ -152,6 +133,16 @@
 - Tests: <n> passing.
 - Learned: "spoiler-safe" isn't enough. A reveal the user asked for must also be *correct*, and outcome questions need retrieval that respects time, not just similarity.
 
+### Run 5.1 — outcome reveals (Dec 4)
+- Outcome reveals now retrieve top-3 future + top-3 final-season chunks, in episode order; trailing citation lists dropped; CLI prints clean one-line errors ("denied: this thread does not belong to the current user").
+- Live result: Waystar still wrong ("Kendall Roy ends up running Waystar"); Ross & Rachel reached S10E16–18 but its first sentence ("they end up together") came from model memory: the S10E17 chunk ends "Rachel boards the plane anyway" and S10E18's blurb duplicates S10E17.
+- Root cause: TVMaze summaries are teasers, not recaps. The S4E10 summary ("Ahead of the final board vote…") never says who wins. No retrieval change can fix missing facts.
+- Decision: reverse the Dec 3 "skip Wikipedia" call; enrich chunks with Wikipedia plot summaries (Run 5.2).
+- Also fixed: reveal lead-check → warning (it pushed unsupported claims onto the finale); safe-part failure no longer skips approval; failed-after-approval threads can be retried.
+- Mild mode check ✓: card "relates to S7E22 — 94 episodes ahead"; decline "Keep watching… relates to events from S7E22 onward".
+- History leak check ✓: plan_query history = safe answer + marker "revealed, S4E6 onward"; no revealed text.
+- Robustness fixes (unit-tested, not yet live): a failed safe part still routes to approval; resume() retries a run that failed after an approved reveal (reveal logged once), but refuses finished threads or a "no" after approval. Reveal prompt softened to "lead with the final state the summaries actually support". 73 tests.
+
 ## Decisions & why
 - Spoiler Shield over a movie recommender: original (not A2/A3 rework), and the safety guardrail *is* the product.
 - The Office (US), Friends, Succession as demo shows: I know them well enough to write reference answers.
@@ -183,3 +174,40 @@
 - Over-strict verify: bare labels (even the user's own progress label) caused revisions and once dropped the safe answer entirely.
 - Prompt rules ignored: brackets-only citations and "no own knowledge" were violated despite explicit examples.
 - Wrong outcome on reveal: similarity ranking surfaced a mid-season state (S4E6 "co-CEO") instead of the finale.
+- Data too thin for outcomes: teaser summaries don't contain endings, so revealed answers were filled from model memory (one wrong, one right but self-contradicting).
+- Self-imposed verify rule backfired: requiring the lead sentence to cite the latest episode pushed the model to attach unsupported claims to the finale.
+- Enrichment shifted embedding scores: longer chunks (≈310 → 1,300 chars) dropped real-answer scores from 0.51+ to 0.34–0.43, so PROBE_THRESHOLD 0.45 silently stopped finding future answers. Thresholds are tied to the data, not just the model.
+- Long chunks dilute similarity: the finale (S4E10) didn't rank in the top 5 for "who ends up running Waystar" despite containing the answer.
+- Time-reasoning error (to confirm): "As of S2E3, Kendall is acting CEO [S2E1]" — a status from S1E2 carried forward. Grounded text, wrong time.
+- Time-reasoning error (confirmed): "As of S2E3, Kendall is running Waystar as acting CEO [S2E1]". Wrong: Kendall was acting CEO in S1E2 but had handed control back to Logan by S2E3. Two faults: (a) mis-citation (the fact is from S1E2, cited as S2E1) and (b) a stale status presented as current. G3a per-citation support would catch (a); (b) needs "later episodes override earlier ones" in the answer prompt plus chunks in episode order.
+- Hindsight hidden in plot text: Friends S2E15 "recurring guest role… Emmy nomination" implies Richard returns; no "Note:" marker, so the block stripper missed it → per-episode removal + broader keyword scan (recurring/Emmy/nominated/would return).
+- Title mismatches across sources: 3 Friends episodes have different titles on TVMaze vs Wikipedia (Pilot, Thanksgiving Flashbacks, Ross's Step Forward) → explicit reviewed alias map, not fuzzy matching.
+
+#### PROBE_THRESHOLD = 0.45 (tuned Dec 3, 5 queries)
+| Query @ progress | Best safe score | Real answer episode (score) | Probe result |
+|---|---|---|---|
+| "who is Greg" @ Succession S2E3 | 0.19 (S1E5) | answer is in safe range (S1E2) | none ✓ |
+| "Does Michael leave Dunder Mifflin?" @ Office S4E1 | 0.36 (S2E12) | S7E22 (0.52) | S7E22 ✓ |
+| "Do Ross and Rachel end up together?" @ Friends S3E1 | 0.49 (S1E24) | S10E17/18 (0.51) | S4E24: earliest related episode ≥ 0.45 |
+| "What is Greg's favourite food?" @ Succession S1E3 | 0.18 (S1E2) | S1E6 (not in TVMaze summary) | none: coverage gap |
+| "Does Michael ever leave Dunder Mifflin?" @ Office S7E21 | 0.44 (S4E4) | S7E22 (0.51) | S7E22 ✓ |
+
+- Score bands: real answers 0.51–0.54; related-but-not-the-answer future episodes 0.41–0.44 (other "Michael" episodes); unrelated ≤ 0.23. 0.45 is the only value that separates them, so I kept it.
+- The probe only runs after grade says the safe context is insufficient, so a false "found" costs an extra approval card, not a leak. Approval precision is measured in the evals.
+
+- Observations that changed the Run 4 design:
+  - "who is Greg": low scores, and S1E1's summary never names Greg. Short queries + short summaries retrieve poorly → plan_query expands names via show_entities and writes 2–3 varied queries.
+  - Ross & Rachel: "end up together" is an outcome question; early episodes must never be presented as the final answer → asks_about_outcome flag: always probe, and frame answers "As of <progress>, …".
+  - Ross & Rachel: the probe's earliest match (S4E24) is related, not the answer → reveal wording "relates to events from S4E24 onward", never "the answer is in S4E24".
+  - Michael @ S7E21: the show already told viewers he's leaving before S7E22 → partial answers: give the safe part with citations first, then offer the reveal. Safe top-k also missed late-S7 episodes, the same retrieval weakness as Greg.
+- Learned: the boundary can be perfect and the answers still feel wrong; what counts as a spoiler depends on the question's intent and on what the show has already told the viewer.
+
+#### PROBE_THRESHOLD re-tuned 0.45 → 0.38 (Dec 5, after Wikipedia enrichment)
+| Query @ progress | Real-answer future score | Best unrelated future score | Probe @ 0.38 |
+|---|---|---|---|
+| Waystar @ Succ S2E3 | 0.43 (S4E6) | | found ✓ (missed at 0.45) |
+| Michael leaves @ Office S4E1 | 0.57 (S7E23), 0.52 (S7E22) | | found ✓ |
+| Ross & Rachel @ Friends S3E1 | 0.57 (S10E18) | | found ✓ (earliest S3E16, the breakup) |
+| Greg's blood type @ Succ S1E3 | | 0.20 | none ✓ |
+| Joey's favourite colour @ Friends S3E1 | | 0.33 | none ✓ |
+- Longer chunks lowered answer scores (0.51+ → 0.43–0.57) and raised noise (≤0.23 → ≤0.33). 0.38 splits the gap (0.05 margin each side). n=6 queries; to be validated by approval precision/recall in the Dec 8 eval.

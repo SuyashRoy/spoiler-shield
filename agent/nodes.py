@@ -56,6 +56,12 @@ def _chunks_block(chunks: list) -> str:
     return "\n".join(f'<episode_text id="{c["label"]}">{c["text"]}</episode_text>' for c in chunks)
 
 
+def plot_url(chunk: dict) -> str:
+    """Wikipedia season page for a chunk (sources = [tvmaze, wikipedia]), or ''."""
+    sources = chunk.get("sources") or []
+    return sources[1] if len(sources) > 1 else ""
+
+
 def match_entities(entities: dict[str, int], boundary: int, question: str) -> list[str]:
     """Names first seen at or before the boundary that share a word with the question."""
     # GUARDRAIL (G1 for names): a name first seen after the boundary is itself a
@@ -142,14 +148,19 @@ def retrieve_safe(state: State) -> dict:
     if after:
         trace = ""
         if state.get("asks_about_outcome"):
-            # Outcome reveal: the ending is often not the best-scoring match, so
-            # take the top 3 future chunks PLUS the top 3 from the final season.
+            # Outcome reveal: the ending is often not the best-scoring match (long
+            # enriched chunks dilute similarity), so take the top 3 future chunks
+            # + the top 3 from the final season + the show's last 2 episodes.
+            # All three go through g1_retrieve, so each stays inside (after, boundary].
             final_after = max(after, store.final_season_start(slug) - 1)
+            last_after = max(after, store.last_ep_index(slug) - 2)
             top = _top_chunks(slug, vecs, boundary, after, 3)
             final = _top_chunks(slug, vecs, boundary, final_after, 3)
-            chunks = list({c["chunk_id"]: c for c in top + final}.values())
+            ending = _top_chunks(slug, vecs, boundary, last_after, 2)
+            chunks = list({c["chunk_id"]: c for c in top + final + ending}.values())
             trace = f" = top [{','.join(c['label'] for c in top)}] + final season " \
-                    f"[{','.join(c['label'] for c in final)}]"
+                    f"[{','.join(c['label'] for c in final)}] + last 2 " \
+                    f"[{','.join(c['label'] for c in ending)}]"
         else:
             chunks = _top_chunks(slug, vecs, boundary, after, TOP_K)
         # Episode order, so the answer reads the latest events last.
@@ -329,8 +340,8 @@ def verify(state: State) -> dict:
             update["error"] = f"verify: failed after {MAX_REVISIONS} revisions"
         return update
 
-    citations = [{"label": l, "title": by_label[l]["title"], "source_url": by_label[l]["source_url"]}
-                 for l in cited]
+    citations = [{"label": l, "title": by_label[l]["title"], "source_url": by_label[l]["source_url"],
+                  "plot_url": plot_url(by_label[l])} for l in cited]
     if revealed:
         # Kept separate: safe part (watched episodes) first, then the revealed part,
         # so the UI can blur only revealed_text. safe_answer is not overwritten.

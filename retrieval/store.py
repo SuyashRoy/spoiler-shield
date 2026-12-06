@@ -9,7 +9,7 @@ import numpy as np
 
 # slug -> {"matrix": float32 (n, d), rows L2-normalised,
 #          "ep_idx": int array (n,), ep_index of each row,
-#          "meta":   list of n dicts (chunk_id, ep_index, label, title, text, source_url),
+#          "meta":   list of n dicts (chunk_id, ep_index, label, title, text, source_url, sources),
 #          "episodes": full episode list [{label, ep_index, title}], incl. chunkless ones}
 _CACHE: dict[str, dict] = {}
 
@@ -54,7 +54,7 @@ def load_show(slug: str) -> dict:
         "matrix": normalise_rows(np.array([r["embedding"] for r in rows], dtype=np.float32)),
         "ep_idx": np.array([r["ep_index"] for r in rows], dtype=np.int64),
         "meta": [{k: r[k] for k in ("chunk_id", "ep_index", "label", "title", "text", "source_url")}
-                 for r in rows],
+                 | {"sources": r.get("sources", [])} for r in rows],  # pre-5.2 chunks: no sources
         "episodes": show["episodes"],
     }
     return _CACHE[slug]
@@ -79,6 +79,11 @@ def index_to_label(slug: str, ep_index: int) -> str:
 def last_index(slug: str) -> int:
     """ep_index of the show's final episode (the reveal boundary)."""
     return max(ep["ep_index"] for ep in load_show(slug)["episodes"])
+
+
+def last_ep_index(slug: str) -> int:
+    """ep_index of the show's last episode (from the full list, chunk or not)."""
+    return max(e["ep_index"] for e in load_show(slug)["episodes"])
 
 
 def final_season_start(slug: str) -> int:

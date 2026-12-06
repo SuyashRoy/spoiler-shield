@@ -1,7 +1,9 @@
-"""Ingest TVMaze episodes into Firestore: one embedded chunk per episode plus a
-first-appearance map of named characters.
+"""Ingest TVMaze episodes into Firestore: one embedded chunk per episode (TVMaze
+teaser + Wikipedia plot summary) plus a first-appearance map of named characters.
 
-Usage: python -m ingest.ingest_show --show office   |   --all
+Usage: python -m ingest.ingest_show --show office [--dry-run]   |   --all
+--dry-run fetches and matches only: prints coverage and hindsight sentences,
+no embedding, no Firestore writes.
 
 app.config, memory.db and the NIM clients are imported inside the functions that
 use them, so the pure helpers (and tests/test_ingest.py) need no .env or network.
@@ -15,6 +17,8 @@ import re
 import time
 
 import httpx
+
+from ingest import wikipedia
 
 log = logging.getLogger("ingest")
 
@@ -65,8 +69,13 @@ def index_episodes(raw_episodes: list[dict]) -> list[dict]:
 
 
 def chunk_text(show_name: str, ep: dict) -> str:
-    """The text that gets embedded and later shown to the LLM for one episode."""
-    return f'{show_name} S{ep["season"]}E{ep["number"]} "{ep["title"]}": {ep["summary"]}'
+    """The text that gets embedded and later shown to the LLM for one episode:
+    the TVMaze line, then the Wikipedia plot summary on its own line if there is one."""
+    line = f'{show_name} S{ep["season"]}E{ep["number"]} "{ep["title"]}"'
+    if ep["summary"]:
+        line += f': {ep["summary"]}'
+    wiki = ep.get("wiki_summary")
+    return f"{line}\n{wiki}" if wiki else line
 
 
 def episode_list(episodes: list[dict]) -> list[dict]:
@@ -163,7 +172,7 @@ def extract_entities(chunked: list[dict]) -> dict[str, list[str]]:
     for i in range(0, len(chunked), ENTITY_BATCH):
         batch = chunked[i:i + ENTITY_BATCH]
         labels = {e["label"] for e in batch}
-        summaries = "\n\n".join(f'{e["label"]}: {e["summary"]}' for e in batch)
+        summaries = "\n\n".join(f'{e["label"]}: {e["text"]}' for e in batch)
         prompt = ENTITY_PROMPT.format(summaries=summaries)
         parsed = None
         for attempt in range(2):
@@ -181,8 +190,49 @@ def extract_entities(chunked: list[dict]) -> dict[str, list[str]]:
     return per_episode
 
 
-def ingest_show(slug: str) -> dict:
-    """Fetch, chunk, embed and write one show. Returns the summary counts."""
+def add_wikipedia(client: httpx.Client, show: dict, episodes: list[dict]) -> list[str]:
+    """Fetch each season page, attach wiki_summary/wiki_url to matched episodes
+    in place, and return the match notes (mismatches, merged parts, unmatched)."""
+    rows_by_season, urls = {}, {}
+    for season in sorted({e["season"] for e in episodes}):
+        title = show["wiki_season"].format(n=season)
+        rows_by_season[season] = wikipedia.parse_episode_list(wikipedia.fetch_wikitext(client, title))
+        urls[season] = wikipedia.page_url(title)
+    matched, notes = wikipedia.match_episodes(episodes, rows_by_season, show.get("wiki_aliases"))
+    drops = show.get("wiki_drop", {})
+    for e in episodes:
+        if e["ep_index"] in matched:
+            text = matched[e["ep_index"]]
+            if (e["season"], e["number"]) in drops:
+                text, missing = wikipedia.drop_sentences(text, drops[(e["season"], e["number"])])
+                notes.append(f'{e["label"]}: dropped {len(drops[(e["season"], e["number"])]) - len(missing)} '
+                             f'hand-reviewed sentence(s)')
+                notes.extend(f'{e["label"]}: DROP NOT FOUND (Wikipedia changed?): "{s[:60]}..."'
+                             for s in missing)
+            e["wiki_summary"] = text
+            e["wiki_url"] = urls[e["season"]]
+    return notes
+
+
+def print_coverage(slug: str, show_name: str, episodes: list[dict], notes: list[str]) -> None:
+    """Matched count, average chunk length before/after, notes, hindsight sentences."""
+    before = [len(chunk_text(show_name, {**e, "wiki_summary": None})) for e in episodes if e["summary"]]
+    after = [len(chunk_text(show_name, e)) for e in episodes if e["summary"] or e.get("wiki_summary")]
+    matched = [e for e in episodes if e.get("wiki_summary")]
+    print(f"{slug}: Wikipedia matched {len(matched)}/{len(episodes)} episodes; "
+          f"chunks {len(before)} -> {len(after)}; avg chunk chars {sum(before) // max(len(before), 1)} "
+          f"-> {sum(after) // max(len(after), 1)}; longest {max(after, default=0)}")
+    for n in notes:
+        print(f"  note: {n}")
+    hits = [(e["label"], s) for e in matched for s in wikipedia.hindsight_sentences(e["wiki_summary"])]
+    print(f"  hindsight sentences to review: {len(hits)}")
+    for label, sentence in hits:
+        print(f"    [{label}] {sentence}")
+
+
+def ingest_show(slug: str, dry_run: bool = False) -> dict | None:
+    """Fetch, chunk, embed and write one show. Returns the summary counts
+    (None for a dry run, which only prints coverage)."""
     from google.cloud import firestore
 
     from app import config
@@ -192,13 +242,19 @@ def ingest_show(slug: str) -> dict:
     show = config.SHOWS[slug]
     with httpx.Client(timeout=30) as client:
         episodes = index_episodes(fetch_episodes(client, show["tvmaze_id"]))
+        notes = add_wikipedia(client, show, episodes)
+    print_coverage(slug, show["name"], episodes, notes)
+    if dry_run:
+        return None
 
-    chunked = [e for e in episodes if e["summary"]]
-    empty = [e for e in episodes if not e["summary"]]
+    chunked = [e for e in episodes if e["summary"] or e.get("wiki_summary")]
+    empty = [e for e in episodes if not (e["summary"] or e.get("wiki_summary"))]
     for e in empty:
-        log.info('%s %s "%s": empty summary, skipped', slug, e["label"], e["title"])
+        log.info('%s %s "%s": no TVMaze or Wikipedia summary, skipped', slug, e["label"], e["title"])
 
     texts = [chunk_text(show["name"], e) for e in chunked]
+    for e, text in zip(chunked, texts):
+        e["text"] = text  # the entity pass reads the same text that gets embedded
     vectors = embed_chunks(texts) if texts else []
     dims = {len(v) for v in vectors}
     if len(dims) > 1:
@@ -222,9 +278,10 @@ def ingest_show(slug: str) -> dict:
             "title": ep["title"],
             "text": text,
             "embedding": [float(x) for x in vec],
-            "source_url": ep["source_url"],
+            "source_url": ep["source_url"],  # TVMaze episode page (primary citation)
+            "sources": [ep["source_url"]] + ([ep["wiki_url"]] if ep.get("wiki_summary") else []),
         }))
-    # Stale-chunk cleanup: an episode with no summary must not keep an old chunk.
+    # Stale-chunk cleanup: an episode with no text from either source must not keep an old chunk.
     writes.extend((chunk_ref(ep), None) for ep in empty)
 
     for i in range(0, len(writes), WRITE_BATCH):
@@ -269,6 +326,8 @@ def main() -> None:
     group = parser.add_mutually_exclusive_group(required=True)
     group.add_argument("--show", choices=sorted(config.SHOWS))
     group.add_argument("--all", action="store_true")
+    parser.add_argument("--dry-run", action="store_true",
+                        help="fetch and match only; print coverage, write nothing")
     args = parser.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
     # Keep our log lines readable: silence per-request INFO logs from httpx.
@@ -276,7 +335,9 @@ def main() -> None:
 
     slugs = list(config.SHOWS) if args.all else [args.show]
     for slug in slugs:
-        s = ingest_show(slug)
+        s = ingest_show(slug, dry_run=args.dry_run)
+        if s is None:
+            continue
         print(f"{s['show']}: {s['episodes_fetched']} episodes fetched, "
               f"{s['chunks_written']} chunks written, {s['empty_skipped']} empty summaries skipped, "
               f"{s['entities_found']} entities found, dims={s['embed_dims']}, {s['seconds']}s")

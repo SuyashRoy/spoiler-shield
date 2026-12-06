@@ -51,7 +51,23 @@ PROBE_THRESHOLD = float(os.getenv("PROBE_THRESHOLD") or 0.45)
 
 # TVMaze IDs are pinned: a name search for "The Office" can return a remake.
 SHOWS = {
-    "office": {"name": "The Office", "tvmaze_id": 526},  # US, NBC, 2005
-    "friends": {"name": "Friends", "tvmaze_id": 431},
-    "succession": {"name": "Succession", "tvmaze_id": 23470},
+    # wiki_season: canonical Wikipedia season page title, for plot summaries (ingest only).
+    # Not "Succession (season 1)": that redirects to the main article (no episode list).
+    # wiki_aliases: {(season, number): exact Wikipedia title} for hand-checked pairs whose
+    # TVMaze and Wikipedia titles differ; anything else that disagrees is not used.
+    # wiki_drop: {(season, number): [exact sentences]} removed from that episode's
+    # Wikipedia summary (hand-reviewed hindsight spoilers). A sentence that is no
+    # longer found is logged, so a Wikipedia edit can't silently bring it back.
+    "office": {"name": "The Office", "tvmaze_id": 526,  # US, NBC, 2005
+               "wiki_season": "The Office (American TV series) season {n}"},
+    "friends": {"name": "Friends", "tvmaze_id": 431, "wiki_season": "Friends season {n}",
+                "wiki_aliases": {(1, 1): "Pilot",
+                                 (5, 8): "The One with the Thanksgiving Flashbacks",
+                                 (8, 11): "The One with Ross's Step Forward"},
+                "wiki_drop": {(2, 15): [  # "recurring" tells an S2E15 viewer Richard returns
+                    "The episode introduces Tom Selleck in a recurring guest role that led to "
+                    "an Emmy Award nomination for Outstanding Guest Actor in a Comedy Series "
+                    "in 2000."]}},
+    "succession": {"name": "Succession", "tvmaze_id": 23470,
+                   "wiki_season": "Succession season {n}"},
 }

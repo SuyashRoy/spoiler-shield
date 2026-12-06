@@ -92,7 +92,7 @@ All state lives in Firestore. The in-process copy of a show's chunks is only a c
 **Ingestion** (`python -m ingest.ingest_show --show <slug>`):
 
 1. Pull episodes with summaries from the TVMaze API (`/shows/:id/episodes`; free, no key, soft rate limit) and strip HTML.
-2. Skip Wikipedia enrichment for the 7-day build; write eval questions from what the TVMaze summaries actually say.
+2. Add the Wikipedia plot summary for each episode (from the season page's `{{Episode list}}` templates), because TVMaze summaries are teasers. A merged two-part entry is attached only to its last part, so no chunk holds a later episode's events. (Run 5.2; this reverses the earlier skip-Wikipedia decision.)
 3. One chunk per episode. Embed and write with its `ep_index`.
 4. LLM pass for character names and the first episode each appears in. Sitcom spoilers are mostly *events* between known characters, so names alone catch little — that's why G3 leans on groundedness.
 
