@@ -169,6 +169,14 @@
 - Known limitations: no auth (user_id derives from display name, so it's guessable); API keys as plain env vars (Secret Manager = future work).
 - Tests: 107 passing.
 
+### Sprint 2 part 1 — frontend (Dec 6)
+- Built: one page (app/static: HTML + CSS + vanilla JS, no framework/CDN) served by FastAPI with a strict CSP (default-src 'self', no inline scripts/styles) + nosniff. Sign-in by name, My shows (season/episode pickers, strict/mild toggle, Recent questions via new GET /api/history), Chat (citation chips with TVMaze + Plot links, approval card that survives refresh via localStorage, blurred reveal), Behind the scenes (sanitized trace + browser-measured latency). Redeployed as spoiler-shield-00004.
+- Guardrails: all server text via textContent (a test fails if innerHTML/outerHTML/insertAdjacentHTML/document.write/eval ever appears; a fake <img onerror> rendered no elements); citation links only for https www.tvmaze.com / en.wikipedia.org parsed with new URL (javascript:, evil.com and www.tvmaze.com.evil.com dropped); progress only moves on explicit clicks; /api/history hides turns past current progress.
+- My additions: Recent questions panel (makes long-term memory visible); revealed-episode chips inside the blurred, inert block, since titles alone spoil ("Goodbye, Michael", "The Last One"); server flags each citation revealed true/false.
+- Check (live URL): sign-in ✓, progress ✓, safe question with chips ✓, outcome → card survives refresh ✓, keep-safe strict wording ✓, reveal blurred until click ✓ (Michael → Colorado with Holly [S7E23]), memory in a new tab ✓, "I finished S2E4" button ✓, mild card shows episode + distance ✓. Answer latency 4.6 s.
+- Found: Recent questions shows the stale "Kendall acting CEO as of S2E3" answer (memory persists wrong answers); strict-mode history marker shows "S4E6"; mild card "S4E3, 2 episodes ahead" points to the earliest related episode, not where the answer is.
+- Tests: 116 passing.
+
 ## Decisions & why
 - Spoiler Shield over a movie recommender: original (not A2/A3 rework), and the safety guardrail *is* the product.
 - The Office (US), Friends, Succession as demo shows: I know them well enough to write reference answers.
@@ -212,6 +220,10 @@
 - Time-reasoning error persists after enrichment: "As of S2E3, Kendall remains acting CEO [S1E2]".
 - Outcome misclassification: "Why is Ross sad at the start of the show?" flagged as asks_about_outcome → unnecessary approval card. Over-cautious (safe), but annoying.
 - UI-level spoiler: revealed-episode chips (label + title) were shown unblurred; titles like "Goodbye, Michael" spoil by themselves → moved inside the blurred block.
+- Memory persists wrong answers: the stale "Kendall acting CEO as of S2E3" now sits in Recent questions.
+- Mild card points to the earliest related episode (S4E3), not the answer (S7E23): "2 episodes ahead" misleads.
+- Over-broad judge exemption: allowing "consistent summary" sentences uncited let the model's training-memory claim ("realized she had feelings for Ross") pass G3a. Narrowed to "As of…" framing and coverage statements only.
+- Card noise: non-outcome questions with a partial safe answer still got an approval card when the probe found related later episodes.
 
 #### PROBE_THRESHOLD = 0.45 (tuned Dec 3, 5 queries)
 | Query @ progress | Best safe score | Real answer episode (score) | Probe result |

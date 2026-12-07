@@ -17,6 +17,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, field_validator
 
 from agent import graph
+from agent.nodes import MARKER_RE
 from app import config
 from app.trace import sanitize_trace
 from memory import user_store
@@ -142,9 +143,9 @@ def _to_response(state: dict) -> dict:
         a = state["approval"]
         out = {"status": "needs_approval", "thread_id": state["thread_id"],
                "card_text": a["card"], "safe_text": a.get("safe_text"), "trace": trace}
-        # GUARDRAIL: strict mode never learns WHERE the answer is (episode, distance).
+        # GUARDRAIL: strict mode never learns WHERE the topic starts (episode).
         if tolerance == "mild":
-            out |= {"episode": a["episode"], "distance": a["distance"]}
+            out["episode"] = a["episode"]
         return out
     if state.get("revealed"):
         # Safe part and revealed part apart, so the UI can blur only revealed_text.
@@ -230,9 +231,14 @@ def history(user_id: str, show: str) -> list[dict]:
     p = user_store.get_progress(user_id, show)
     if not p:
         return []
+    # GUARDRAIL: strict mode never sees where a reveal started. Markers saved in
+    # mild mode (or before Run 7) lose their episode while the user is strict.
+    strict = user_store.get_prefs(user_id)["spoiler_tolerance"] != "mild"
     # GUARDRAIL: same rule as load_context. If the user moved progress back, a
     # summary that drew on episodes past the CURRENT boundary is not shown.
-    return [{"question": t["question"], "summary": t["answer_summary"]}
+    return [{"question": t["question"],
+             "summary": "revealed" if strict and MARKER_RE.fullmatch(t["answer_summary"])
+             else t["answer_summary"]}
             for t in user_store.recent_history(user_id, show)
             if t.get("max_ep", 0) <= p["ep_index"]]
 

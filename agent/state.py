@@ -32,5 +32,6 @@ class State(TypedDict, total=False):
     revealed: bool              # final answer used episodes past the boundary (UI blurs it)
     revealed_text: str | None   # the revealed part alone (final = safe part + this)
     error: str | None           # set when an LLM call fails twice -> safe_reply
+    output_checks: bool         # ablation only (graph.run/resume): False skips G3a, G3b, G4
     final: str
     trace: Annotated[list, operator.add]  # each node appends; the reducer concatenates

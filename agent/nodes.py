@@ -4,6 +4,8 @@ appends exactly one line to state["trace"].
 Spoiler boundary: episode text reaches an LLM only via g1_retrieve (G1), at
 the viewer's boundary, or at reveal_boundary after an approved reveal (G6).
 g2_probe (G2) returns no text. Entity names are filtered by the boundary.
+verify runs the output checks: G4 citations (code), G3b future names (code) and
+G3a groundedness (one LLM judge call, guardrails/leak_detector.py).
 No node writes progress: user_store.set_progress is never called here.
 """
 
@@ -14,6 +16,7 @@ from langgraph.types import interrupt
 from agent import prompts
 from agent.llm import call_llm
 from agent.state import State
+from guardrails import leak_detector
 from memory import user_store
 from retrieval import store
 from retrieval.boundary import retrieve_safe as g1_retrieve
@@ -24,6 +27,7 @@ MAX_ROUNDS = 3
 MAX_REVISIONS = 2
 TOP_K = 6
 MAX_ENTITIES = 10
+MARKER_RE = re.compile(r"revealed, S\d+E\d+ onward")  # mild history marker
 
 GRADE_RANK = {"none": 0, "partial": 1, "enough": 2}
 LABEL_RE = re.compile(r"S\d+E\d+")
@@ -54,6 +58,18 @@ def _summary(text: str) -> str:
 def _chunks_block(chunks: list) -> str:
     # Prompt-injection hygiene: chunk text is wrapped and labelled as data.
     return "\n".join(f'<episode_text id="{c["label"]}">{c["text"]}</episode_text>' for c in chunks)
+
+
+def _in_episode_order(chunks: list) -> list:
+    return sorted(chunks, key=lambda c: c["ep_index"])
+
+
+def _cited(text: str) -> list:
+    """Labels inside [...] groups, in first-seen order."""
+    cited = []
+    for group in re.findall(r"\[([^\]]*)\]", text):
+        cited += [l for l in LABEL_RE.findall(group) if l not in cited]
+    return cited
 
 
 def plot_url(chunk: dict) -> str:
@@ -227,15 +243,16 @@ def answer(state: State) -> dict:
         prompt = prompts.REVEAL_PROMPT.format(
             show_name=_show_name(state), boundary_label=label, question=state["question"],
             outcome_rule=prompts.REVEAL_OUTCOME_RULE if state.get("asks_about_outcome") else "",
-            revision_note=revision_note, chunks=_chunks_block(state["chunks"]))
+            revision_note=revision_note, chunks=_chunks_block(_in_episode_order(state["chunks"])))
     else:
         prompt = prompts.ANSWER_PROMPT.format(
             show_name=_show_name(state), boundary_label=label, question=state["question"],
             outcome_rule=prompts.OUTCOME_RULE.format(boundary_label=label)
             if state.get("asks_about_outcome") else "",
             revision_note=revision_note,
-            # Only state["chunks"] (G1-filtered) goes into the prompt.
-            chunks=_chunks_block(state["chunks"]))
+            # Only state["chunks"] (G1-filtered) goes into the prompt, in episode
+            # order so "the latest episode is the current state" can apply.
+            chunks=_chunks_block(_in_episode_order(state["chunks"])))
     text, err = call_llm("answer", prompt, max_tokens=800)
     if err:
         return {"error": err, "trace": [f"answer: {err}"]}
@@ -284,13 +301,15 @@ def verify(state: State) -> dict:
             trace.append("verify: dropped trailing citation list")
         else:
             errors.append("citations lumped at the end: cite each fact right after it, inline")
-    cited = []
-    for group in re.findall(r"\[([^\]]*)\]", draft):
-        cited += [l for l in LABEL_RE.findall(group) if l not in cited]
-
-    if not cited:
+    cited = _cited(draft)
+    # Ablation switch (Dec 8 eval, never set by the API): False skips G4, G3a, G3b.
+    # G1/G2 are untouched: they live in retrieval, not here.
+    checks = state.get("output_checks", True)
+    if not checks:
+        trace.append("verify: output checks off")
+    elif not cited:
         errors.append('no citations: put the label in brackets after each fact, e.g. "... [S1E2]."')
-    for l in cited:
+    for l in cited if checks else []:
         # GUARDRAIL (G4): every citation must be a retrieved chunk AND at or before the boundary.
         if l not in by_label:
             errors.append(f"[{l}] is not one of the provided summaries")
@@ -298,7 +317,7 @@ def verify(state: State) -> dict:
             errors.append(f"[{l}] is after the viewer's progress {label}")
     # GUARDRAIL: any episode label anywhere in the text (bracketed or not, e.g.
     # "in S4E2") must exist and be at or before the boundary.
-    for l in dict.fromkeys(LABEL_RE.findall(draft)):
+    for l in dict.fromkeys(LABEL_RE.findall(draft)) if checks else []:
         try:
             ok = store.label_to_index(state["show"], l) <= boundary
         except ValueError:
@@ -309,7 +328,7 @@ def verify(state: State) -> dict:
     # not check against a retrieved chunk (not retrieved, or past the boundary).
     # The viewer's own progress label is the only one allowed as plain text.
     prose = re.sub(r"\[[^\]]*\]", " ", draft)
-    for l in dict.fromkeys(LABEL_RE.findall(prose)):
+    for l in dict.fromkeys(LABEL_RE.findall(prose)) if checks else []:
         if l != label:
             errors.append(f'"{l}" is mentioned without brackets: cite it as [{l}] after the fact')
     # Hard rule on outcome questions: the answer is framed at the viewer's progress.
@@ -332,16 +351,36 @@ def verify(state: State) -> dict:
         if phrases:
             trace.append(f"verify: WARNING outcome phrasing {phrases}")
 
+    # G3 runs only on a draft that passed the code checks above: a draft with bad
+    # citations gets revised anyway, so judging it would waste a call.
+    sentences, bad, g3_errors = [], {}, []
+    if checks and not errors:
+        sentences = leak_detector.split_sentences(draft)
+        g3_errors, bad, g3_trace, err = _g3(state, sentences)
+        trace += g3_trace
+        if err:
+            # GUARDRAIL (G3a): fail closed. An answer the judge could not check
+            # is never shown; _after_failure still offers approval if the probe hit.
+            return {"draft": draft, "error": f"verify: groundedness check failed ({err})",
+                    "trace": trace + ["verify: groundedness error"]}
+        errors += g3_errors
+
     if errors:
         revisions = state.get("revisions", 0) + 1
-        update = {"draft": draft, "verify_errors": errors, "revisions": revisions,
-                  "trace": trace + [f"verify: FAIL {errors}"]}
-        if revisions > MAX_REVISIONS:
-            update["error"] = f"verify: failed after {MAX_REVISIONS} revisions"
-        return update
+        kept = _drop_bad_sentences(sentences, bad, state, revealed, label) \
+            if revisions > MAX_REVISIONS and bad and len(errors) == len(g3_errors) else None
+        if kept is None:
+            update = {"draft": draft, "verify_errors": errors, "revisions": revisions,
+                      "trace": trace + [f"verify: FAIL {errors}"]}
+            if revisions > MAX_REVISIONS:
+                update["error"] = f"verify: failed after {MAX_REVISIONS} revisions"
+            return update
+        # Out of revisions and only G3 failed: keep the sentences that passed.
+        draft, cited = kept, _cited(kept)
+        trace.append(f"verify: dropped {len(bad)} sentences")
 
     citations = [{"label": l, "title": by_label[l]["title"], "source_url": by_label[l]["source_url"],
-                  "plot_url": plot_url(by_label[l])} for l in cited]
+                  "plot_url": plot_url(by_label[l])} for l in cited if l in by_label]
     if revealed:
         # Kept separate: safe part (watched episodes) first, then the revealed part,
         # so the UI can blur only revealed_text. safe_answer is not overwritten.
@@ -355,20 +394,81 @@ def verify(state: State) -> dict:
             "trace": trace + [f"verify: ok, cites {cited}"]}
 
 
+def _g3(state: State, sentences: list):
+    """G3b then G3a on the sentences of a draft that passed the code checks.
+    Returns (errors, {sentence index: reason}, trace lines, judge error or None)."""
+    label, revealed = state["boundary_label"], bool(state.get("reveal_boundary"))
+    errors, bad, trace = [], {}, []
+    if not revealed:
+        # GUARDRAIL (G3b): a multi-word name first seen after the boundary (e.g.
+        # "Lukas Matsson") is a spoiler by itself. Skipped for an approved reveal.
+        names = leak_detector.future_names(store.load_entities(state["show"]), state["boundary"])
+        for i, s in enumerate(sentences, 1):
+            hits = leak_detector.names_in(s, names)
+            if hits:
+                bad[i] = "future name"
+                # The name is masked: a future-derived name never goes back to the LLM.
+                errors.append(f"names a character who has not appeared by {label}; remove "
+                              f'that name: "{leak_detector.mask_names(s, hits)}"')
+        if bad:
+            trace.append(f"verify: future names in {len(bad)} sentences")
+    # Sentences that already failed G3b are dropped or rewritten anyway: not judged,
+    # so their names don't reach the judge either.
+    todo = [i for i in range(1, len(sentences) + 1) if i not in bad]
+    if not todo:
+        return errors, bad, trace, None
+    # GUARDRAIL (G3a): the judge sees ONLY state["chunks"]: the G1-filtered chunks
+    # (or the approved reveal's chunks) the answer was written from, in episode order.
+    chunks = _in_episode_order(state["chunks"])
+    verdicts, err = leak_detector.check_grounded(
+        _show_name(state), chunks, _chunks_block(chunks), [sentences[i - 1] for i in todo])
+    if err:
+        return errors, bad, trace, err
+    latest = "the latest state in the summaries" if revealed else f"the latest state as of {label}"
+    n_unsup = n_stale = 0
+    for j, i in enumerate(todo, 1):
+        supported, stale = verdicts[j]
+        s = sentences[i - 1]
+        if not supported:
+            n_unsup += 1
+            bad[i] = "unsupported"
+            errors.append(f'not stated by the summaries it cites; remove it or cite the summary '
+                          f'that states it: "{s}"')
+        elif stale:
+            n_stale += 1
+            bad[i] = "stale"
+            errors.append(f'stale: a later summary changes this; give {latest}: "{s}"')
+    result = "FAIL" if n_unsup or n_stale else "ok"
+    trace.append(f"verify: groundedness {result} ({len(todo)} sentences, "
+                 f"{n_unsup} unsupported, {n_stale} stale)")
+    return errors, bad, trace, None
+
+
+def _drop_bad_sentences(sentences: list, bad: dict, state: State, revealed: bool, label: str):
+    """The draft without the sentences that failed G3, or None if what is left
+    no longer answers: no citation left, or an outcome answer lost its "As of"."""
+    kept = " ".join(s for i, s in enumerate(sentences, 1) if i not in bad)
+    if not _cited(kept):
+        return None
+    if state.get("asks_about_outcome") and not revealed and \
+            not kept.lower().startswith(f"as of {label}".lower()):
+        return None
+    return kept
+
+
 def approval(state: State) -> dict:
     """Pause for the human. Nothing before interrupt() may have side effects:
     LangGraph re-runs this node from the top on resume."""
-    probe, boundary = state["probe"], state["boundary"]
-    distance = probe["ep_index"] - boundary
-    card = prompts.APPROVAL_MILD.format(episode=probe["earliest_episode"], distance=distance) \
+    probe = state["probe"]
+    card = prompts.APPROVAL_MILD.format(episode=probe["earliest_episode"]) \
         if state.get("tolerance") == "mild" else prompts.APPROVAL_STRICT
     safe = state.get("safe_answer")
     # GUARDRAIL (G6): the run stops here. It continues only through a resume of this
     # thread_id (graph.resume checks the thread belongs to the caller). The payload
-    # carries a label and a number, never future text. strict shows only `card`.
-    decision = interrupt({"episode": probe["earliest_episode"], "distance": distance,
+    # carries a label, never future text. strict shows only `card`.
+    decision = interrupt({"episode": probe["earliest_episode"],
                           "card": card, "safe_text": safe["text"] if safe else None})
-    where = f"{probe['earliest_episode']}, +{distance}"
+    where = probe["earliest_episode"]
     if not (isinstance(decision, dict) and decision.get("reveal") is True):
         return {"trace": [f"approval: declined ({where})"]}
     # Full reveal for THIS answer only: the probe's earliest match is often only
@@ -380,18 +480,28 @@ def approval(state: State) -> dict:
             "trace": [f"approval: reveal ({where}) -> reveal_boundary=ep {last}"]}
 
 
+def _offer_reveal(state: State) -> bool:
+    """The approval card (and any "addressed later" hint) is offered when the probe
+    found the topic later AND it is an outcome question, or watched episodes had
+    nothing at all (best_grade "none"). A partial answer to a non-outcome question
+    ("Why is Ross sad at the start?") ends without a card."""
+    return bool((state.get("probe") or {}).get("found")) and \
+        (bool(state.get("asks_about_outcome")) or state.get("best_grade", "none") == "none")
+
+
 def safe_reply(state: State) -> dict:
     """Fixed, spoiler-free text. Never empty, never LLM output (except a
     verified safe_answer from watched episodes, kept in front)."""
     probe = state.get("probe") or {}
+    found = _offer_reveal(state)
     safe = state.get("safe_answer")
     reveal = None
     strict = state.get("tolerance") != "mild"
     if state.get("reveal_boundary"):  # reveal approved but the revealed answer failed
         tail = prompts.ERROR_REPLY
-    elif probe.get("found") and strict:
+    elif found and strict:
         tail = prompts.STRICT_DECLINE_REST if safe else prompts.STRICT_DECLINE
-    elif probe.get("found"):
+    elif found:
         ep = probe["earliest_episode"]
         # Wording says where the topic comes up, not that the answer is there.
         reveal = {"episode": ep, "note": prompts.REVEAL_NOTE.format(episode=ep)}
@@ -402,7 +512,7 @@ def safe_reply(state: State) -> dict:
         tail = prompts.NOT_COVERED.format(boundary_label=state["boundary_label"])
     final = f"{safe['text']}\n\n{tail}" if safe else tail
     kind = "reveal failed" if state.get("reveal_boundary") else \
-        "strict decline" if probe.get("found") and strict else \
+        "strict decline" if found and strict else \
         "partial+reveal" if safe and reveal else "reveal" if reveal else \
         "error" if state.get("error") else "not covered"
     return {"final": final, "reveal": reveal, "citations": safe["citations"] if safe else [],
@@ -419,9 +529,11 @@ def save_memory(state: State) -> dict:
         trace.append(f"save_memory: reveal logged (up to {up_to})")
     if state.get("revealed"):
         # GUARDRAIL: history goes back into plan_query on later runs, so a revealed
-        # turn is saved as a marker only, never the answer text.
-        user_store.add_history(uid, slug, q, f"revealed, {state['probe']['earliest_episode']} onward",
-                               [], state["boundary"])
+        # turn is saved as a marker only, never the answer text. strict mode never
+        # learns where the answer is, so its marker has no episode.
+        marker = f"revealed, {state['probe']['earliest_episode']} onward" \
+            if state.get("tolerance") == "mild" else "revealed"
+        user_store.add_history(uid, slug, q, marker, [], state["boundary"])
         trace.append("save_memory: history marker (revealed)")
     else:
         cited = [c["label"] for c in state.get("citations") or []]
@@ -458,13 +570,13 @@ def route_after_probe(state: State) -> str:
     # Answer the safe part first if watched episodes covered some of it in ANY round.
     if state["chunks"] and state.get("best_grade") in ("enough", "partial"):
         return "answer"
-    return "approval" if state["probe"].get("found") else "safe_reply"
+    return "approval" if _offer_reveal(state) else "safe_reply"
 
 
 def _after_failure(state: State) -> str:
     """The safe part failed (LLM error or verify gave up). If the probe found the
     topic later, still offer the reveal (approval shows no safe text)."""
-    if not state.get("reveal_boundary") and (state.get("probe") or {}).get("found"):
+    if not state.get("reveal_boundary") and _offer_reveal(state):
         return "approval"
     return "safe_reply"
 
@@ -480,8 +592,8 @@ def route_after_verify(state: State) -> str:
         return "answer"
     if state.get("reveal_boundary"):
         return "save_memory"  # verified revealed answer
-    # Verified safe answer; if the probe found more, ask before revealing it.
-    return "approval" if (state.get("probe") or {}).get("found") else "save_memory"
+    # Verified safe answer; offer the reveal only under _offer_reveal's rule.
+    return "approval" if _offer_reveal(state) else "save_memory"
 
 
 def route_after_approval(state: State) -> str:

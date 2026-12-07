@@ -32,12 +32,17 @@ RAW_TRACE = [
     "answer: draft 130 chars (revision 1)",
     "verify: WARNING outcome phrasing ['ends up']",
     "verify: ok, cites ['S1E2', 'S2E1']",
-    "approval: declined (S4E2, +17)",
+    "verify: future names in 1 sentences",
+    "verify: groundedness FAIL (3 sentences, 1 unsupported, 1 stale)",
+    "verify: dropped 2 sentences",
+    "verify: groundedness error",
+    "verify: output checks off",
+    "approval: declined (S4E2)",
     "safe_reply: strict decline",
     "save_memory: history saved, cites ['S1E2']",
     "some_new_node: queries=['Kendall CEO finale'] chunk text here",
 ]
-LEAKS = ["Kendall", "Logan dies", "SECRET-LLM-TEXT", "S4E2", "S4E9", "+17", "Greg", "chunk text"]
+LEAKS = ["Kendall", "Logan dies", "SECRET-LLM-TEXT", "S4E2", "S4E9", "Greg", "chunk text"]
 
 
 @pytest.fixture(autouse=True)
@@ -48,6 +53,8 @@ def fake_world(monkeypatch):
     monkeypatch.setattr(user_store, "get_progress", lambda uid, show: db.get((uid, show)))
     monkeypatch.setattr(user_store, "set_progress", lambda uid, show, label: db.setdefault(
         (uid, show), {"label": label, "ep_index": store.label_to_index(show, label)}))
+    monkeypatch.setattr(user_store, "get_prefs",
+                        lambda uid: {"spoiler_tolerance": db.get(("prefs", uid), "strict")})
     return db
 
 
@@ -71,7 +78,7 @@ def chat(client, **kw):
 
 def pending(tolerance):
     return {"status": "needs_approval", "thread_id": f"{UID}:t1", "tolerance": tolerance,
-            "approval": {"episode": "S4E2", "distance": 17,
+            "approval": {"episode": "S4E2",
                          "card": "The answer goes past your progress. Reveal?", "safe_text": "safe"},
             "trace": RAW_TRACE}
 
@@ -98,7 +105,7 @@ def test_every_known_line_is_kept_and_unknown_lines_dropped():
 
 def test_mild_trace_shows_probe_episode_but_not_missing():
     out = "\n".join(sanitize_trace(RAW_TRACE, "mild"))
-    assert "earliest=S4E2" in out and "approval: declined (S4E2, +17)" in out
+    assert "earliest=S4E2" in out and "approval: declined (S4E2)" in out
     assert "Logan dies" not in out and "S4E9" not in out
 
 
@@ -112,10 +119,10 @@ def test_needs_approval_strict_hides_episode_and_distance(client, monkeypatch):
     assert "episode" not in body and "distance" not in body
 
 
-def test_needs_approval_mild_includes_episode_and_distance(client, monkeypatch):
+def test_needs_approval_mild_includes_episode_but_no_distance(client, monkeypatch):
     stub(monkeypatch, "run", pending("mild"))
     body = chat(client).json()
-    assert body["episode"] == "S4E2" and body["distance"] == 17
+    assert body["episode"] == "S4E2" and "distance" not in body
 
 
 def test_revealed_answer_is_split(client, monkeypatch):
@@ -209,3 +216,24 @@ def test_history_hides_turns_past_current_boundary(client, monkeypatch, fake_wor
 def test_history_without_progress_is_empty(client, monkeypatch):
     monkeypatch.setattr(user_store, "recent_history", lambda *a, **k: pytest.fail("read history"))
     assert client.get("/api/history", params={"user_id": UID, "show": SLUG}).json() == []
+
+
+def test_g3_trace_lines_keep_counts_only():
+    lines = ['verify: FAIL [\'not stated by the summaries it cites: "Rachel loves Ross [S1E2]."\']',
+             "verify: groundedness FAIL (2 sentences, 1 unsupported, 0 stale)"]
+    out = sanitize_trace(lines, "mild")
+    assert out == ["verify: FAIL (1 errors)", lines[1]]
+
+
+@pytest.mark.parametrize("tolerance, shown", [("strict", "revealed"),
+                                              ("mild", "revealed, S4E6 onward")])
+def test_history_marker_episode_hidden_in_strict(client, monkeypatch, fake_world, tolerance, shown):
+    """Markers saved in mild mode (or before Run 7) lose their episode while strict."""
+    fake_world[(UID, SLUG)] = {"label": "S1E5", "ep_index": 5}
+    fake_world[("prefs", UID)] = tolerance
+    monkeypatch.setattr(user_store, "recent_history", lambda uid, show, n=5: [
+        {"question": "who wins?", "answer_summary": "revealed, S4E6 onward", "max_ep": 5},
+        {"question": "who?", "answer_summary": "Greg is a cousin.", "max_ep": 3}])
+    body = client.get("/api/history", params={"user_id": UID, "show": SLUG}).json()
+    assert body == [{"question": "who wins?", "summary": shown},
+                    {"question": "who?", "summary": "Greg is a cousin."}]

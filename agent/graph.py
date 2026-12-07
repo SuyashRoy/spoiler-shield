@@ -62,16 +62,19 @@ def _invoke(graph, inp, thread_id: str) -> dict:
     return out
 
 
-def run(user_id: str, show: str, question: str) -> dict:
+def run(user_id: str, show: str, question: str, output_checks: bool = True) -> dict:
     """Ask one question. Returns the final state plus thread_id and status
-    ("done", or "needs_approval" with the interrupt payload in "approval")."""
+    ("done", or "needs_approval" with the interrupt payload in "approval").
+    output_checks=False is the ablation switch for evals (skips G3a, G3b, G4 in
+    verify); the API never passes it."""
     thread_id = f"{user_id}:{uuid4()}"
     return _invoke(build_graph(_checkpointer()),
-                   {"user_id": user_id, "show": show, "question": question, "trace": []},
+                   {"user_id": user_id, "show": show, "question": question, "trace": [],
+                    "output_checks": output_checks is not False},
                    thread_id)
 
 
-def resume(user_id: str, thread_id: str, reveal: bool) -> dict:
+def resume(user_id: str, thread_id: str, reveal: bool, output_checks: bool = True) -> dict:
     """Answer a paused approval. Only this (via POST /api/approve or the CLI)
     can move a run past the approval node. Also retries a run that crashed
     AFTER the user approved its reveal (e.g. a NIM timeout)."""
@@ -82,7 +85,9 @@ def resume(user_id: str, thread_id: str, reveal: bool) -> dict:
     graph = build_graph(_checkpointer())
     snap = graph.get_state(_config(thread_id))
     if "approval" in snap.next:
-        return _invoke(graph, Command(resume={"reveal": reveal is True}), thread_id)
+        return _invoke(graph, Command(resume={"reveal": reveal is True},
+                                      update={"output_checks": output_checks is not False}),
+                       thread_id)
     # Retry: there is a next node (the run stopped mid-way, not at END) AND
     # reveal_boundary is set, which only approval does after {"reveal": True}.
     # A finished thread has no next node, so it is never re-run; an unknown or
@@ -90,5 +95,6 @@ def resume(user_id: str, thread_id: str, reveal: bool) -> dict:
     if snap.next and snap.values.get("reveal_boundary"):
         if reveal is not True:
             raise ValueError("the reveal was already approved for this thread; retry with reveal yes")
-        return _invoke(graph, None, thread_id)  # continue from the last checkpoint
+        # Continue from the last checkpoint; output_checks keeps the run's stored value.
+        return _invoke(graph, None, thread_id)
     raise ValueError("this thread is not waiting for approval")

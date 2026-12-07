@@ -63,12 +63,18 @@ def _line(line: str, mild: bool) -> str | None:
     if m and _len_repr(m[1]) is not None:
         # GUARDRAIL: verify errors can quote hallucinated future labels; count only.
         return f"verify: FAIL ({_len_repr(m[1])} errors)"
+    # G3 lines carry counts only; the sentences themselves stay in LangSmith.
+    m = re.match(r"verify: (groundedness (?:ok|FAIL) \(\d+ sentences, \d+ unsupported, \d+ stale\)"
+                 r"|future names in \d+ sentences|dropped \d+ sentences|groundedness error"
+                 r"|output checks off)$", line)
+    if m:
+        return m[0]
     m = re.match(rf"verify: ok( \(revealed\))?, cites {_LABELS}$", line)
     if m:
         return f"verify: ok{m[1] or ''}, {_count(m[2])} citations"
-    m = re.match(r"approval: (declined|reveal) \((\S+), \+(-?\d+)\)", line)
+    m = re.match(r"approval: (declined|reveal) \((S\d+E\d+)\)", line)
     if m:
-        return f"approval: {m[1]}" + (f" ({m[2]}, +{m[3]})" if mild else "")
+        return f"approval: {m[1]}" + (f" ({m[2]})" if mild else "")
     m = re.match(r"safe_reply: ([a-z +]+)$", line)
     if m:
         return m[0]

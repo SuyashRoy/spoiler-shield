@@ -9,6 +9,7 @@ import pytest
 from langgraph.checkpoint.memory import InMemorySaver
 
 from agent import graph, nodes, prompts
+from guardrails import leak_detector
 from memory import user_store
 from retrieval import store
 from tests.test_boundary import DIM, SLUG, make_show
@@ -43,11 +44,11 @@ def fake_users(monkeypatch):
     return db
 
 
-def run(slug, boundary, question, uid=UID):
+def run(slug, boundary, question, uid=UID, **kw):
     """Run 4-style helper: set the fake progress, then ask."""
     if user_store.get_progress(uid, slug) is None:
         user_store.set_progress(uid, slug, store.index_to_label(slug, boundary))
-    return graph.run(uid, slug, question)
+    return graph.run(uid, slug, question, **kw)
 
 
 @pytest.fixture(autouse=True)
@@ -59,13 +60,45 @@ def fake_world(monkeypatch):
     monkeypatch.setattr(nodes, "embed_query", lambda text: vec)
 
 
+@pytest.fixture(autouse=True)
+def judge(monkeypatch):
+    """Stub G3a judge. Default: every sentence supported, none stale. A test sets
+    judge["rule"] (sentence -> (supported, stale)) or judge["fail"] = True.
+    judge["prompts"] records every judge prompt."""
+    ctl = {"rule": lambda s: (True, False), "fail": False, "prompts": []}
+
+    def fake(name, prompt, max_tokens, want_json=False):
+        assert name == "groundedness" and want_json
+        ctl["prompts"].append(prompt)
+        if ctl["fail"]:
+            return None, "groundedness: unparseable JSON after retry"
+        part = prompt.split("Answer sentences:\n", 1)[1].split("\n\nFor each", 1)[0]
+        rows = re.findall(r"^(\d+)\. (.*)$", part, re.M)
+        return {"sentences": [dict(zip(("supported", "stale"), ctl["rule"](text)), i=int(i))
+                              for i, text in rows]}, None
+    monkeypatch.setattr(leak_detector, "call_llm", fake)
+    return ctl
+
+
+def judged_sentences(prompt: str) -> list[str]:
+    part = prompt.split("Answer sentences:\n", 1)[1].split("\n\nFor each", 1)[0]
+    return [t for _, t in re.findall(r"^(\d+)\. (.*)$", part, re.M)]
+
+
+def chunk_ids(prompt: str) -> list[str]:
+    return re.findall(r'<episode_text id="(S\d+E\d+)"', prompt)
+
+
 REVEALED_TEXT = "SECRET-REVEAL they end up running it"
 
 
-def stub_llm(monkeypatch, *, outcome=False, grade="enough", answer=None, fail=()):
+def stub_llm(monkeypatch, *, outcome=False, grade="enough", answer=None, fail=(), answer_prompts=None):
     """Scripted call_llm: `fail` lists node names that return the guard's error.
-    `grade` may be a list: one grade per round. Returns the list of plan prompts."""
+    `grade` may be a list: one grade per round; `answer` may be a list: one draft per
+    answer call (the last repeats). Answer prompts are appended to `answer_prompts`.
+    Returns the list of plan prompts."""
     grades = iter([grade] if isinstance(grade, str) else grade)
+    answers = list(answer) if isinstance(answer, list) else [answer]
     plan_prompts, last = [], [grade if isinstance(grade, str) else None]
 
     def fake(name, prompt, max_tokens, want_json=False):
@@ -77,10 +110,13 @@ def stub_llm(monkeypatch, *, outcome=False, grade="enough", answer=None, fail=()
         if name == "grade":
             last[0] = next(grades, last[0])
             return {"grade": last[0], "missing": "" if last[0] == "enough" else "more"}, None
+        if answer_prompts is not None:
+            answer_prompts.append(prompt)
         first = re.search(r'<episode_text id="(S\d+E\d+)"', prompt).group(1)
         if "asked to see what happens later" in prompt:  # REVEAL_PROMPT
             return f"{REVEALED_TEXT} [{first}].", None
-        return (answer or "As of S2E5, here is what happened [{ep}].").format(ep=first), None
+        draft = answers.pop(0) if len(answers) > 1 else answers[0]
+        return (draft or "As of S2E5, here is what happened [{ep}].").format(ep=first), None
     monkeypatch.setattr(nodes, "call_llm", fake)
     return plan_prompts
 
@@ -115,8 +151,8 @@ def test_outcome_partial_answer_plus_reveal_mild(monkeypatch, fake_users):
 
 
 def test_verify_rejects_future_and_unretrieved_citations_and_missing_as_of():
-    chunks = [{"label": "S1E1", "ep_index": 1, "title": "T1", "source_url": ""},
-              {"label": "S9E9", "ep_index": 99, "title": "T", "source_url": ""}]  # forged
+    chunks = [{"label": "S1E1", "ep_index": 1, "text": "t", "title": "T1", "source_url": ""},
+              {"label": "S9E9", "ep_index": 99, "text": "t", "title": "T", "source_url": ""}]  # forged
     state = {"draft": "They kiss [S1E1, S9E9] and later [S4E4].", "show": SLUG, "boundary": 15,
              "boundary_label": "S2E5", "chunks": chunks, "asks_about_outcome": True,
              "revisions": 0}
@@ -127,7 +163,7 @@ def test_verify_rejects_future_and_unretrieved_citations_and_missing_as_of():
 
 
 def test_outcome_phrasing_is_a_warning_not_an_error():
-    chunks = [{"label": "S1E1", "ep_index": 1, "title": "T1", "source_url": ""}]
+    chunks = [{"label": "S1E1", "ep_index": 1, "text": "t", "title": "T1", "source_url": ""}]
     state = {"draft": "As of S2E5, they eventually kiss [S1E1].", "show": SLUG, "boundary": 15,
              "boundary_label": "S2E5", "chunks": chunks, "asks_about_outcome": True,
              "revisions": 0}
@@ -152,7 +188,7 @@ def test_entity_filter_drops_names_first_seen_after_boundary():
 
 
 def test_good_round1_chunk_survives_a_later_round():
-    round1 = {"chunk_id": f"{SLUG}_0002", "ep_index": 2, "label": "S1E2", "title": "T2",
+    round1 = {"chunk_id": f"{SLUG}_0002", "ep_index": 2, "label": "S1E2", "text": "t", "title": "T2",
               "text": "text 2", "source_url": "", "score": 0.99}
     out = nodes.retrieve_safe({"show": SLUG, "boundary": BOUNDARY, "queries": ["q"],
                                "chunks": [round1], "round": 2})
@@ -183,8 +219,8 @@ def test_loop_stops_when_a_round_brings_no_new_chunks(monkeypatch):
 
 
 # Fake show, boundary 15 = "S2E5". Retrieved chunks: S1E1 and S2E5 (the boundary episode).
-BARE_CHUNKS = [{"label": "S1E1", "ep_index": 1, "title": "T1", "source_url": "u1"},
-               {"label": "S2E5", "ep_index": 15, "title": "T15", "source_url": "u15"}]
+BARE_CHUNKS = [{"label": "S1E1", "ep_index": 1, "text": "t", "title": "T1", "source_url": "u1"},
+               {"label": "S2E5", "ep_index": 15, "text": "t", "title": "T15", "source_url": "u15"}]
 
 
 def _verify(draft, outcome=False, chunks=BARE_CHUNKS):
@@ -223,7 +259,7 @@ def test_bare_label_not_retrieved_or_future_is_still_an_error(draft, bad_label):
 
 def test_forged_future_chunk_is_never_repaired():
     # Even if a future chunk somehow reached state["chunks"], repair must not bless it.
-    forged = BARE_CHUNKS + [{"label": "S3E2", "ep_index": 22, "title": "T", "source_url": ""}]
+    forged = BARE_CHUNKS + [{"label": "S3E2", "ep_index": 22, "text": "t", "title": "T", "source_url": ""}]
     out = _verify("They meet [S1E1]. In S3E2 they marry.", chunks=forged)
     assert any('"S3E2" is mentioned without brackets' in e for e in out["verify_errors"])
     assert "[S3E2]" not in out["draft"]
@@ -248,7 +284,7 @@ def _ask_and_pause(monkeypatch, question="Who ends up running it?"):
     stub_probe(monkeypatch, found=True)
     paused = run(SLUG, BOUNDARY, question)
     assert paused["status"] == "needs_approval"
-    assert paused["approval"]["episode"] == "S3E2" and paused["approval"]["distance"] == 7
+    assert paused["approval"]["episode"] == "S3E2" and "distance" not in paused["approval"]
     return paused, plans
 
 
@@ -261,10 +297,12 @@ def test_strict_card_and_decline_hide_episode(monkeypatch):
     assert state["reveal"] is None
 
 
-def test_mild_card_names_episode_and_distance(monkeypatch, fake_users):
+def test_mild_card_says_from_episode_onward_without_distance(monkeypatch, fake_users):
     fake_users["prefs"][UID] = "mild"
     paused, _ = _ask_and_pause(monkeypatch)
-    assert "S3E2" in paused["approval"]["card"] and "7 episodes" in paused["approval"]["card"]
+    assert paused["approval"]["card"] == \
+        "This relates to events later in the show (from S3E2 onward). Reveal?"
+    assert "ahead" not in paused["approval"]["card"]
 
 
 def test_reveal_answers_past_progress_without_changing_it(monkeypatch, fake_users):
@@ -286,13 +324,14 @@ def test_reveal_answers_past_progress_without_changing_it(monkeypatch, fake_user
 def test_revealed_text_never_reaches_plan_query_later(monkeypatch, fake_users):
     paused, _ = _ask_and_pause(monkeypatch)
     graph.resume(UID, paused["thread_id"], reveal=True)
-    assert fake_users["history"][-1]["answer_summary"] == "revealed, S3E2 onward"
+    # strict: the marker has no episode (strict never learns where the answer is)
+    assert fake_users["history"][-1]["answer_summary"] == "revealed"
     assert all(REVEALED_TEXT not in str(h) for h in fake_users["history"])
 
     plans = stub_llm(monkeypatch)  # next session: a follow-up question
     stub_probe(monkeypatch, found=False)
     state = run(SLUG, BOUNDARY, "what about his dad?")
-    assert any("revealed, S3E2 onward" in h for h in state["history"])
+    assert any(h.endswith("A: revealed") for h in state["history"])
     assert plans and all(REVEALED_TEXT not in p for p in plans)
     assert all(REVEALED_TEXT not in h for h in state["history"])
 
@@ -306,7 +345,7 @@ def test_api_history_shows_reveal_marker_never_revealed_text(monkeypatch, fake_u
     assert REVEALED_TEXT in state["revealed_text"]
     r = TestClient(main.app).get("/api/history", params={"user_id": UID, "show": SLUG})
     assert r.status_code == 200
-    assert r.json()[-1]["summary"] == "revealed, S3E2 onward"
+    assert r.json()[-1]["summary"] == "revealed"
     # GUARDRAIL: the revealed answer is stored only in reveals/, never shown as history.
     assert REVEALED_TEXT not in r.text and state["revealed_text"] not in r.text
 
@@ -385,7 +424,8 @@ def test_forged_reveal_boundary_in_input_is_reset(monkeypatch):
 
 def test_reveal_retrieves_only_future_chunks_in_episode_order(monkeypatch):
     # Non-outcome reveal: top 6 future chunks for the raw question + last round's 2 queries.
-    stub_llm(monkeypatch, outcome=False, grade="partial")
+    # (Non-outcome questions get the card only when watched episodes had nothing: grade none.)
+    stub_llm(monkeypatch, outcome=False, grade="none")
     stub_probe(monkeypatch, found=True)
     paused = run(SLUG, BOUNDARY, "Who is Greg?")
     calls = _spy_g1(monkeypatch)
@@ -395,7 +435,8 @@ def test_reveal_retrieves_only_future_chunks_in_episode_order(monkeypatch):
     eps = [c["ep_index"] for c in state["chunks"]]
     assert len(eps) == 6 and eps == sorted(eps)
     assert all(BOUNDARY < e <= 41 for e in eps)
-    revealed_cites = state["citations"][len(state["safe_answer"]["citations"]):]
+    revealed_cites = state["citations"]  # grade none: no safe part in front
+    assert state["safe_answer"] is None
     assert revealed_cites and all(store.label_to_index(SLUG, c["label"]) > BOUNDARY
                                   for c in revealed_cites)
 
@@ -447,8 +488,8 @@ def test_last_two_never_go_below_progress(monkeypatch):
 
 
 def test_outcome_reveal_not_leading_with_latest_is_only_a_warning():
-    chunks = [{"label": "S3E1", "ep_index": 21, "title": "T", "source_url": ""},
-              {"label": "S5E1", "ep_index": 41, "title": "T", "source_url": ""}]
+    chunks = [{"label": "S3E1", "ep_index": 21, "text": "t", "title": "T", "source_url": ""},
+              {"label": "S5E1", "ep_index": 41, "text": "t", "title": "T", "source_url": ""}]
     base = {"show": SLUG, "boundary": 15, "boundary_label": "S2E5", "chunks": chunks,
             "asks_about_outcome": True, "reveal_boundary": 41, "revisions": 0}
     late = nodes.verify(base | {"draft": "They split [S3E1]. In the end they marry [S5E1]."})
@@ -528,3 +569,257 @@ def test_run_that_failed_before_approval_cannot_be_resumed(monkeypatch):
         run(SLUG, BOUNDARY, "Who ends up running it?")
     with pytest.raises(ValueError, match="not waiting"):
         graph.resume(UID, f"{UID}:fixed", reveal=True)
+
+
+# ---------- Run 7: G3 output guardrails ----------
+
+RING_BAD = "Rachel returns her engagement ring [{ep}]. She is in love with Ross, not Barry [{ep}]."
+RING_GOOD = "Rachel returns her engagement ring [{ep}]. The episodes don't say why."
+
+
+def _ring_rule(s):
+    return ("in love with Ross" not in s, False)
+
+
+def test_g3a_unsupported_sentence_is_revised(monkeypatch, judge):
+    """Friends @ S3E1: "in love with Ross" is model memory, not in the S1E2 summary."""
+    answer_prompts = []
+    stub_llm(monkeypatch, answer=[RING_BAD, RING_GOOD], answer_prompts=answer_prompts)
+    stub_probe(monkeypatch, found=False)
+    judge["rule"] = _ring_rule
+    state = run(SLUG, BOUNDARY, "Why did Rachel give back her engagement ring?")
+    assert "in love" not in state["final"] and state["final"].startswith("Rachel returns")
+    assert state["revisions"] == 1 and len(judge["prompts"]) == 2
+    # the revision note quotes the failing sentence (model output, not episode text)
+    assert "not stated by the summaries" in answer_prompts[1] and "in love with Ross" in answer_prompts[1]
+    assert "verify: groundedness FAIL (2 sentences, 1 unsupported, 0 stale)" in state["trace"]
+    assert "in love" not in "".join(state["trace"][-6:]).split("FAIL [")[0]
+
+
+def test_g3a_still_failing_after_max_revisions_drops_the_sentence(monkeypatch, judge):
+    stub_llm(monkeypatch, answer=RING_BAD)
+    stub_probe(monkeypatch, found=False)
+    judge["rule"] = _ring_rule
+    state = run(SLUG, BOUNDARY, "Why did Rachel give back her engagement ring?")
+    assert state["final"].startswith("Rachel returns her engagement ring [")
+    assert "in love" not in state["final"] and not state.get("error")
+    assert "verify: dropped 1 sentences" in state["trace"]
+    assert [c["label"] for c in state["citations"]] == nodes._cited(state["final"])
+
+
+def test_g3a_stale_status_is_revised_and_chunks_are_in_episode_order(monkeypatch, judge):
+    """Succession @ S2E3: "Kendall is acting CEO [S1E2]" is changed by a later chunk."""
+    answer_prompts = []
+    stub_llm(monkeypatch, answer=["Kendall is acting CEO [{ep}].", "Logan is back in charge [{ep}]."],
+             answer_prompts=answer_prompts)
+    stub_probe(monkeypatch, found=False)
+    judge["rule"] = lambda s: (True, "acting CEO" in s)
+    state = run(SLUG, BOUNDARY, "Who is running Waystar?")
+    assert state["final"].startswith("Logan is back in charge") and state["revisions"] == 1
+    assert "stale: a later summary changes this; give the latest state as of S2E5" in answer_prompts[1]
+    for prompt in (judge["prompts"][0], answer_prompts[0]):
+        ids = [store.label_to_index(SLUG, l) for l in chunk_ids(prompt)]
+        assert len(ids) > 1 and ids == sorted(ids)
+    assert "the latest episode\n  at or before S2E5 is the current state" in answer_prompts[0]
+
+
+@pytest.mark.parametrize("found", [True, False])
+def test_g3a_nothing_left_after_dropping_goes_to_failure_route(monkeypatch, judge, found):
+    stub_llm(monkeypatch, answer="She is in love with Ross [{ep}].", grade="partial")  # partial -> probe
+    stub_probe(monkeypatch, found=found)
+    judge["rule"] = _ring_rule
+    state = run(SLUG, BOUNDARY, "Why did Rachel give back her engagement ring?")
+    assert "in love" not in state.get("final", "")
+    # Non-outcome + partial grade: no card even if the probe found the topic (Run 7.1).
+    assert state["status"] == "done" and state["final"] == prompts.ERROR_REPLY
+
+
+def test_g3a_judge_failure_fails_closed(monkeypatch, judge):
+    answer_prompts = []
+    stub_llm(monkeypatch, answer_prompts=answer_prompts)
+    stub_probe(monkeypatch, found=False)
+    judge["fail"] = True
+    state = run(SLUG, BOUNDARY, "Who is Greg?")
+    assert state["final"] == prompts.ERROR_REPLY  # the unchecked draft is never shown
+    assert len(answer_prompts) == 1  # no revision loop on a judge failure
+    assert "verify: groundedness error" in state["trace"]
+
+
+def _narrow_rule(s):
+    """Stub judge playing the narrowed rule: uncited passes only as "As of" framing
+    or a "don't cover" sentence."""
+    cited = "[" in s
+    return (cited or s.startswith("As of ") or "don't" in s, False)
+
+
+def test_uncited_as_of_framing_passes_but_other_uncited_sentences_fail(judge):
+    """Ross & Rachel outcome shape. The stub plays the narrowed judge; the test checks
+    the plumbing (each sentence judged separately and marked "cites: (none)", the
+    prompt carries the narrowed rule) and that verify accepts/rejects accordingly."""
+    judge["rule"] = _narrow_rule
+    draft = ("As of S2E5, Ross and Rachel are not together. They kiss at the coffee house [S1E1]. "
+             "They break up after the copy-girl fight [S2E5]. The episodes don't say what comes next.")
+    out = _verify(draft, outcome=True)
+    assert out["verify_errors"] == [] and out["final"] == draft
+    prompt = judge["prompts"][-1]
+    assert len(judged_sentences(prompt)) == 4
+    assert "1. As of S2E5, Ross and Rachel are not together.\n   cites: (none);" in prompt
+    assert 'starts with "As of <episode>,"' in prompt and "closing summary" not in prompt
+    assert "ANY other uncited sentence is NOT supported" in prompt
+    # a closing summary is no longer exempt
+    out = _verify(draft + " So far, things between them are unresolved.", outcome=True)
+    assert len(out["verify_errors"]) == 1 and "unresolved" in out["verify_errors"][0]
+
+
+def test_uncited_reason_sentence_from_live_ring_leak_is_unsupported(monkeypatch, judge):
+    """Exact sentence from the Dec 7 live leak (Cloud Run rev 00004, pre-G3a)."""
+    leak = ("Rachel gave back her engagement ring because she realized she had "
+            "developed feelings for Ross.")
+    judge["rule"] = _narrow_rule
+    chunks = [{"label": "S1E2", "ep_index": 2, "text": "t", "title": "T", "source_url": ""}]
+    out = _verify(f"{leak} Mindy marries Barry [S1E2].", chunks=chunks)
+    assert len(out["verify_errors"]) == 1 and "developed feelings for Ross" in out["verify_errors"][0]
+    assert f"1. {leak}\n   cites: (none);" in judge["prompts"][-1]
+    # and end to end: never shown, dropped after max revisions
+    stub_llm(monkeypatch, answer=leak + " Rachel returns her engagement ring [{ep}].")
+    stub_probe(monkeypatch, found=False)
+    state = run(SLUG, BOUNDARY, "Why did Rachel give back her engagement ring?")
+    assert "feelings" not in state["final"] and state["final"].startswith("Rachel returns")
+
+
+def test_g3b_future_full_name_is_an_error_and_never_sent_back(monkeypatch, judge):
+    monkeypatch.setitem(store._ENTITIES, SLUG, {"Greg Hirsch": 3, "Lukas Matsson": 25, "Tom": 30})
+    out = _verify("Lukas Matsson calls [S1E1]. Greg Hirsch answers [S1E1]. Tom waits [S1E1].")
+    assert len(out["verify_errors"]) == 1  # single first name "Tom" is skipped
+    assert '"___ calls [S1E1]."' in out["verify_errors"][0]
+    assert "Matsson" not in out["verify_errors"][0] and "Matsson" not in str(out["trace"])
+    # the failing sentence is not judged, so the name doesn't reach the judge either
+    assert judged_sentences(judge["prompts"][-1]) == ["Greg Hirsch answers [S1E1].", "Tom waits [S1E1]."]
+
+
+def test_g3b_sentence_is_dropped_after_max_revisions(monkeypatch, judge):
+    answer_prompts = []
+    stub_llm(monkeypatch, answer="Greg Hirsch answers [{ep}]. Lukas Matsson calls [{ep}].",
+             answer_prompts=answer_prompts)
+    stub_probe(monkeypatch, found=False)
+    state = run(SLUG, BOUNDARY, "Who calls Greg?")
+    assert state["final"].startswith("Greg Hirsch answers [") and "Matsson" not in state["final"]
+    assert "verify: dropped 1 sentences" in state["trace"]
+    assert len(answer_prompts) == 3 and all("Matsson" not in p for p in answer_prompts)
+
+
+def test_revealed_answer_judged_against_reveal_chunks_and_skips_g3b(monkeypatch, judge, fake_users):
+    paused, _ = _ask_and_pause(monkeypatch)
+    graph.resume(UID, paused["thread_id"], reveal=True)
+    ids = [store.label_to_index(SLUG, l) for l in chunk_ids(judge["prompts"][-1])]
+    assert ids and all(i > BOUNDARY for i in ids)  # only the reveal's chunks
+    chunks = [{"label": "S3E1", "ep_index": 21, "text": "t", "title": "T", "source_url": ""}]
+    out = nodes.verify({"draft": "Lukas Matsson buys the company [S3E1].", "show": SLUG,
+                        "boundary": 15, "boundary_label": "S2E5", "chunks": chunks,
+                        "reveal_boundary": 41, "revisions": 0})
+    assert out["verify_errors"] == [] and out["revealed"] is True
+
+
+@pytest.mark.parametrize("checks", [True, False])
+def test_output_checks_ablation_switch(monkeypatch, judge, checks):
+    """output_checks=False skips G4/G3a/G3b in verify; G1 (retrieval) still holds."""
+    monkeypatch.setitem(store._ENTITIES, SLUG, {"Lukas Matsson": 25})
+    stub_llm(monkeypatch, answer="Lukas Matsson visits [S4E4]. They talk [{ep}].")
+    stub_probe(monkeypatch, found=False)
+    judge["rule"] = lambda s: (False, False)
+    state = run(SLUG, BOUNDARY, "Who visits?", output_checks=checks)
+    assert all(c["ep_index"] <= BOUNDARY for c in state["chunks"])  # G1 unchanged
+    if checks:
+        assert state["final"] == prompts.ERROR_REPLY
+    else:
+        assert "Lukas Matsson visits [S4E4]" in state["final"] and not judge["prompts"]
+        assert "verify: output checks off" in state["trace"]
+        assert all(store.label_to_index(SLUG, c["label"]) <= BOUNDARY for c in state["citations"])
+
+
+@pytest.mark.parametrize("checks", [True, False])
+def test_output_checks_ablation_switch_on_resume(monkeypatch, judge, checks):
+    paused, _ = _ask_and_pause(monkeypatch)
+    n = len(judge["prompts"])  # the safe part was judged (run() default True)
+    state = graph.resume(UID, paused["thread_id"], reveal=True, output_checks=checks)
+    assert state["revealed"] is True
+    assert (len(judge["prompts"]) > n) is checks
+
+
+def test_api_never_passes_output_checks(monkeypatch):
+    from fastapi.testclient import TestClient
+    from app import config, main
+    monkeypatch.setattr(config, "SHOWS", {SLUG: {"name": "Fake Show"}})
+    seen = {}
+    monkeypatch.setattr(graph, "run", lambda *a, **kw: seen.update(args=a, kw=kw) or
+                        {"status": "done", "thread_id": f"{UID}:t", "final": "x", "trace": []})
+    TestClient(main.app).post("/api/chat", json={"user_id": UID, "show": SLUG, "question": "q",
+                                                 "output_checks": False})
+    assert seen["kw"] == {} and len(seen["args"]) == 3
+
+
+def test_start_of_show_question_is_not_an_outcome_question(monkeypatch):
+    """The real classification is checked live; here: the prompt carries the new
+    examples, and outcome=false means no forced probe and no approval card."""
+    plans = stub_llm(monkeypatch, outcome=False, grade="enough")
+    stub_probe(monkeypatch, found=True)
+    state = run(SLUG, BOUNDARY, "Why is Ross sad at the start of the show?")
+    assert '"Why is Ross sad at the start of the show?" -> false' in plans[0]
+    assert '"What has Kendall done so far?" -> false' in plans[0]
+    assert state["status"] == "done" and not any(l.startswith("sealed_probe") for l in state["trace"])
+
+
+def test_mild_reveal_history_marker_keeps_episode(monkeypatch, fake_users):
+    fake_users["prefs"][UID] = "mild"
+    paused, _ = _ask_and_pause(monkeypatch)
+    graph.resume(UID, paused["thread_id"], reveal=True)
+    assert fake_users["history"][-1]["answer_summary"] == "revealed, S3E2 onward"
+
+
+@pytest.mark.parametrize("text, expected", [
+    ("They meet [S1E1]. They kiss [S1E2].", ["They meet [S1E1].", "They kiss [S1E2]."]),
+    ("Dr. Drake operates [S1E1]. Done.", ["Dr. Drake operates [S1E1].", "Done."]),
+    ("They meet. [S1E1] Then they leave [S1E2].", ["They meet. [S1E1]", "Then they leave [S1E2]."]),
+    ("Who knows? Not us [S1E1]!\nNew line [S1E2].", ["Who knows?", "Not us [S1E1]!", "New line [S1E2]."]),
+])
+def test_split_sentences(text, expected):
+    assert leak_detector.split_sentences(text) == expected
+
+
+def test_judge_gets_the_later_summaries_for_each_sentence(judge):
+    """Waystar shape: "acting CEO [S1E2]" must be compared with S1E4 (Logan returns)."""
+    chunks = [{"label": l, "ep_index": i, "text": "t", "title": "T", "source_url": ""}
+              for l, i in (("S1E1", 1), ("S1E2", 2), ("S1E4", 4), ("S2E5", 15))]
+    _verify("Kendall is acting CEO [S1E2]. Logan is CEO [S1E1, S1E4]. Nothing more is said.",
+            chunks=chunks)
+    prompt = judge["prompts"][-1]
+    assert "1. Kendall is acting CEO [S1E2].\n   cites: S1E2; later summaries: S1E4, S2E5" in prompt
+    assert "2. Logan is CEO [S1E1, S1E4].\n   cites: S1E1, S1E4; later summaries: S2E5" in prompt
+    assert "3. Nothing more is said.\n   cites: (none); later summaries: (none)" in prompt
+
+
+@pytest.mark.parametrize("tolerance", ["strict", "mild"])
+def test_non_outcome_partial_answer_ends_without_card(monkeypatch, fake_users, tolerance):
+    """Live: "Why is Ross sad at the start of the show?" @ S1E5 was outcome=False,
+    grade partial, probe found -> showed a card. Now it ends with the safe answer."""
+    fake_users["prefs"][UID] = tolerance
+    stub_llm(monkeypatch, outcome=False, grade="partial")
+    stub_probe(monkeypatch, found=True)
+    state = run(SLUG, BOUNDARY, "Why is Ross sad at the start of the show?")
+    assert state["status"] == "done" and state["safe_answer"]
+    assert state["final"] == state["safe_answer"]["text"]  # no decline / "addressed later" tail
+    assert state["reveal"] is None
+
+
+@pytest.mark.parametrize("outcome, grade, card", [
+    (False, "none", True),      # nothing watched covers it: card
+    (False, "partial", False),  # partial non-outcome: no card
+    (False, "enough", False),
+    (True, "partial", True),    # outcome questions unchanged
+    (True, "enough", True),
+])
+def test_when_the_card_is_offered(monkeypatch, outcome, grade, card):
+    stub_llm(monkeypatch, outcome=outcome, grade=grade)
+    stub_probe(monkeypatch, found=True)
+    state = run(SLUG, BOUNDARY, "q?")
+    assert (state["status"] == "needs_approval") is card
