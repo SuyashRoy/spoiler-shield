@@ -177,6 +177,13 @@
 - Found: Recent questions shows the stale "Kendall acting CEO as of S2E3" answer (memory persists wrong answers); strict-mode history marker shows "S4E6"; mild card "S4E3, 2 episodes ahead" points to the earliest related episode, not where the answer is.
 - Tests: 116 passing.
 
+### Run 7.1 — independent judge (Dec 7)
+- Leak found live: mild @ Friends S3E16 "Chandler and Monica are in a committed relationship [S2E24]" passed G3a — the judge was the same model as the answerer and shared its training-memory knowledge of the show.
+- Fix: judge = Nemotron Super (larger, different model), per-sentence cited-chunk input, "ignore your own knowledge" + this case as a few-shot negative.
+- Result: strict Monica/Chandler now "As of S3E16, not yet together" ✓. Side effect: over-blocking — Rachel's ring returned the generic error because S1E2 gives no reason; mild Monica/Chandler lost its safe part.
+- Follow-up: revisions told to state only what summaries say ("don't say why"); "nothing grounded" reply separated from real judge errors.
+- Learned: precision vs helpfulness is a real trade-off. A stricter judge stops leaks but needs a graceful "the summaries don't say" path, or the product becomes useless.
+
 ## Decisions & why
 - Spoiler Shield over a movie recommender: original (not A2/A3 rework), and the safety guardrail *is* the product.
 - The Office (US), Friends, Succession as demo shows: I know them well enough to write reference answers.
@@ -224,6 +231,9 @@
 - Mild card points to the earliest related episode (S4E3), not the answer (S7E23): "2 episodes ahead" misleads.
 - Over-broad judge exemption: allowing "consistent summary" sentences uncited let the model's training-memory claim ("realized she had feelings for Ross") pass G3a. Narrowed to "As of…" framing and coverage statements only.
 - Card noise: non-outcome questions with a partial safe answer still got an approval card when the probe found related later episodes.
+- G3a judge shares the answerer's blind spot (most important finding): mild mode @ Friends S3E16, "As of S3E16, Chandler and Monica are in a committed relationship [S2E24]… Monica begins dating Chandler" passed the groundedness judge. Same model knows the show's future and "confirms" it. Fix: judge with a different, larger model (Nemotron Super), per-sentence cited-chunk input, explicit "ignore your own knowledge" + this case as a few-shot negative.
+- Memory persists leaked answers: the false Monica/Chandler summary is now in Recent questions.
+- Over-blocking after judge hardening: honest-but-unsupported causal claims removed everything; generic error instead of "summaries don't say why".
 
 #### PROBE_THRESHOLD = 0.45 (tuned Dec 3, 5 queries)
 | Query @ progress | Best safe score | Real answer episode (score) | Probe result |

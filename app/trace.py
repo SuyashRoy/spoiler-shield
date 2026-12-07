@@ -65,7 +65,7 @@ def _line(line: str, mild: bool) -> str | None:
         return f"verify: FAIL ({_len_repr(m[1])} errors)"
     # G3 lines carry counts only; the sentences themselves stay in LangSmith.
     m = re.match(r"verify: (groundedness (?:ok|FAIL) \(\d+ sentences, \d+ unsupported, \d+ stale\)"
-                 r"|future names in \d+ sentences|dropped \d+ sentences|groundedness error"
+                 r"|future names in \d+ sentences|dropped \d+ sentences|nothing grounded left|groundedness error"
                  r"|output checks off)$", line)
     if m:
         return m[0]

@@ -35,6 +35,7 @@ RAW_TRACE = [
     "verify: future names in 1 sentences",
     "verify: groundedness FAIL (3 sentences, 1 unsupported, 1 stale)",
     "verify: dropped 2 sentences",
+    "verify: nothing grounded left",
     "verify: groundedness error",
     "verify: output checks off",
     "approval: declined (S4E2)",

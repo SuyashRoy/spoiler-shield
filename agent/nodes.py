@@ -27,6 +27,7 @@ MAX_ROUNDS = 3
 MAX_REVISIONS = 2
 TOP_K = 6
 MAX_ENTITIES = 10
+NO_CITATIONS = 'no citations: put the label in brackets after each fact, e.g. "... [S1E2]."'
 MARKER_RE = re.compile(r"revealed, S\d+E\d+ onward")  # mild history marker
 
 GRADE_RANK = {"none": 0, "partial": 1, "enough": 2}
@@ -308,7 +309,7 @@ def verify(state: State) -> dict:
     if not checks:
         trace.append("verify: output checks off")
     elif not cited:
-        errors.append('no citations: put the label in brackets after each fact, e.g. "... [S1E2]."')
+        errors.append(NO_CITATIONS)
     for l in cited if checks else []:
         # GUARDRAIL (G4): every citation must be a retrieved chunk AND at or before the boundary.
         if l not in by_label:
@@ -367,17 +368,28 @@ def verify(state: State) -> dict:
 
     if errors:
         revisions = state.get("revisions", 0) + 1
-        kept = _drop_bad_sentences(sentences, bad, state, revealed, label) \
-            if revisions > MAX_REVISIONS and bad and len(errors) == len(g3_errors) else None
-        if kept is None:
+        # "Nothing grounded" cases: only G3 failed, or the model only wrote that the
+        # summaries don't say (no citations at all, as the revision note invites).
+        g3_only = (bool(bad) and len(errors) == len(g3_errors)) or errors == [NO_CITATIONS]
+        if revisions <= MAX_REVISIONS or not g3_only:
             update = {"draft": draft, "verify_errors": errors, "revisions": revisions,
                       "trace": trace + [f"verify: FAIL {errors}"]}
             if revisions > MAX_REVISIONS:
+                # Code checks (G4) still failing: a model malfunction -> error reply.
                 update["error"] = f"verify: failed after {MAX_REVISIONS} revisions"
             return update
         # Out of revisions and only G3 failed: keep the sentences that passed.
-        draft, cited = kept, _cited(kept)
-        trace.append(f"verify: dropped {len(bad)} sentences")
+        kept = _drop_bad_sentences(sentences, bad, state, revealed, label)
+        if kept:
+            draft, cited = kept, _cited(kept)
+            trace.append(f"verify: dropped {len(bad)} sentences")
+        else:
+            # Nothing grounded left: the summaries don't hold the answer. A fixed
+            # string, never LLM output; it is treated as the (verified) safe part, so
+            # the card is still offered if _offer_reveal says so.
+            draft, cited = (prompts.REVEAL_DONT_COVER if revealed
+                            else prompts.SUMMARIES_DONT_COVER.format(boundary_label=label)), []
+            trace.append("verify: nothing grounded left")
 
     citations = [{"label": l, "title": by_label[l]["title"], "source_url": by_label[l]["source_url"],
                   "plot_url": plot_url(by_label[l])} for l in cited if l in by_label]
@@ -419,12 +431,14 @@ def _g3(state: State, sentences: list):
         return errors, bad, trace, None
     # GUARDRAIL (G3a): the judge sees ONLY state["chunks"]: the G1-filtered chunks
     # (or the approved reveal's chunks) the answer was written from, in episode order.
-    chunks = _in_episode_order(state["chunks"])
+    # Each sentence is judged against only the chunks it cites (+ later ones for stale).
     verdicts, err = leak_detector.check_grounded(
-        _show_name(state), chunks, _chunks_block(chunks), [sentences[i - 1] for i in todo])
+        _show_name(state), _in_episode_order(state["chunks"]),
+        [sentences[i - 1] for i in todo], _chunks_block)
     if err:
         return errors, bad, trace, err
     latest = "the latest state in the summaries" if revealed else f"the latest state as of {label}"
+    dont_say = "The summaries don't say why." if revealed else f"The summaries up to {label} don't say why."
     n_unsup = n_stale = 0
     for j, i in enumerate(todo, 1):
         supported, stale = verdicts[j]
@@ -432,8 +446,8 @@ def _g3(state: State, sentences: list):
         if not supported:
             n_unsup += 1
             bad[i] = "unsupported"
-            errors.append(f'not stated by the summaries it cites; remove it or cite the summary '
-                          f'that states it: "{s}"')
+            errors.append(f'"{s}" is not stated by the summaries it cites. '
+                          + prompts.UNSUPPORTED_NOTE.format(dont_say=dont_say))
         elif stale:
             n_stale += 1
             bad[i] = "stale"

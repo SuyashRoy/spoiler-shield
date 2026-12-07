@@ -49,31 +49,40 @@ def mask_names(sentence: str, names: list[str]) -> str:
     return sentence
 
 
-def later_labels(sentence: str, chunks: list) -> list[str]:
-    """Labels of the given chunks that come after the sentence's latest citation:
-    the only summaries that can make it stale. Worked out in code so the judge
-    (no thinking budget) doesn't have to compare every pair of summaries."""
-    cited = [c["ep_index"] for c in chunks
-             if re.search(rf"\[[^\]]*\b{c['label']}\b[^\]]*\]", sentence)]
-    if not cited:
-        return []
-    return [c["label"] for c in chunks if c["ep_index"] > max(cited)]
+def _cited_labels(sentence: str) -> list[str]:
+    return list(dict.fromkeys(re.findall(r"S\d+E\d+", " ".join(re.findall(r"\[[^\]]*\]", sentence)))))
 
 
-def check_grounded(show_name: str, chunks: list, chunks_block: str, sentences: list[str]):
-    """G3a judge. `chunks` are the chunks in `chunks_block`, in episode order.
-    Returns ({index: (supported, stale)}, None) or (None, error). A sentence the
-    judge skipped or answered with a non-boolean counts as unsupported (fail closed)."""
-    rows = []
+def evidence(sentence: str, chunks: list) -> tuple[list, list]:
+    """(chunks to judge `supported` against, later chunks for `stale`).
+    A cited sentence sees ONLY the chunks it cites, so a fact from another chunk
+    (or from the model's memory) can't make it look supported. Later chunks are
+    the given chunks after its latest citation: still G1 chunks, <= the boundary.
+    An uncited sentence is judged against all given chunks, with no later ones."""
+    labels = _cited_labels(sentence)
+    cited = [c for c in chunks if c["label"] in labels]
+    if not labels:
+        return list(chunks), []
+    last = max((c["ep_index"] for c in cited), default=0)
+    return cited, [c for c in chunks if c["ep_index"] > last]
+
+
+def check_grounded(show_name: str, chunks: list, sentences: list[str], block):
+    """G3a judge: ONE call to the judge model (backup first, see agent/llm.py).
+    `chunks` are the answer's chunks in episode order; `block` wraps a chunk list
+    in <episode_text> tags. Returns ({index: (supported, stale)}, None) or
+    (None, error). A sentence the judge skipped or answered with a non-boolean
+    counts as unsupported (fail closed)."""
+    parts = []
     for i, sent in enumerate(sentences, 1):
-        # "cites" is worked out in code too: the judge must not miss an uncited sentence.
-        cites = [l for l in dict.fromkeys(re.findall(r"S\d+E\d+", " ".join(re.findall(r"\[[^\]]*\]", sent))))]
-        later = later_labels(sent, chunks)
-        rows.append(f"{i}. {sent}\n   cites: {', '.join(cites) or '(none)'}; "
-                    f"later summaries: {', '.join(later) or '(none)'}")
-    prompt = prompts.GROUND_PROMPT.format(show_name=show_name, chunks=chunks_block,
-                                          sentences="\n".join(rows))
-    data, err = call_llm("groundedness", prompt, max_tokens=60 + 30 * len(sentences), want_json=True)
+        cited, later = evidence(sent, chunks)
+        head = "Cited summaries" if _cited_labels(sent) else \
+            "No citation. All retrieved summaries"
+        parts.append(f"### Sentence {i}\n{sent}\n{head}:\n{block(cited)}\n"
+                     f"Later summaries (use ONLY for stale):\n{block(later) if later else '(none)'}")
+    prompt = prompts.GROUND_PROMPT.format(show_name=show_name, sentences="\n\n".join(parts))
+    data, err = call_llm("groundedness", prompt, max_tokens=60 + 30 * len(sentences),
+                         want_json=True, judge=True)
     if err:
         return None, err
     verdicts = {}

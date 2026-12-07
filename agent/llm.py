@@ -11,8 +11,10 @@ from functools import lru_cache
 
 
 @lru_cache(maxsize=8)
-def _llm(max_tokens: int, temperature: float = 0.2):
-    """Primary chat model (plus backup on errors, if configured) for these settings."""
+def _llm(max_tokens: int, temperature: float = 0.2, judge: bool = False):
+    """Primary chat model (plus backup on errors, if configured) for these settings.
+    judge=True swaps the order: the larger backup model first, the primary only on
+    errors. The G3a judge uses it so that it isn't the same model that wrote the answer."""
     from langchain_nvidia_ai_endpoints import ChatNVIDIA
 
     from app import config
@@ -27,11 +29,15 @@ def _llm(max_tokens: int, temperature: float = 0.2):
             kwargs["base_url"] = config.NIM_BASE_URL
         return ChatNVIDIA(**kwargs)
 
-    llm = make(config.NIM_CHAT_MODEL)
-    if config.NIM_CHAT_MODEL_BACKUP:
+    order = [config.NIM_CHAT_MODEL, config.NIM_CHAT_MODEL_BACKUP]
+    if judge:
+        order.reverse()
+    order = [m for m in order if m]
+    llm = make(order[0])
+    if len(order) > 1:
         # Fires on exceptions only. An empty string is NOT an exception,
         # which is why call_llm checks for it below.
-        llm = llm.with_fallbacks([make(config.NIM_CHAT_MODEL_BACKUP)])
+        llm = llm.with_fallbacks([make(order[1])])
     return llm
 
 
@@ -47,14 +53,14 @@ def parse_json(text: str) -> dict | None:
     return data if isinstance(data, dict) else None
 
 
-def call_llm(name: str, prompt: str, max_tokens: int, want_json: bool = False):
+def call_llm(name: str, prompt: str, max_tokens: int, want_json: bool = False, judge: bool = False):
     """Return (result, None) on success or (None, "<name>: <reason> after retry").
     result is a dict when want_json, else non-empty text."""
     err = "unknown failure"
     for _ in range(2):  # one try + one retry
         try:
             # JSON calls are classifications: temperature 0 keeps them stable.
-            llm = _llm(max_tokens, 0.0 if want_json else 0.2)
+            llm = _llm(max_tokens, 0.0 if want_json else 0.2, judge)
             text = (llm.invoke(prompt).content or "").strip()
         except Exception as exc:  # network / model error
             err = f"error {type(exc).__name__}: {str(exc)[:100]}"

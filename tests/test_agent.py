@@ -67,22 +67,26 @@ def judge(monkeypatch):
     judge["prompts"] records every judge prompt."""
     ctl = {"rule": lambda s: (True, False), "fail": False, "prompts": []}
 
-    def fake(name, prompt, max_tokens, want_json=False):
-        assert name == "groundedness" and want_json
+    def fake(name, prompt, max_tokens, want_json=False, judge=False):
+        assert name == "groundedness" and want_json and judge is True
         ctl["prompts"].append(prompt)
         if ctl["fail"]:
             return None, "groundedness: unparseable JSON after retry"
-        part = prompt.split("Answer sentences:\n", 1)[1].split("\n\nFor each", 1)[0]
-        rows = re.findall(r"^(\d+)\. (.*)$", part, re.M)
-        return {"sentences": [dict(zip(("supported", "stale"), ctl["rule"](text)), i=int(i))
-                              for i, text in rows]}, None
+        return {"sentences": [dict(zip(("supported", "stale"), ctl["rule"](text)), i=i)
+                              for i, text in enumerate(judged_sentences(prompt), 1)]}, None
     monkeypatch.setattr(leak_detector, "call_llm", fake)
     return ctl
 
 
 def judged_sentences(prompt: str) -> list[str]:
-    part = prompt.split("Answer sentences:\n", 1)[1].split("\n\nFor each", 1)[0]
-    return [t for _, t in re.findall(r"^(\d+)\. (.*)$", part, re.M)]
+    part = prompt.split("Now the real sentences:", 1)[1]
+    return re.findall(r"^### Sentence \d+\n(.*)$", part, re.M)
+
+
+def sentence_block(prompt: str, i: int) -> str:
+    """The prompt section for real sentence i (its text + the chunks shown with it)."""
+    part = prompt.split("Now the real sentences:", 1)[1]
+    return part.split(f"### Sentence {i}\n", 1)[1].split("### Sentence", 1)[0].split("Return ONLY")[0]
 
 
 def chunk_ids(prompt: str) -> list[str]:
@@ -617,21 +621,86 @@ def test_g3a_stale_status_is_revised_and_chunks_are_in_episode_order(monkeypatch
     state = run(SLUG, BOUNDARY, "Who is running Waystar?")
     assert state["final"].startswith("Logan is back in charge") and state["revisions"] == 1
     assert "stale: a later summary changes this; give the latest state as of S2E5" in answer_prompts[1]
-    for prompt in (judge["prompts"][0], answer_prompts[0]):
-        ids = [store.label_to_index(SLUG, l) for l in chunk_ids(prompt)]
+    # answer prompt: all chunks in episode order; judge: the cited chunk, then the later ones
+    for part in (sentence_block(judge["prompts"][0], 1), answer_prompts[0]):
+        ids = [store.label_to_index(SLUG, l) for l in chunk_ids(part)]
         assert len(ids) > 1 and ids == sorted(ids)
     assert "the latest episode\n  at or before S2E5 is the current state" in answer_prompts[0]
 
 
+DONT_COVER = "The episode summaries up to S2E5 don't cover that."
+
+
 @pytest.mark.parametrize("found", [True, False])
-def test_g3a_nothing_left_after_dropping_goes_to_failure_route(monkeypatch, judge, found):
+def test_nothing_grounded_left_says_summaries_dont_cover(monkeypatch, judge, found):
+    """Run 7.2: out of revisions with no grounded sentence is NOT an error."""
     stub_llm(monkeypatch, answer="She is in love with Ross [{ep}].", grade="partial")  # partial -> probe
     stub_probe(monkeypatch, found=found)
     judge["rule"] = _ring_rule
     state = run(SLUG, BOUNDARY, "Why did Rachel give back her engagement ring?")
-    assert "in love" not in state.get("final", "")
     # Non-outcome + partial grade: no card even if the probe found the topic (Run 7.1).
-    assert state["status"] == "done" and state["final"] == prompts.ERROR_REPLY
+    assert state["status"] == "done" and state["final"] == DONT_COVER
+    assert not state.get("error") and state["citations"] == []
+    assert "verify: nothing grounded left" in state["trace"]
+    assert "in love" not in state["final"]
+
+
+@pytest.mark.parametrize("tolerance", ["strict", "mild"])
+def test_nothing_grounded_left_on_outcome_question_still_offers_card(monkeypatch, judge,
+                                                                     fake_users, tolerance):
+    """Mild Monica/Chandler @ S3E16: card only, no safe part -> now the
+    "don't cover" line is the safe part, shown with the card."""
+    fake_users["prefs"][UID] = tolerance
+    stub_llm(monkeypatch, outcome=True, answer="As of S2E5, they are in a committed relationship [{ep}].")
+    stub_probe(monkeypatch, found=True)
+    judge["rule"] = lambda s: ("committed" not in s, False)
+    paused = run(SLUG, BOUNDARY, "What happens to them?")
+    assert paused["status"] == "needs_approval" and paused["approval"]["safe_text"] == DONT_COVER
+    state = graph.resume(UID, paused["thread_id"], reveal=False)
+    assert state["final"].startswith(DONT_COVER + "\n\n") and "committed" not in state["final"]
+    tail = prompts.STRICT_DECLINE_REST if tolerance == "strict" else prompts.KEEP_WATCHING_REST
+    assert tail in state["final"]
+
+
+def test_revealed_answer_with_nothing_grounded_says_later_summaries_dont_cover(monkeypatch, judge):
+    paused, _ = _ask_and_pause(monkeypatch)
+    judge["rule"] = lambda s: (REVEALED_TEXT not in s, False)
+    state = graph.resume(UID, paused["thread_id"], reveal=True)
+    assert state["revealed"] is True and state["revealed_text"] == prompts.REVEAL_DONT_COVER
+    assert REVEALED_TEXT not in state["final"]
+
+
+def test_unsupported_revision_note_says_rewrite_from_summaries_only(monkeypatch, judge):
+    answer_prompts = []
+    stub_llm(monkeypatch, answer=[RING_BAD, RING_GOOD], answer_prompts=answer_prompts)
+    stub_probe(monkeypatch, found=False)
+    judge["rule"] = _ring_rule
+    run(SLUG, BOUNDARY, "Why did Rachel give back her engagement ring?")
+    note = answer_prompts[1]
+    assert "Rewrite using ONLY what the cited summaries state." in note
+    assert "If they don't give a reason or detail, say 'The summaries up to S2E5 don't say why.'" in note
+    assert "Do not guess." in note
+
+
+def test_code_check_failures_after_max_revisions_are_still_an_error(monkeypatch):
+    """Only G3 failures (or no citations at all) become "don't cover"; a citation
+    that is not a retrieved chunk stays a real error."""
+    stub_llm(monkeypatch, answer="Greg arrives [S9E9].")
+    stub_probe(monkeypatch, found=False)
+    state = run(SLUG, BOUNDARY, "Who is Greg?")
+    assert state["final"] == prompts.ERROR_REPLY and "failed after" in state["error"]
+
+
+def test_uncited_dont_say_answer_after_max_revisions_says_dont_cover(monkeypatch, fake_users):
+    """Live Cloud Run 00007: the model followed the revision note and wrote only
+    "The summaries up to S3E16 don't say why." (no citations) -> G4 error -> card
+    with no safe part. Now that ends as the fixed "don't cover" line + the card."""
+    fake_users["prefs"][UID] = "mild"
+    stub_llm(monkeypatch, outcome=True, answer="As of S2E5, the summaries up to S2E5 don't say why.")
+    stub_probe(monkeypatch, found=True)
+    paused = run(SLUG, BOUNDARY, "What happens to them?")
+    assert paused["status"] == "needs_approval" and paused["approval"]["safe_text"] == DONT_COVER
+    assert not paused.get("error")
 
 
 def test_g3a_judge_failure_fails_closed(monkeypatch, judge):
@@ -654,7 +723,7 @@ def _narrow_rule(s):
 
 def test_uncited_as_of_framing_passes_but_other_uncited_sentences_fail(judge):
     """Ross & Rachel outcome shape. The stub plays the narrowed judge; the test checks
-    the plumbing (each sentence judged separately and marked "cites: (none)", the
+    the plumbing (each sentence judged separately, uncited ones shown all chunks, the
     prompt carries the narrowed rule) and that verify accepts/rejects accordingly."""
     judge["rule"] = _narrow_rule
     draft = ("As of S2E5, Ross and Rachel are not together. They kiss at the coffee house [S1E1]. "
@@ -663,7 +732,8 @@ def test_uncited_as_of_framing_passes_but_other_uncited_sentences_fail(judge):
     assert out["verify_errors"] == [] and out["final"] == draft
     prompt = judge["prompts"][-1]
     assert len(judged_sentences(prompt)) == 4
-    assert "1. As of S2E5, Ross and Rachel are not together.\n   cites: (none);" in prompt
+    first = sentence_block(prompt, 1)
+    assert first.startswith("As of S2E5, Ross and Rachel are not together.\nNo citation.")
     assert 'starts with "As of <episode>,"' in prompt and "closing summary" not in prompt
     assert "ANY other uncited sentence is NOT supported" in prompt
     # a closing summary is no longer exempt
@@ -679,7 +749,7 @@ def test_uncited_reason_sentence_from_live_ring_leak_is_unsupported(monkeypatch,
     chunks = [{"label": "S1E2", "ep_index": 2, "text": "t", "title": "T", "source_url": ""}]
     out = _verify(f"{leak} Mindy marries Barry [S1E2].", chunks=chunks)
     assert len(out["verify_errors"]) == 1 and "developed feelings for Ross" in out["verify_errors"][0]
-    assert f"1. {leak}\n   cites: (none);" in judge["prompts"][-1]
+    assert sentence_block(judge["prompts"][-1], 1).startswith(f"{leak}\nNo citation.")
     # and end to end: never shown, dropped after max revisions
     stub_llm(monkeypatch, answer=leak + " Rachel returns her engagement ring [{ep}].")
     stub_probe(monkeypatch, found=False)
@@ -711,7 +781,8 @@ def test_g3b_sentence_is_dropped_after_max_revisions(monkeypatch, judge):
 def test_revealed_answer_judged_against_reveal_chunks_and_skips_g3b(monkeypatch, judge, fake_users):
     paused, _ = _ask_and_pause(monkeypatch)
     graph.resume(UID, paused["thread_id"], reveal=True)
-    ids = [store.label_to_index(SLUG, l) for l in chunk_ids(judge["prompts"][-1])]
+    real = judge["prompts"][-1].split("Now the real sentences:", 1)[1]
+    ids = [store.label_to_index(SLUG, l) for l in chunk_ids(real)]
     assert ids and all(i > BOUNDARY for i in ids)  # only the reveal's chunks
     chunks = [{"label": "S3E1", "ep_index": 21, "text": "t", "title": "T", "source_url": ""}]
     out = nodes.verify({"draft": "Lukas Matsson buys the company [S3E1].", "show": SLUG,
@@ -786,16 +857,76 @@ def test_split_sentences(text, expected):
     assert leak_detector.split_sentences(text) == expected
 
 
-def test_judge_gets_the_later_summaries_for_each_sentence(judge):
-    """Waystar shape: "acting CEO [S1E2]" must be compared with S1E4 (Logan returns)."""
-    chunks = [{"label": l, "ep_index": i, "text": "t", "title": "T", "source_url": ""}
+def test_judge_sees_only_cited_chunks_plus_later_ones_per_sentence(judge):
+    """Run 7.1: a cited sentence is judged against ONLY its cited chunk(s) (plus later
+    chunks, for stale); an uncited one against all chunks. Waystar shape included."""
+    chunks = [{"label": l, "ep_index": i, "text": f"TEXT-{l}", "title": "T", "source_url": ""}
               for l, i in (("S1E1", 1), ("S1E2", 2), ("S1E4", 4), ("S2E5", 15))]
     _verify("Kendall is acting CEO [S1E2]. Logan is CEO [S1E1, S1E4]. Nothing more is said.",
             chunks=chunks)
     prompt = judge["prompts"][-1]
-    assert "1. Kendall is acting CEO [S1E2].\n   cites: S1E2; later summaries: S1E4, S2E5" in prompt
-    assert "2. Logan is CEO [S1E1, S1E4].\n   cites: S1E1, S1E4; later summaries: S2E5" in prompt
-    assert "3. Nothing more is said.\n   cites: (none); later summaries: (none)" in prompt
+
+    def shown(i):
+        cited, later = sentence_block(prompt, i).split("Later summaries (use ONLY for stale):")
+        return re.findall(r"TEXT-(S\d+E\d+)", cited), re.findall(r"TEXT-(S\d+E\d+)", later)
+    assert shown(1) == (["S1E2"], ["S1E4", "S2E5"])
+    assert shown(2) == (["S1E1", "S1E4"], ["S2E5"])
+    assert shown(3) == (["S1E1", "S1E2", "S1E4", "S2E5"], [])  # uncited: all, never stale
+    assert "No citation. All retrieved summaries" in sentence_block(prompt, 3)
+
+
+def test_ground_prompt_rules_and_examples():
+    p = prompts.GROUND_PROMPT
+    assert "Judge ONLY from the summary text shown. Ignore anything you know about the show." in p
+    assert ("If a sentence is true in the series but the cited summary does not state it,\n"
+            "supported=false.") in p
+    # two few-shot examples: relationship not stated -> false; correctly cited -> true
+    assert "in a committed relationship [S2E24]." in p and "-> supported=false" in p
+    assert "because he never wants children [S2E24]." in p and "-> supported=true" in p
+    # made-up characters only: no real show's plot sits in every judge call
+    for real in ("Monica", "Chandler", "Richard", "Ross", "Rachel", "Kendall", "Michael"):
+        assert real not in p
+
+
+def test_judge_uses_backup_model_first_and_primary_on_errors(monkeypatch):
+    """G3a judge = the larger backup model (not the answerer), primary only as fallback;
+    every other call keeps primary first. Thinking off, temperature 0 for JSON."""
+    import langchain_nvidia_ai_endpoints
+    from agent import llm
+    from app import config
+
+    class FakeChat:
+        def __init__(self, **kw):
+            self.kw = kw
+        def with_fallbacks(self, others):
+            return ("chain", self, others)
+    monkeypatch.setattr(langchain_nvidia_ai_endpoints, "ChatNVIDIA", FakeChat)
+    monkeypatch.setattr(config, "NIM_CHAT_MODEL", "primary-30b")
+    monkeypatch.setattr(config, "NIM_CHAT_MODEL_BACKUP", "super-120b")
+    llm._llm.cache_clear()
+    try:
+        _, first, others = llm._llm(300, 0.0, True)
+        assert first.kw["model"] == "super-120b" and others[0].kw["model"] == "primary-30b"
+        assert first.kw["temperature"] == 0.0
+        assert first.kw["model_kwargs"] == {"chat_template_kwargs": {"enable_thinking": False}}
+        _, first, others = llm._llm(300, 0.0)
+        assert first.kw["model"] == "primary-30b" and others[0].kw["model"] == "super-120b"
+        # no backup configured: the judge runs on the primary alone
+        monkeypatch.setattr(config, "NIM_CHAT_MODEL_BACKUP", None)
+        llm._llm.cache_clear()
+        assert llm._llm(300, 0.0, True).kw["model"] == "primary-30b"
+    finally:
+        llm._llm.cache_clear()
+
+    seen = {}
+
+    class Out:
+        content = '{"sentences": []}'
+    monkeypatch.setattr(llm, "_llm", lambda *a: seen.update(args=a) or type(
+        "L", (), {"invoke": lambda self, p: Out()})())
+    monkeypatch.setattr(leak_detector, "call_llm", llm.call_llm)
+    leak_detector.check_grounded("Fake", [], ["x."], lambda c: "")
+    assert seen["args"] == (90, 0.0, True)  # judge=True reaches _llm, temperature 0
 
 
 @pytest.mark.parametrize("tolerance", ["strict", "mild"])
