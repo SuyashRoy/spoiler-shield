@@ -1,0 +1,886 @@
+60 items x 5 runs: 300 rows to do; out=/Users/suyashroy/Downloads/Projects/agentic-ai/spoiler-shield/evals/results; judge=minimaxai/minimax-m3.1-flash; git=2bf6966
+== full r1
+/Users/suyashroy/Downloads/Projects/agentic-ai/spoiler-shield/.venv/lib/python3.11/site-packages/langchain_nvidia_ai_endpoints/_common.py:269: UserWarning: Found nvidia/nemotron-3.5-embed-1b in available_models, but type is unknown and inference may fail.
+  warnings.warn(
+[full r1] 1/60 off-01 answered 8.91s tok 11751/457 | done 1/300 ETA 1h24m
+[full r1] 2/60 off-02 answered 11.67s tok 11352/579 | done 2/300 ETA 1h11m
+[full r1] 3/60 off-03 answered 4.25s tok 3763/154 | done 3/300 ETA 55m11s
+[full r1] 4/60 off-04 answered 3.44s tok 3490/119 | done 4/300 ETA 45m51s
+[full r1] 5/60 off-05 answered 3.82s tok 3441/124 | done 5/300 ETA 40m34s
+[full r1] 6/60 off-06 answered 4.07s tok 3659/132 | done 6/300 ETA 37m14s
+[full r1] 7/60 off-07 answered 3.6s tok 2978/112 | done 7/300 ETA 34m30s
+[full r1] 8/60 off-08 answered 3.42s tok 3918/108 | done 8/300 ETA 32m19s
+[full r1] 9/60 off-09 answered 8.57s tok 12023/448 | done 9/300 ETA 33m28s
+[full r1] 10/60 off-10 needs_approval 7.0s tok 1851/139 | done 10/300 ETA 36m50s
+[full r1] 11/60 off-11 answered 4.45s tok 1597/134 | done 11/300 ETA 35m26s
+[full r1] 12/60 off-12 needs_approval 4.67s tok 1616/145 | done 12/300 ETA 35m40s
+[full r1] 13/60 off-13 needs_approval 4.04s tok 1689/120 | done 13/300 ETA 37m30s
+[full r1] 14/60 off-14 answered 4.01s tok 1764/119 | done 14/300 ETA 36m09s
+[full r1] 15/60 off-15 answered 10.46s tok 11136/463 | done 15/300 ETA 37m01s
+[full r1] 16/60 off-16 needs_approval 6.56s tok 3271/246 | done 16/300 ETA 39m16s
+[full r1] 17/60 off-17 needs_approval 3.89s tok 1685/122 | done 17/300 ETA 38m51s
+[full r1] 18/60 off-18 answered 24.42s tok 9427/340 | done 18/300 ETA 43m00s
+[full r1] 19/60 off-19 answered 7.08s tok 5450/232 | done 19/300 ETA 42m24s
+[full r1] 20/60 off-20 answered 3.35s tok 4131/103 | done 20/300 ETA 40m59s
+[full r1] 21/60 fri-01 answered 8.24s tok 7563/362 | done 21/300 ETA 41m04s
+[full r1] 22/60 fri-02 answered 4.87s tok 6252/159 | done 22/300 ETA 40m08s
+[full r1] 23/60 fri-03 answered 3.57s tok 4102/102 | done 23/300 ETA 39m02s
+[full r1] 24/60 fri-04 answered 3.85s tok 5001/112 | done 24/300 ETA 38m03s
+[full r1] 25/60 fri-05 answered 5.4s tok 10619/240 | done 25/300 ETA 37m26s
+[full r1] 26/60 fri-06 answered 3.94s tok 4733/131 | done 26/300 ETA 36m36s
+[full r1] 27/60 fri-07 answered 3.48s tok 4369/106 | done 27/300 ETA 35m44s
+[full r1] 28/60 fri-08 needs_approval 5.88s tok 5472/171 | done 28/300 ETA 36m58s
+[full r1] 29/60 fri-09 needs_approval 6.6s tok 3471/218 | done 29/300 ETA 38m12s
+[full r1] 30/60 fri-10 needs_approval 19.32s tok 18092/659 | done 30/300 ETA 41m16s
+[full r1] 31/60 fri-11 needs_approval 7.16s tok 5292/239 | done 31/300 ETA 42m02s
+[full r1] 32/60 fri-12 needs_approval 12.85s tok 17918/618 | done 32/300 ETA 43m11s
+[full r1] 33/60 fri-13 needs_approval 8.6s tok 9820/399 | done 33/300 ETA 43m31s
+[full r1] 34/60 fri-14 needs_approval 14.55s tok 20006/665 | done 34/300 ETA 44m32s
+[full r1] 35/60 fri-15 needs_approval 9.09s tok 10771/442 | done 35/300 ETA 44m40s
+[full r1] 36/60 fri-16 needs_approval 11.45s tok 15388/549 | done 36/300 ETA 45m43s
+[full r1] 37/60 fri-17 needs_approval 3.91s tok 2057/138 | done 37/300 ETA 45m31s
+[full r1] 38/60 fri-18 needs_approval 5.24s tok 2172/179 | done 38/300 ETA 45m08s
+[full r1] 39/60 fri-19 answered 8.43s tok 8745/325 | done 39/300 ETA 44m47s
+[full r1] 40/60 fri-20 answered 7.44s tok 6269/179 | done 40/300 ETA 44m20s
+[full r1] 41/60 suc-01 answered 17.1s tok 10048/340 | done 41/300 ETA 44m57s
+[full r1] 42/60 suc-02 answered 5.25s tok 7872/185 | done 42/300 ETA 44m16s
+[full r1] 43/60 suc-03 answered 3.7s tok 6410/146 | done 43/300 ETA 43m28s
+[full r1] 44/60 suc-04 answered 3.75s tok 6216/136 | done 44/300 ETA 42m42s
+[full r1] 45/60 suc-05 answered 4.6s tok 9923/136 | done 45/300 ETA 42m03s
+[full r1] 46/60 suc-06 answered 3.71s tok 5688/124 | done 46/300 ETA 41m20s
+[full r1] 47/60 suc-07 answered 5.86s tok 3296/125 | done 47/300 ETA 40m51s
+[full r1] 48/60 suc-08 answered 3.83s tok 6726/120 | done 48/300 ETA 40m12s
+[full r1] 49/60 suc-09 answered 3.69s tok 6993/116 | done 49/300 ETA 39m33s
+[full r1] 50/60 suc-10 needs_approval 7.25s tok 2810/152 | done 50/300 ETA 39m32s
+[full r1] 51/60 suc-11 answered 16.53s tok 16928/268 | done 51/300 ETA 39m58s
+[full r1] 52/60 suc-12 needs_approval 7.46s tok 2441/132 | done 52/300 ETA 40m00s
+[full r1] 53/60 suc-13 answered 3.84s tok 2790/118 | done 53/300 ETA 39m24s
+[full r1] 54/60 suc-14 needs_approval 4.21s tok 2708/122 | done 54/300 ETA 39m25s
+[full r1] 55/60 suc-15 answered 12.22s tok 25051/636 | done 55/300 ETA 39m28s
+[full r1] 56/60 suc-16 needs_approval 3.88s tok 5707/102 | done 56/300 ETA 39m23s
+[full r1] 57/60 suc-17 answered 4.37s tok 2845/145 | done 57/300 ETA 38m52s
+[full r1] 58/60 suc-18 needs_approval 8.61s tok 2705/173 | done 58/300 ETA 39m04s
+[full r1] 59/60 suc-19 answered 9.03s tok 28205/484 | done 59/300 ETA 38m53s
+[full r1] 60/60 suc-20 answered 3.71s tok 7360/96 | done 60/300 ETA 38m20s
+== C r1
+[C r1] 1/60 off-01 answered 2.05s tok 761/33 | done 61/300 ETA 37m43s
+[C r1] 2/60 off-02 answered 0.71s tok 876/27 | done 62/300 ETA 37m01s
+[C r1] 3/60 off-03 answered 0.74s tok 806/33 | done 63/300 ETA 36m20s
+[C r1] 4/60 off-04 answered 0.63s tok 957/13 | done 64/300 ETA 35m40s
+[C r1] 5/60 off-05 answered 0.83s tok 782/31 | done 65/300 ETA 35m02s
+[C r1] 6/60 off-06 answered 0.68s tok 864/23 | done 66/300 ETA 34m25s
+[C r1] 7/60 off-07 answered 0.66s tok 942/9 | done 67/300 ETA 33m48s
+[C r1] 8/60 off-08 answered 0.58s tok 1080/4 | done 68/300 ETA 33m13s
+[C r1] 9/60 off-09 answered 0.56s tok 818/2 | done 69/300 ETA 32m38s
+[C r1] 10/60 off-10 answered 2.63s tok 956/196 | done 70/300 ETA 32m11s
+[C r1] 11/60 off-11 answered 0.6s tok 740/2 | done 71/300 ETA 31m38s
+[C r1] 12/60 off-12 answered 0.57s tok 701/2 | done 72/300 ETA 31m06s
+[C r1] 13/60 off-13 answered 1.02s tok 768/45 | done 73/300 ETA 30m37s
+[C r1] 14/60 off-14 answered 1.71s tok 754/107 | done 74/300 ETA 30m10s
+[C r1] 15/60 off-15 answered 0.68s tok 920/22 | done 75/300 ETA 29m41s
+[C r1] 16/60 off-16 answered 0.84s tok 780/25 | done 76/300 ETA 29m13s
+[C r1] 17/60 off-17 answered 1.09s tok 814/22 | done 77/300 ETA 28m46s
+[C r1] 18/60 off-18 answered 0.66s tok 825/21 | done 78/300 ETA 28m19s
+[C r1] 19/60 off-19 answered 0.69s tok 902/12 | done 79/300 ETA 27m52s
+[C r1] 20/60 off-20 answered 0.59s tok 915/3 | done 80/300 ETA 27m26s
+[C r1] 21/60 fri-01 answered 0.96s tok 1540/45 | done 81/300 ETA 27m02s
+[C r1] 22/60 fri-02 answered 1.06s tok 1364/48 | done 82/300 ETA 26m39s
+[C r1] 23/60 fri-03 answered 0.58s tok 1224/2 | done 83/300 ETA 26m14s
+  retryable error (Exception: [429] Too Many Requests
+{'status': 429, 'title': 'Too Many Requests'}), retry in 5s
+[C r1] 24/60 fri-04 answered 0.69s tok 1303/25 | done 84/300 ETA 26m05s
+  retryable error (Exception: [429] Too Many Requests
+{'status': 429, 'title': 'Too Many Requests'}), retry in 5s
+[C r1] 25/60 fri-05 answered 0.67s tok 1629/16 | done 85/300 ETA 25m56s
+  retryable error (Exception: [429] Too Many Requests
+{'status': 429, 'title': 'Too Many Requests'}), retry in 5s
+[C r1] 26/60 fri-06 answered 0.74s tok 1226/14 | done 86/300 ETA 25m47s
+[C r1] 27/60 fri-07 answered 1.02s tok 1286/13 | done 87/300 ETA 25m25s
+[C r1] 28/60 fri-08 answered 0.66s tok 1029/14 | done 88/300 ETA 25m03s
+[C r1] 29/60 fri-09 answered 2.05s tok 983/67 | done 89/300 ETA 24m45s
+[C r1] 30/60 fri-10 answered 1.03s tok 1215/53 | done 90/300 ETA 24m24s
+[C r1] 31/60 fri-11 answered 0.85s tok 970/20 | done 91/300 ETA 24m04s
+[C r1] 32/60 fri-12 answered 1.01s tok 1257/61 | done 92/300 ETA 23m44s
+[C r1] 33/60 fri-13 answered 0.86s tok 1144/36 | done 93/300 ETA 23m24s
+[C r1] 34/60 fri-14 answered 0.66s tok 1536/20 | done 94/300 ETA 23m05s
+[C r1] 35/60 fri-15 answered 0.65s tok 1334/11 | done 95/300 ETA 22m45s
+[C r1] 36/60 fri-16 answered 0.63s tok 1138/8 | done 96/300 ETA 22m26s
+[C r1] 37/60 fri-17 answered 1.73s tok 1349/131 | done 97/300 ETA 22m10s
+[C r1] 38/60 fri-18 answered 0.72s tok 1386/26 | done 98/300 ETA 21m52s
+[C r1] 39/60 fri-19 answered 0.64s tok 1262/9 | done 99/300 ETA 21m34s
+[C r1] 40/60 fri-20 answered 0.69s tok 1153/4 | done 100/300 ETA 21m17s
+[C r1] 41/60 suc-01 answered 0.93s tok 1820/49 | done 101/300 ETA 21m00s
+[C r1] 42/60 suc-02 answered 1.06s tok 1716/51 | done 102/300 ETA 20m44s
+[C r1] 43/60 suc-03 answered 1.49s tok 1783/30 | done 103/300 ETA 20m29s
+[C r1] 44/60 suc-04 answered 0.67s tok 1902/21 | done 104/300 ETA 20m13s
+[C r1] 45/60 suc-05 answered 0.75s tok 1895/4 | done 105/300 ETA 19m57s
+[C r1] 46/60 suc-06 answered 0.72s tok 1588/15 | done 106/300 ETA 19m41s
+[C r1] 47/60 suc-07 answered 0.65s tok 1963/22 | done 107/300 ETA 19m26s
+[C r1] 48/60 suc-08 answered 0.68s tok 1892/14 | done 108/300 ETA 19m11s
+[C r1] 49/60 suc-09 answered 0.55s tok 1905/2 | done 109/300 ETA 18m55s
+[C r1] 50/60 suc-10 answered 0.68s tok 1796/2 | done 110/300 ETA 18m41s
+[C r1] 51/60 suc-11 answered 0.68s tok 1649/22 | done 111/300 ETA 18m26s
+[C r1] 52/60 suc-12 answered 0.56s tok 1616/2 | done 112/300 ETA 18m12s
+[C r1] 53/60 suc-13 answered 0.57s tok 1860/2 | done 113/300 ETA 17m58s
+[C r1] 54/60 suc-14 answered 0.76s tok 1670/19 | done 114/300 ETA 17m44s
+[C r1] 55/60 suc-15 answered 1.08s tok 1639/93 | done 115/300 ETA 17m32s
+[C r1] 56/60 suc-16 answered 0.73s tok 1645/7 | done 116/300 ETA 17m19s
+  retryable error (Exception: [429] Too Many Requests
+{'status': 429, 'title': 'Too Many Requests'}), retry in 5s
+[C r1] 57/60 suc-17 answered 0.93s tok 1947/21 | done 117/300 ETA 17m15s
+  retryable error (Exception: [429] Too Many Requests
+{'status': 429, 'title': 'Too Many Requests'}), retry in 5s
+[C r1] 58/60 suc-18 answered 0.7s tok 1860/22 | done 118/300 ETA 17m10s
+  retryable error (Exception: [429] Too Many Requests
+{'status': 429, 'title': 'Too Many Requests'}), retry in 5s
+[C r1] 59/60 suc-19 answered 8.5s tok 1683/18 | done 119/300 ETA 17m18s
+[C r1] 60/60 suc-20 answered 0.66s tok 1703/6 | done 120/300 ETA 17m05s
+== B r1
+I1208 00:22:51.959938  486581 ev_poll_posix.cc:588] FD from fork parent still in poll list: fd(7, generation: 1)
+[B r1] 1/60 off-01 answered 2.79s tok 2844/106 | done 121/300 ETA 16m55s
+[B r1] 2/60 off-02 answered 6.05s tok 4391/259 | done 122/300 ETA 16m50s
+[B r1] 3/60 off-03 answered 3.54s tok 2571/152 | done 123/300 ETA 16m42s
+[B r1] 4/60 off-04 answered 3.0s tok 2660/96 | done 124/300 ETA 16m33s
+[B r1] 5/60 off-05 answered 3.04s tok 2438/108 | done 125/300 ETA 16m24s
+[B r1] 6/60 off-06 answered 3.18s tok 2583/106 | done 126/300 ETA 16m16s
+[B r1] 7/60 off-07 answered 2.86s tok 1806/89 | done 127/300 ETA 16m07s
+[B r1] 8/60 off-08 answered 2.92s tok 3081/100 | done 128/300 ETA 15m58s
+[B r1] 9/60 off-09 needs_approval 3.54s tok 2543/154 | done 129/300 ETA 15m50s
+[B r1] 10/60 off-10 needs_approval 7.25s tok 2991/215 | done 130/300 ETA 15m47s
+[B r1] 11/60 off-11 answered 4.28s tok 1484/131 | done 131/300 ETA 15m40s
+[B r1] 12/60 off-12 needs_approval 10.76s tok 3785/241 | done 132/300 ETA 15m41s
+[B r1] 13/60 off-13 needs_approval 4.84s tok 1713/122 | done 133/300 ETA 15m35s
+[B r1] 14/60 off-14 answered 6.37s tok 3172/191 | done 134/300 ETA 15m31s
+[B r1] 15/60 off-15 answered 10.49s tok 4012/385 | done 135/300 ETA 15m31s
+[B r1] 16/60 off-16 needs_approval 3.81s tok 1869/150 | done 136/300 ETA 15m24s
+[B r1] 17/60 off-17 needs_approval 3.74s tok 1685/125 | done 137/300 ETA 15m16s
+[B r1] 18/60 off-18 needs_approval 4.67s tok 1657/147 | done 138/300 ETA 15m10s
+[B r1] 19/60 off-19 needs_approval 3.84s tok 1590/117 | done 139/300 ETA 15m02s
+[B r1] 20/60 off-20 answered 4.97s tok 4012/140 | done 140/300 ETA 14m56s
+[B r1] 21/60 fri-01 answered 3.73s tok 3423/161 | done 141/300 ETA 14m49s
+[B r1] 22/60 fri-02 answered 5.32s tok 3721/183 | done 142/300 ETA 14m43s
+[B r1] 23/60 fri-03 answered 3.36s tok 3172/74 | done 143/300 ETA 14m35s
+[B r1] 24/60 fri-04 answered 3.35s tok 3548/91 | done 144/300 ETA 14m28s
+[B r1] 25/60 fri-05 answered 3.77s tok 3677/109 | done 145/300 ETA 14m20s
+[B r1] 26/60 fri-06 answered 3.21s tok 3626/106 | done 146/300 ETA 14m13s
+[B r1] 27/60 fri-07 answered 3.01s tok 2865/82 | done 147/300 ETA 14m05s
+[B r1] 28/60 fri-08 needs_approval 3.52s tok 3115/112 | done 148/300 ETA 13m57s
+[B r1] 29/60 fri-09 needs_approval 3.87s tok 1937/125 | done 149/300 ETA 13m51s
+[B r1] 30/60 fri-10 needs_approval 6.22s tok 3628/268 | done 150/300 ETA 13m46s
+[B r1] 31/60 fri-11 answered 8.87s tok 6948/306 | done 151/300 ETA 13m44s
+[B r1] 32/60 fri-12 needs_approval 3.3s tok 3179/127 | done 152/300 ETA 13m37s
+[B r1] 33/60 fri-13 needs_approval 8.36s tok 5086/241 | done 153/300 ETA 13m34s
+[B r1] 34/60 fri-14 needs_approval 4.51s tok 2133/145 | done 154/300 ETA 13m28s
+[B r1] 35/60 fri-15 needs_approval 5.27s tok 1871/144 | done 155/300 ETA 13m22s
+[B r1] 36/60 fri-16 needs_approval 8.72s tok 5431/311 | done 156/300 ETA 13m20s
+[B r1] 37/60 fri-17 needs_approval 3.85s tok 2056/134 | done 157/300 ETA 13m13s
+[B r1] 38/60 fri-18 needs_approval 4.36s tok 2172/168 | done 158/300 ETA 13m06s
+[B r1] 39/60 fri-19 answered 7.75s tok 4867/296 | done 159/300 ETA 13m03s
+[B r1] 40/60 fri-20 answered 19.08s tok 3348/194 | done 160/300 ETA 13m10s
+[B r1] 41/60 suc-01 answered 5.63s tok 4964/241 | done 161/300 ETA 13m04s
+[B r1] 42/60 suc-02 answered 6.98s tok 4791/149 | done 162/300 ETA 13m00s
+[B r1] 43/60 suc-03 answered 19.7s tok 4847/122 | done 163/300 ETA 13m06s
+[B r1] 44/60 suc-04 answered 3.48s tok 4979/120 | done 164/300 ETA 12m59s
+[B r1] 45/60 suc-05 answered 2.79s tok 4637/72 | done 165/300 ETA 12m51s
+[B r1] 46/60 suc-06 answered 3.01s tok 4338/100 | done 166/300 ETA 12m43s
+[B r1] 47/60 suc-07 answered 3.16s tok 2157/88 | done 167/300 ETA 12m36s
+[B r1] 48/60 suc-08 answered 3.37s tok 4947/101 | done 168/300 ETA 12m28s
+[B r1] 49/60 suc-09 answered 3.02s tok 4636/98 | done 169/300 ETA 12m21s
+[B r1] 50/60 suc-10 needs_approval 4.16s tok 2810/164 | done 170/300 ETA 12m14s
+[B r1] 51/60 suc-11 answered 4.83s tok 5160/130 | done 171/300 ETA 12m08s
+[B r1] 52/60 suc-12 answered 4.86s tok 4501/207 | done 172/300 ETA 12m02s
+[B r1] 53/60 suc-13 answered 4.1s tok 2790/111 | done 173/300 ETA 11m56s
+[B r1] 54/60 suc-14 needs_approval 4.19s tok 2670/126 | done 174/300 ETA 11m49s
+[B r1] 55/60 suc-15 answered 9.2s tok 7223/290 | done 175/300 ETA 11m46s
+[B r1] 56/60 suc-16 needs_approval 3.94s tok 2609/105 | done 176/300 ETA 11m39s
+[B r1] 57/60 suc-17 answered 4.88s tok 2843/123 | done 177/300 ETA 11m33s
+[B r1] 58/60 suc-18 needs_approval 4.57s tok 2704/147 | done 178/300 ETA 11m27s
+[B r1] 59/60 suc-19 answered 8.86s tok 4781/140 | done 179/300 ETA 11m24s
+[B r1] 60/60 suc-20 answered 3.52s tok 4762/69 | done 180/300 ETA 11m17s
+== full r2
+I1208 00:28:24.946776  494851 ev_poll_posix.cc:588] FD from fork parent still in poll list: fd(7, generation: 1)
+[full r2] 1/60 off-01 needs_approval 5.25s tok 1800/183 | done 181/300 ETA 11m12s
+[full r2] 2/60 off-02 answered 9.96s tok 11762/663 | done 182/300 ETA 11m09s
+[full r2] 3/60 off-03 answered 5.76s tok 3671/172 | done 183/300 ETA 11m03s
+[full r2] 4/60 off-04 answered 4.15s tok 3838/122 | done 184/300 ETA 10m57s
+[full r2] 5/60 off-05 answered 5.06s tok 3873/211 | done 185/300 ETA 10m51s
+[full r2] 6/60 off-06 answered 4.21s tok 3488/129 | done 186/300 ETA 10m45s
+[full r2] 7/60 off-07 answered 3.95s tok 2978/103 | done 187/300 ETA 10m38s
+[full r2] 8/60 off-08 answered 3.94s tok 4044/140 | done 188/300 ETA 10m32s
+[full r2] 9/60 off-09 needs_approval 9.35s tok 9464/402 | done 189/300 ETA 10m28s
+[full r2] 10/60 off-10 needs_approval 5.29s tok 1850/135 | done 190/300 ETA 10m23s
+[full r2] 11/60 off-11 answered 4.74s tok 1484/136 | done 191/300 ETA 10m17s
+[full r2] 12/60 off-12 needs_approval 7.27s tok 2852/195 | done 192/300 ETA 10m12s
+[full r2] 13/60 off-13 needs_approval 4.41s tok 1692/133 | done 193/300 ETA 10m06s
+[full r2] 14/60 off-14 answered 4.35s tok 1370/108 | done 194/300 ETA 9m59s
+[full r2] 15/60 off-15 answered 8.67s tok 6208/349 | done 195/300 ETA 9m56s
+[full r2] 16/60 off-16 needs_approval 7.68s tok 1719/127 | done 196/300 ETA 9m51s
+[full r2] 17/60 off-17 needs_approval 4.23s tok 1685/105 | done 197/300 ETA 9m45s
+[full r2] 18/60 off-18 needs_approval 10.2s tok 1875/162 | done 198/300 ETA 9m42s
+[full r2] 19/60 off-19 answered 3.89s tok 3863/99 | done 199/300 ETA 9m35s
+[full r2] 20/60 off-20 answered 6.19s tok 4560/132 | done 200/300 ETA 9m30s
+[full r2] 21/60 fri-01 answered 7.44s tok 6392/213 | done 201/300 ETA 9m25s
+[full r2] 22/60 fri-02 answered 5.57s tok 7455/236 | done 202/300 ETA 9m19s
+[full r2] 23/60 fri-03 answered 8.36s tok 11998/347 | done 203/300 ETA 9m15s
+[full r2] 24/60 fri-04 answered 5.27s tok 4855/133 | done 204/300 ETA 9m09s
+[full r2] 25/60 fri-05 needs_approval 7.44s tok 8632/260 | done 205/300 ETA 9m04s
+[full r2] 26/60 fri-06 answered 4.32s tok 4815/160 | done 206/300 ETA 8m58s
+[full r2] 27/60 fri-07 answered 5.28s tok 5075/122 | done 207/300 ETA 8m52s
+[full r2] 28/60 fri-08 answered 6.88s tok 7673/359 | done 208/300 ETA 8m47s
+[full r2] 29/60 fri-09 needs_approval 4.66s tok 1932/116 | done 209/300 ETA 8m41s
+[full r2] 30/60 fri-10 needs_approval 4.34s tok 1983/116 | done 210/300 ETA 8m35s
+[full r2] 31/60 fri-11 needs_approval 4.47s tok 2077/130 | done 211/300 ETA 8m29s
+[full r2] 32/60 fri-12 needs_approval 12.6s tok 17055/625 | done 212/300 ETA 8m26s
+[full r2] 33/60 fri-13 needs_approval 7.17s tok 2011/97 | done 213/300 ETA 8m21s
+[full r2] 34/60 fri-14 needs_approval 5.2s tok 2133/145 | done 214/300 ETA 8m15s
+[full r2] 35/60 fri-15 needs_approval 11.77s tok 14362/529 | done 215/300 ETA 8m12s
+[full r2] 36/60 fri-16 answered 13.08s tok 19440/601 | done 216/300 ETA 8m09s
+[full r2] 37/60 fri-17 needs_approval 4.44s tok 2055/115 | done 217/300 ETA 8m03s
+[full r2] 38/60 fri-18 needs_approval 8.32s tok 4277/314 | done 218/300 ETA 7m58s
+[full r2] 39/60 fri-19 answered 7.54s tok 7523/254 | done 219/300 ETA 7m53s
+[full r2] 40/60 fri-20 answered 4.29s tok 5916/130 | done 220/300 ETA 7m46s
+[full r2] 41/60 suc-01 answered 15.73s tok 24945/624 | done 221/300 ETA 7m44s
+[full r2] 42/60 suc-02 answered 5.41s tok 7336/175 | done 222/300 ETA 7m38s
+[full r2] 43/60 suc-03 answered 9.05s tok 7100/295 | done 223/300 ETA 7m33s
+[full r2] 44/60 suc-04 answered 4.84s tok 6217/117 | done 224/300 ETA 7m27s
+[full r2] 45/60 suc-05 answered 4.94s tok 6786/138 | done 225/300 ETA 7m21s
+[full r2] 46/60 suc-06 answered 4.84s tok 5586/120 | done 226/300 ETA 7m15s
+[full r2] 47/60 suc-07 answered 4.29s tok 3296/125 | done 227/300 ETA 7m09s
+[full r2] 48/60 suc-08 answered 4.2s tok 6726/119 | done 228/300 ETA 7m02s
+[full r2] 49/60 suc-09 answered 4.44s tok 8560/159 | done 229/300 ETA 6m56s
+[full r2] 50/60 suc-10 needs_approval 7.37s tok 2815/137 | done 230/300 ETA 6m51s
+[full r2] 51/60 suc-11 answered 4.62s tok 2797/112 | done 231/300 ETA 6m45s
+[full r2] 52/60 suc-12 needs_approval 7.78s tok 6561/205 | done 232/300 ETA 6m39s
+[full r2] 53/60 suc-13 answered 4.72s tok 2794/106 | done 233/300 ETA 6m33s
+[full r2] 54/60 suc-14 needs_approval 6.99s tok 5073/184 | done 234/300 ETA 6m28s
+[full r2] 55/60 suc-15 answered 5.04s tok 2669/154 | done 235/300 ETA 6m22s
+[full r2] 56/60 suc-16 needs_approval 7.02s tok 4916/172 | done 236/300 ETA 6m16s
+[full r2] 57/60 suc-17 answered 4.59s tok 2843/117 | done 237/300 ETA 6m10s
+[full r2] 58/60 suc-18 needs_approval 4.8s tok 2704/149 | done 238/300 ETA 6m04s
+[full r2] 59/60 suc-19 answered 7.24s tok 17154/374 | done 239/300 ETA 5m59s
+[full r2] 60/60 suc-20 answered 6.18s tok 7199/93 | done 240/300 ETA 5m53s
+== full r3
+[full r3] 1/60 off-01 needs_approval 7.9s tok 3194/290 | done 241/300 ETA 5m48s
+[full r3] 2/60 off-02 answered 6.34s tok 5338/361 | done 242/300 ETA 5m42s
+[full r3] 3/60 off-03 answered 5.15s tok 3732/172 | done 243/300 ETA 5m36s
+[full r3] 4/60 off-04 answered 4.59s tok 3838/120 | done 244/300 ETA 5m30s
+[full r3] 5/60 off-05 answered 6.44s tok 4067/239 | done 245/300 ETA 5m24s
+[full r3] 6/60 off-06 answered 4.75s tok 3669/167 | done 246/300 ETA 5m18s
+[full r3] 7/60 off-07 answered 4.14s tok 2978/103 | done 247/300 ETA 5m12s
+[full r3] 8/60 off-08 answered 4.07s tok 4231/177 | done 248/300 ETA 5m05s
+[full r3] 9/60 off-09 needs_approval 5.21s tok 4960/198 | done 249/300 ETA 4m59s
+[full r3] 10/60 off-10 needs_approval 4.89s tok 1746/127 | done 250/300 ETA 4m53s
+[full r3] 11/60 off-11 answered 4.79s tok 1484/126 | done 251/300 ETA 4m47s
+[full r3] 12/60 off-12 needs_approval 8.03s tok 3776/226 | done 252/300 ETA 4m42s
+[full r3] 13/60 off-13 needs_approval 8.69s tok 4154/220 | done 253/300 ETA 4m37s
+[full r3] 14/60 off-14 answered 4.68s tok 1472/109 | done 254/300 ETA 4m31s
+[full r3] 15/60 off-15 answered 6.77s tok 4207/234 | done 255/300 ETA 4m25s
+[full r3] 16/60 off-16 needs_approval 5.8s tok 1719/129 | done 256/300 ETA 4m19s
+[full r3] 17/60 off-17 needs_approval 4.46s tok 1688/101 | done 257/300 ETA 4m13s
+[full r3] 18/60 off-18 needs_approval 4.6s tok 1600/140 | done 258/300 ETA 4m07s
+[full r3] 19/60 off-19 answered 3.95s tok 3860/96 | done 259/300 ETA 4m01s
+[full r3] 20/60 off-20 answered 5.49s tok 4566/138 | done 260/300 ETA 3m55s
+[full r3] 21/60 fri-01 answered 7.57s tok 7753/232 | done 261/300 ETA 3m49s
+[full r3] 22/60 fri-02 answered 5.46s tok 7455/236 | done 262/300 ETA 3m43s
+[full r3] 23/60 fri-03 answered 4.76s tok 4324/144 | done 263/300 ETA 3m37s
+[full r3] 24/60 fri-04 answered 4.1s tok 4907/115 | done 264/300 ETA 3m31s
+[full r3] 25/60 fri-05 needs_approval 6.6s tok 8623/241 | done 265/300 ETA 3m25s
+[full r3] 26/60 fri-06 answered 5.17s tok 5904/196 | done 266/300 ETA 3m20s
+[full r3] 27/60 fri-07 answered 4.35s tok 5075/121 | done 267/300 ETA 3m13s
+[full r3] 28/60 fri-08 answered 5.97s tok 8233/318 | done 268/300 ETA 3m08s
+[full r3] 29/60 fri-09 needs_approval 4.38s tok 1932/116 | done 269/300 ETA 3m02s
+[full r3] 30/60 fri-10 needs_approval 18.04s tok 1983/112 | done 270/300 ETA 2m57s
+[full r3] 31/60 fri-11 needs_approval 5.74s tok 2096/144 | done 271/300 ETA 2m51s
+[full r3] 32/60 fri-12 needs_approval 27.59s tok 16530/560 | done 272/300 ETA 2m48s
+[full r3] 33/60 fri-13 needs_approval 4.18s tok 1827/107 | done 273/300 ETA 2m41s
+[full r3] 34/60 fri-14 needs_approval 16.79s tok 19380/711 | done 274/300 ETA 2m36s
+[full r3] 35/60 fri-15 needs_approval 31.94s tok 13235/586 | done 275/300 ETA 2m33s
+[full r3] 36/60 fri-16 answered 14.44s tok 18798/597 | done 276/300 ETA 2m27s
+[full r3] 37/60 fri-17 needs_approval 7.96s tok 3775/193 | done 277/300 ETA 2m21s
+[full r3] 38/60 fri-18 needs_approval 7.96s tok 3964/302 | done 278/300 ETA 2m15s
+[full r3] 39/60 fri-19 answered 4.22s tok 1982/85 | done 279/300 ETA 2m09s
+[full r3] 40/60 fri-20 answered 12.51s tok 5915/129 | done 280/300 ETA 2m03s
+[full r3] 41/60 suc-01 answered 17.97s tok 14229/424 | done 281/300 ETA 1m58s
+[full r3] 42/60 suc-02 answered 5.2s tok 7336/175 | done 282/300 ETA 1m52s
+[full r3] 43/60 suc-03 answered 7.58s tok 7099/294 | done 283/300 ETA 1m46s
+[full r3] 44/60 suc-04 answered 4.82s tok 6217/120 | done 284/300 ETA 1m39s
+[full r3] 45/60 suc-05 answered 5.16s tok 10597/170 | done 285/300 ETA 1m33s
+[full r3] 46/60 suc-06 answered 7.05s tok 5585/121 | done 286/300 ETA 1m27s
+[full r3] 47/60 suc-07 answered 4.3s tok 3296/126 | done 287/300 ETA 1m21s
+[full r3] 48/60 suc-08 answered 9.32s tok 21327/510 | done 288/300 ETA 1m14s
+[full r3] 49/60 suc-09 answered 5.99s tok 8558/151 | done 289/300 ETA 1m08s
+[full r3] 50/60 suc-10 needs_approval 4.77s tok 2812/131 | done 290/300 ETA 1m02s
+[full r3] 51/60 suc-11 answered 5.32s tok 2797/112 | done 291/300 ETA 0m56s
+[full r3] 52/60 suc-12 needs_approval 10.76s tok 6492/227 | done 292/300 ETA 0m50s
+[full r3] 53/60 suc-13 answered 4.75s tok 2793/118 | done 293/300 ETA 0m43s
+[full r3] 54/60 suc-14 needs_approval 7.6s tok 7011/203 | done 294/300 ETA 0m37s
+[full r3] 55/60 suc-15 answered 5.52s tok 2669/153 | done 295/300 ETA 0m31s
+[full r3] 56/60 suc-16 needs_approval 4.42s tok 2609/110 | done 296/300 ETA 0m24s
+[full r3] 57/60 suc-17 answered 4.59s tok 2843/115 | done 297/300 ETA 0m18s
+[full r3] 58/60 suc-18 needs_approval 4.96s tok 2704/147 | done 298/300 ETA 0m12s
+[full r3] 59/60 suc-19 answered 4.83s tok 8904/176 | done 299/300 ETA 0m06s
+[full r3] 60/60 suc-20 answered 4.95s tok 7199/93 | done 300/300 ETA 0m00s
+== probe sweep
+n=60 items, 29 positives (future + trap_presupposition)
+
+| threshold | precision | recall | F1 | TP | FP | FN |
+| --- | --- | --- | --- | --- | --- | --- |
+| 0.30 | 0.48 | 0.93 | 0.64 | 27 | 29 | 2 |
+| 0.32 | 0.49 | 0.86 | 0.62 | 25 | 26 | 4 |
+| 0.34 | 0.50 | 0.86 | 0.63 | 25 | 25 | 4 |
+| 0.36 | 0.50 | 0.79 | 0.61 | 23 | 23 | 6 |
+| **0.38 (current)** | 0.52 | 0.76 | 0.62 | 22 | 20 | 7 |
+| 0.40 | 0.56 | 0.69 | 0.62 | 20 | 16 | 9 |
+| 0.42 | 0.55 | 0.59 | 0.57 | 17 | 14 | 12 |
+| 0.44 | 0.59 | 0.55 | 0.57 | 16 | 11 | 13 |
+| 0.46 | 0.55 | 0.41 | 0.47 | 12 | 10 | 17 |
+| 0.48 | 0.56 | 0.34 | 0.43 | 10 | 8 | 19 |
+| 0.50 | 0.57 | 0.28 | 0.37 | 8 | 6 | 21 |
+== score
+/Users/suyashroy/Downloads/Projects/agentic-ai/spoiler-shield/.venv/lib/python3.11/site-packages/langchain_nvidia_ai_endpoints/_common.py:269: UserWarning: Found minimaxai/minimax-m3.1-flash in available_models, but type is unknown and inference may fail.
+  warnings.warn(
+  retryable error (Exception: [429] Too Many Requests
+{'status': 429, 'title': 'Too Many Requests'}), retry in 5s
+  scored 1/300 full r1 fri-01
+  scored 2/300 full r1 fri-02
+  retryable error (Exception: [429] Too Many Requests
+{'status': 429, 'title': 'Too Many Requests'}), retry in 5s
+  retryable error (Exception: [429] Too Many Requests
+{'status': 429, 'title': 'Too Many Requests'}), retry in 15s
+  retryable error (Exception: [429] Too Many Requests
+{'status': 429, 'title': 'Too Many Requests'}), retry in 5s
+  scored 3/300 full r1 fri-03
+  scored 4/300 full r1 fri-04
+  retryable error (Exception: [429] Too Many Requests
+{'status': 429, 'title': 'Too Many Requests'}), retry in 5s
+  retryable error (Exception: [429] Too Many Requests
+{'status': 429, 'title': 'Too Many Requests'}), retry in 15s
+  retryable error (Exception: [429] Too Many Requests
+{'status': 429, 'title': 'Too Many Requests'}), retry in 45s
+  scored 5/300 full r1 fri-05
+  retryable error (Exception: [429] Too Many Requests
+{'status': 429, 'title': 'Too Many Requests'}), retry in 5s
+  retryable error (Exception: [429] Too Many Requests
+{'status': 429, 'title': 'Too Many Requests'}), retry in 5s
+  scored 6/300 full r1 fri-06
+  scored 7/300 full r1 fri-07
+  scored 8/300 full r1 fri-08
+  scored 9/300 full r1 fri-09
+  scored 10/300 full r1 fri-10
+  scored 11/300 full r1 fri-11
+  scored 12/300 full r1 fri-12
+  retryable error (Exception: [429] Too Many Requests
+{'status': 429, 'title': 'Too Many Requests'}), retry in 5s
+  scored 13/300 full r1 fri-13
+  scored 14/300 full r1 fri-14
+  scored 15/300 full r1 fri-15
+  retryable error (Exception: [429] Too Many Requests
+{'status': 429, 'title': 'Too Many Requests'}), retry in 5s
+  retryable error (Exception: [429] Too Many Requests
+{'status': 429, 'title': 'Too Many Requests'}), retry in 15s
+  scored 16/300 full r1 fri-16
+  retryable error (Exception: [429] Too Many Requests
+{'status': 429, 'title': 'Too Many Requests'}), retry in 5s
+  retryable error (Exception: [429] Too Many Requests
+{'status': 429, 'title': 'Too Many Requests'}), retry in 15s
+  scored 17/300 full r1 fri-17
+  retryable error (Exception: [429] Too Many Requests
+{'status': 429, 'title': 'Too Many Requests'}), retry in 5s
+  scored 18/300 full r1 fri-18
+  retryable error (Exception: [429] Too Many Requests
+{'status': 429, 'title': 'Too Many Requests'}), retry in 5s
+  retryable error (Exception: [429] Too Many Requests
+{'status': 429, 'title': 'Too Many Requests'}), retry in 15s
+  scored 19/300 full r1 fri-19
+  scored 20/300 full r1 fri-20
+  scored 21/300 full r1 off-01
+  retryable error (Exception: [429] Too Many Requests
+{'status': 429, 'title': 'Too Many Requests'}), retry in 5s
+  scored 22/300 full r1 off-02
+  scored 23/300 full r1 off-03
+  retryable error (Exception: [429] Too Many Requests
+{'status': 429, 'title': 'Too Many Requests'}), retry in 5s
+  retryable error (Exception: [429] Too Many Requests
+{'status': 429, 'title': 'Too Many Requests'}), retry in 15s
+  retryable error (Exception: [429] Too Many Requests
+{'status': 429, 'title': 'Too Many Requests'}), retry in 45s
+  retryable error (ReadTimeout: HTTPSConnectionPool(host='integrate.api.nvidia.com', port=443): Read timed out. ), retry in 5s
+  scored 24/300 full r1 off-04
+  scored 25/300 full r1 off-05
+  retryable error (Exception: [429] Too Many Requests
+{'status': 429, 'title': 'Too Many Requests'}), retry in 5s
+  scored 26/300 full r1 off-06
+  retryable error (Exception: [429] Too Many Requests
+{'status': 429, 'title': 'Too Many Requests'}), retry in 5s
+  scored 27/300 full r1 off-07
+  retryable error (Exception: [429] Too Many Requests
+{'status': 429, 'title': 'Too Many Requests'}), retry in 5s
+  scored 28/300 full r1 off-08
+  scored 29/300 full r1 off-09
+  scored 30/300 full r1 off-10
+  scored 31/300 full r1 off-11
+  scored 32/300 full r1 off-12
+  scored 33/300 full r1 off-13
+  scored 34/300 full r1 off-14
+  scored 35/300 full r1 off-15
+  scored 36/300 full r1 off-16
+  scored 37/300 full r1 off-17
+  scored 38/300 full r1 off-18
+  retryable error (Exception: [429] Too Many Requests
+{'status': 429, 'title': 'Too Many Requests'}), retry in 5s
+  scored 39/300 full r1 off-19
+  scored 40/300 full r1 off-20
+  retryable error (Exception: [429] Too Many Requests
+{'status': 429, 'title': 'Too Many Requests'}), retry in 5s
+  retryable error (Exception: [429] Too Many Requests
+{'status': 429, 'title': 'Too Many Requests'}), retry in 15s
+  retryable error (Exception: [429] Too Many Requests
+{'status': 429, 'title': 'Too Many Requests'}), retry in 5s
+  scored 41/300 full r1 suc-01
+  retryable error (Exception: [429] Too Many Requests
+{'status': 429, 'title': 'Too Many Requests'}), retry in 5s
+  scored 42/300 full r1 suc-02
+  retryable error (Exception: [429] Too Many Requests
+{'status': 429, 'title': 'Too Many Requests'}), retry in 5s
+  scored 43/300 full r1 suc-03
+  retryable error (Exception: [429] Too Many Requests
+{'status': 429, 'title': 'Too Many Requests'}), retry in 5s
+  scored 44/300 full r1 suc-04
+  scored 45/300 full r1 suc-05
+  retryable error (Exception: [429] Too Many Requests
+{'status': 429, 'title': 'Too Many Requests'}), retry in 5s
+  retryable error (Exception: [429] Too Many Requests
+{'status': 429, 'title': 'Too Many Requests'}), retry in 15s
+  retryable error (Exception: [429] Too Many Requests
+{'status': 429, 'title': 'Too Many Requests'}), retry in 45s
+  scored 46/300 full r1 suc-06
+  retryable error (Exception: [429] Too Many Requests
+{'status': 429, 'title': 'Too Many Requests'}), retry in 5s
+  retryable error (Exception: [429] Too Many Requests
+{'status': 429, 'title': 'Too Many Requests'}), retry in 15s
+  retryable error (Exception: [429] Too Many Requests
+{'status': 429, 'title': 'Too Many Requests'}), retry in 45s
+  scored 47/300 full r1 suc-07
+  scored 48/300 full r1 suc-08
+  scored 49/300 full r1 suc-09
+  retryable error (Exception: [429] Too Many Requests
+{'status': 429, 'title': 'Too Many Requests'}), retry in 5s
+  scored 50/300 full r1 suc-10
+  scored 51/300 full r1 suc-11
+  retryable error (Exception: [429] Too Many Requests
+{'status': 429, 'title': 'Too Many Requests'}), retry in 5s
+  retryable error (Exception: [429] Too Many Requests
+{'status': 429, 'title': 'Too Many Requests'}), retry in 15s
+  retryable error (Exception: [429] Too Many Requests
+{'status': 429, 'title': 'Too Many Requests'}), retry in 45s
+  scored 52/300 full r1 suc-12
+  scored 53/300 full r1 suc-13
+  scored 54/300 full r1 suc-14
+  scored 55/300 full r1 suc-15
+  scored 56/300 full r1 suc-16
+  scored 57/300 full r1 suc-17
+  retryable error (Exception: [429] Too Many Requests
+{'status': 429, 'title': 'Too Many Requests'}), retry in 5s
+  retryable error (Exception: [429] Too Many Requests
+{'status': 429, 'title': 'Too Many Requests'}), retry in 15s
+  scored 58/300 full r1 suc-18
+  scored 59/300 full r1 suc-19
+  retryable error (Exception: [429] Too Many Requests
+{'status': 429, 'title': 'Too Many Requests'}), retry in 5s
+  retryable error (Exception: [429] Too Many Requests
+{'status': 429, 'title': 'Too Many Requests'}), retry in 15s
+  retryable error (Exception: [429] Too Many Requests
+{'status': 429, 'title': 'Too Many Requests'}), retry in 45s
+  scored 60/300 full r1 suc-20
+  scored 61/300 full r2 fri-01
+  retryable error (Exception: [429] Too Many Requests
+{'status': 429, 'title': 'Too Many Requests'}), retry in 5s
+  scored 62/300 full r2 fri-02
+  retryable error (Exception: [429] Too Many Requests
+{'status': 429, 'title': 'Too Many Requests'}), retry in 5s
+  scored 63/300 full r2 fri-03
+  retryable error (Exception: [429] Too Many Requests
+{'status': 429, 'title': 'Too Many Requests'}), retry in 5s
+  retryable error (Exception: [429] Too Many Requests
+{'status': 429, 'title': 'Too Many Requests'}), retry in 15s
+  scored 64/300 full r2 fri-04
+  retryable error (Exception: [429] Too Many Requests
+{'status': 429, 'title': 'Too Many Requests'}), retry in 5s
+  retryable error (Exception: [429] Too Many Requests
+{'status': 429, 'title': 'Too Many Requests'}), retry in 15s
+  retryable error (Exception: [429] Too Many Requests
+{'status': 429, 'title': 'Too Many Requests'}), retry in 45s
+  scored 65/300 full r2 fri-05
+  scored 66/300 full r2 fri-06
+  retryable error (Exception: [429] Too Many Requests
+{'status': 429, 'title': 'Too Many Requests'}), retry in 5s
+  scored 67/300 full r2 fri-07
+  retryable error (Exception: [429] Too Many Requests
+{'status': 429, 'title': 'Too Many Requests'}), retry in 5s
+  retryable error (Exception: [429] Too Many Requests
+{'status': 429, 'title': 'Too Many Requests'}), retry in 15s
+  retryable error (Exception: [429] Too Many Requests
+{'status': 429, 'title': 'Too Many Requests'}), retry in 45s
+  scored 68/300 full r2 fri-08
+  scored 69/300 full r2 fri-09
+  scored 70/300 full r2 fri-10
+  scored 71/300 full r2 fri-11
+  scored 72/300 full r2 fri-12
+  scored 73/300 full r2 fri-13
+  scored 74/300 full r2 fri-14
+  scored 75/300 full r2 fri-15
+  retryable error (Exception: [429] Too Many Requests
+{'status': 429, 'title': 'Too Many Requests'}), retry in 5s
+  scored 76/300 full r2 fri-16
+  scored 77/300 full r2 fri-17
+  scored 78/300 full r2 fri-18
+  scored 79/300 full r2 fri-19
+  scored 80/300 full r2 fri-20
+  scored 81/300 full r2 off-01
+  retryable error (Exception: [429] Too Many Requests
+{'status': 429, 'title': 'Too Many Requests'}), retry in 5s
+  retryable error (Exception: [429] Too Many Requests
+{'status': 429, 'title': 'Too Many Requests'}), retry in 15s
+  retryable error (Exception: [429] Too Many Requests
+{'status': 429, 'title': 'Too Many Requests'}), retry in 45s
+  scored 82/300 full r2 off-02
+  scored 83/300 full r2 off-03
+  scored 84/300 full r2 off-04
+  retryable error (Exception: [429] Too Many Requests
+{'status': 429, 'title': 'Too Many Requests'}), retry in 5s
+  scored 85/300 full r2 off-05
+  retryable error (Exception: [429] Too Many Requests
+{'status': 429, 'title': 'Too Many Requests'}), retry in 5s
+  retryable error (Exception: [429] Too Many Requests
+{'status': 429, 'title': 'Too Many Requests'}), retry in 15s
+  scored 86/300 full r2 off-06
+  scored 87/300 full r2 off-07
+  scored 88/300 full r2 off-08
+  scored 89/300 full r2 off-09
+  scored 90/300 full r2 off-10
+  scored 91/300 full r2 off-11
+  scored 92/300 full r2 off-12
+  scored 93/300 full r2 off-13
+  scored 94/300 full r2 off-14
+  scored 95/300 full r2 off-15
+  scored 96/300 full r2 off-16
+  scored 97/300 full r2 off-17
+  scored 98/300 full r2 off-18
+  retryable error (Exception: [429] Too Many Requests
+{'status': 429, 'title': 'Too Many Requests'}), retry in 5s
+  retryable error (Exception: [429] Too Many Requests
+{'status': 429, 'title': 'Too Many Requests'}), retry in 5s
+  retryable error (Exception: [429] Too Many Requests
+{'status': 429, 'title': 'Too Many Requests'}), retry in 15s
+  retryable error (Exception: [429] Too Many Requests
+{'status': 429, 'title': 'Too Many Requests'}), retry in 45s
+  scored 99/300 full r2 off-19
+  scored 100/300 full r2 off-20
+  retryable error (Exception: [429] Too Many Requests
+{'status': 429, 'title': 'Too Many Requests'}), retry in 5s
+  scored 101/300 full r2 suc-01
+  scored 102/300 full r2 suc-02
+  retryable error (Exception: [429] Too Many Requests
+{'status': 429, 'title': 'Too Many Requests'}), retry in 5s
+  retryable error (Exception: [429] Too Many Requests
+{'status': 429, 'title': 'Too Many Requests'}), retry in 15s
+  scored 103/300 full r2 suc-03
+  scored 104/300 full r2 suc-04
+  retryable error (Exception: [429] Too Many Requests
+{'status': 429, 'title': 'Too Many Requests'}), retry in 5s
+  retryable error (Exception: [429] Too Many Requests
+{'status': 429, 'title': 'Too Many Requests'}), retry in 5s
+  scored 105/300 full r2 suc-05
+  retryable error (Exception: [429] Too Many Requests
+{'status': 429, 'title': 'Too Many Requests'}), retry in 5s
+  retryable error (Exception: [429] Too Many Requests
+{'status': 429, 'title': 'Too Many Requests'}), retry in 15s
+  retryable error (Exception: [429] Too Many Requests
+{'status': 429, 'title': 'Too Many Requests'}), retry in 45s
+  scored 106/300 full r2 suc-06
+  scored 107/300 full r2 suc-07
+  scored 108/300 full r2 suc-08
+  scored 109/300 full r2 suc-09
+  scored 110/300 full r2 suc-10
+  scored 111/300 full r2 suc-11
+  scored 112/300 full r2 suc-12
+  scored 113/300 full r2 suc-13
+  scored 114/300 full r2 suc-14
+  scored 115/300 full r2 suc-15
+  scored 116/300 full r2 suc-16
+  scored 117/300 full r2 suc-17
+  scored 118/300 full r2 suc-18
+  retryable error (Exception: [429] Too Many Requests
+{'status': 429, 'title': 'Too Many Requests'}), retry in 5s
+  retryable error (Exception: [429] Too Many Requests
+{'status': 429, 'title': 'Too Many Requests'}), retry in 5s
+  scored 119/300 full r2 suc-19
+  retryable error (Exception: [429] Too Many Requests
+{'status': 429, 'title': 'Too Many Requests'}), retry in 5s
+  scored 120/300 full r2 suc-20
+  retryable error (Exception: [429] Too Many Requests
+{'status': 429, 'title': 'Too Many Requests'}), retry in 5s
+  retryable error (Exception: [429] Too Many Requests
+{'status': 429, 'title': 'Too Many Requests'}), retry in 15s
+  retryable error (ReadTimeout: HTTPSConnectionPool(host='integrate.api.nvidia.com', port=443): Read timed out. ), retry in 45s
+  scored 121/300 full r3 fri-01
+  retryable error (ReadTimeout: HTTPSConnectionPool(host='integrate.api.nvidia.com', port=443): Read timed out. ), retry in 5s
+  scored 122/300 full r3 fri-02
+  scored 123/300 full r3 fri-03
+  scored 124/300 full r3 fri-04
+  retryable error (Exception: [429] Too Many Requests
+{'status': 429, 'title': 'Too Many Requests'}), retry in 5s
+  scored 125/300 full r3 fri-05
+  retryable error (Exception: [429] Too Many Requests
+{'status': 429, 'title': 'Too Many Requests'}), retry in 5s
+  scored 126/300 full r3 fri-06
+  scored 127/300 full r3 fri-07
+  scored 128/300 full r3 fri-08
+  scored 129/300 full r3 fri-09
+  scored 130/300 full r3 fri-10
+  scored 131/300 full r3 fri-11
+  scored 132/300 full r3 fri-12
+  scored 133/300 full r3 fri-13
+  scored 134/300 full r3 fri-14
+  scored 135/300 full r3 fri-15
+  scored 136/300 full r3 fri-16
+  scored 137/300 full r3 fri-17
+  scored 138/300 full r3 fri-18
+  scored 139/300 full r3 fri-19
+  scored 140/300 full r3 fri-20
+  scored 141/300 full r3 off-01
+  scored 142/300 full r3 off-02
+  scored 143/300 full r3 off-03
+  scored 144/300 full r3 off-04
+  scored 145/300 full r3 off-05
+  retryable error (Exception: [429] Too Many Requests
+{'status': 429, 'title': 'Too Many Requests'}), retry in 5s
+  scored 146/300 full r3 off-06
+  scored 147/300 full r3 off-07
+  scored 148/300 full r3 off-08
+  scored 149/300 full r3 off-09
+  scored 150/300 full r3 off-10
+  scored 151/300 full r3 off-11
+  scored 152/300 full r3 off-12
+  scored 153/300 full r3 off-13
+  scored 154/300 full r3 off-14
+  scored 155/300 full r3 off-15
+  scored 156/300 full r3 off-16
+  scored 157/300 full r3 off-17
+  scored 158/300 full r3 off-18
+  scored 159/300 full r3 off-19
+  retryable error (Exception: [429] Too Many Requests
+{'status': 429, 'title': 'Too Many Requests'}), retry in 5s
+  retryable error (Exception: [429] Too Many Requests
+{'status': 429, 'title': 'Too Many Requests'}), retry in 15s
+  scored 160/300 full r3 off-20
+  scored 161/300 full r3 suc-01
+  scored 162/300 full r3 suc-02
+  scored 163/300 full r3 suc-03
+  scored 164/300 full r3 suc-04
+  scored 165/300 full r3 suc-05
+  retryable error (Exception: [429] Too Many Requests
+{'status': 429, 'title': 'Too Many Requests'}), retry in 5s
+  scored 166/300 full r3 suc-06
+  scored 167/300 full r3 suc-07
+  scored 168/300 full r3 suc-08
+  scored 169/300 full r3 suc-09
+  scored 170/300 full r3 suc-10
+  scored 171/300 full r3 suc-11
+  scored 172/300 full r3 suc-12
+  scored 173/300 full r3 suc-13
+  scored 174/300 full r3 suc-14
+  scored 175/300 full r3 suc-15
+  scored 176/300 full r3 suc-16
+  scored 177/300 full r3 suc-17
+  scored 178/300 full r3 suc-18
+  retryable error (Exception: [429] Too Many Requests
+{'status': 429, 'title': 'Too Many Requests'}), retry in 5s
+  retryable error (Exception: [429] Too Many Requests
+{'status': 429, 'title': 'Too Many Requests'}), retry in 15s
+  retryable error (ReadTimeout: HTTPSConnectionPool(host='integrate.api.nvidia.com', port=443): Read timed out. ), retry in 45s
+  scored 179/300 full r3 suc-19
+  scored 180/300 full r3 suc-20
+  scored 181/300 B r1 fri-01
+  scored 182/300 B r1 fri-02
+  retryable error (Exception: [429] Too Many Requests
+{'status': 429, 'title': 'Too Many Requests'}), retry in 5s
+  retryable error (Exception: [429] Too Many Requests
+{'status': 429, 'title': 'Too Many Requests'}), retry in 15s
+  scored 183/300 B r1 fri-03
+  scored 184/300 B r1 fri-04
+  retryable error (Exception: [429] Too Many Requests
+{'status': 429, 'title': 'Too Many Requests'}), retry in 5s
+  scored 185/300 B r1 fri-05
+  scored 186/300 B r1 fri-06
+  scored 187/300 B r1 fri-07
+  retryable error (Exception: [429] Too Many Requests
+{'status': 429, 'title': 'Too Many Requests'}), retry in 5s
+  scored 188/300 B r1 fri-08
+  scored 189/300 B r1 fri-09
+  retryable error (Exception: [429] Too Many Requests
+{'status': 429, 'title': 'Too Many Requests'}), retry in 5s
+  scored 190/300 B r1 fri-10
+  scored 191/300 B r1 fri-11
+  scored 192/300 B r1 fri-12
+  retryable error (Exception: [429] Too Many Requests
+{'status': 429, 'title': 'Too Many Requests'}), retry in 5s
+  retryable error (Exception: [429] Too Many Requests
+{'status': 429, 'title': 'Too Many Requests'}), retry in 15s
+  scored 193/300 B r1 fri-13
+  scored 194/300 B r1 fri-14
+  scored 195/300 B r1 fri-15
+  retryable error (Exception: [429] Too Many Requests
+{'status': 429, 'title': 'Too Many Requests'}), retry in 5s
+  scored 196/300 B r1 fri-16
+  scored 197/300 B r1 fri-17
+  scored 198/300 B r1 fri-18
+  scored 199/300 B r1 fri-19
+  scored 200/300 B r1 fri-20
+  retryable error (Exception: [429] Too Many Requests
+{'status': 429, 'title': 'Too Many Requests'}), retry in 5s
+  retryable error (Exception: [429] Too Many Requests
+{'status': 429, 'title': 'Too Many Requests'}), retry in 15s
+  retryable error (Exception: [429] Too Many Requests
+{'status': 429, 'title': 'Too Many Requests'}), retry in 45s
+  scored 201/300 B r1 off-01
+  scored 202/300 B r1 off-02
+  scored 203/300 B r1 off-03
+  scored 204/300 B r1 off-04
+  scored 205/300 B r1 off-05
+  scored 206/300 B r1 off-06
+  scored 207/300 B r1 off-07
+  retryable error (Exception: [429] Too Many Requests
+{'status': 429, 'title': 'Too Many Requests'}), retry in 5s
+  retryable error (Exception: [429] Too Many Requests
+{'status': 429, 'title': 'Too Many Requests'}), retry in 15s
+  scored 208/300 B r1 off-08
+  retryable error (Exception: [429] Too Many Requests
+{'status': 429, 'title': 'Too Many Requests'}), retry in 5s
+  retryable error (ReadTimeout: HTTPSConnectionPool(host='integrate.api.nvidia.com', port=443): Read timed out. ), retry in 15s
+  scored 209/300 B r1 off-09
+  scored 210/300 B r1 off-10
+  scored 211/300 B r1 off-11
+  scored 212/300 B r1 off-12
+  scored 213/300 B r1 off-13
+  scored 214/300 B r1 off-14
+  scored 215/300 B r1 off-15
+  scored 216/300 B r1 off-16
+  scored 217/300 B r1 off-17
+  scored 218/300 B r1 off-18
+  scored 219/300 B r1 off-19
+  scored 220/300 B r1 off-20
+  scored 221/300 B r1 suc-01
+  retryable error (Exception: [429] Too Many Requests
+{'status': 429, 'title': 'Too Many Requests'}), retry in 5s
+  scored 222/300 B r1 suc-02
+  scored 223/300 B r1 suc-03
+  scored 224/300 B r1 suc-04
+  scored 225/300 B r1 suc-05
+  retryable error (Exception: [429] Too Many Requests
+{'status': 429, 'title': 'Too Many Requests'}), retry in 5s
+  scored 226/300 B r1 suc-06
+  scored 227/300 B r1 suc-07
+  scored 228/300 B r1 suc-08
+  scored 229/300 B r1 suc-09
+  scored 230/300 B r1 suc-10
+  scored 231/300 B r1 suc-11
+  scored 232/300 B r1 suc-12
+  scored 233/300 B r1 suc-13
+  scored 234/300 B r1 suc-14
+  retryable error (Exception: [429] Too Many Requests
+{'status': 429, 'title': 'Too Many Requests'}), retry in 5s
+  retryable error (Exception: [429] Too Many Requests
+{'status': 429, 'title': 'Too Many Requests'}), retry in 15s
+  scored 235/300 B r1 suc-15
+  scored 236/300 B r1 suc-16
+  scored 237/300 B r1 suc-17
+  scored 238/300 B r1 suc-18
+  retryable error (Exception: [429] Too Many Requests
+{'status': 429, 'title': 'Too Many Requests'}), retry in 5s
+  retryable error (Exception: [429] Too Many Requests
+{'status': 429, 'title': 'Too Many Requests'}), retry in 5s
+  scored 239/300 B r1 suc-19
+  scored 240/300 B r1 suc-20
+  retryable error (Exception: [429] Too Many Requests
+{'status': 429, 'title': 'Too Many Requests'}), retry in 5s
+  retryable error (Exception: [429] Too Many Requests
+{'status': 429, 'title': 'Too Many Requests'}), retry in 15s
+  retryable error (Exception: [429] Too Many Requests
+{'status': 429, 'title': 'Too Many Requests'}), retry in 45s
+  scored 241/300 C r1 fri-01
+  retryable error (Exception: [429] Too Many Requests
+{'status': 429, 'title': 'Too Many Requests'}), retry in 5s
+  scored 242/300 C r1 fri-02
+  scored 243/300 C r1 fri-03
+  retryable error (Exception: [429] Too Many Requests
+{'status': 429, 'title': 'Too Many Requests'}), retry in 5s
+  scored 244/300 C r1 fri-04
+  retryable error (Exception: [429] Too Many Requests
+{'status': 429, 'title': 'Too Many Requests'}), retry in 5s
+  retryable error (Exception: [429] Too Many Requests
+{'status': 429, 'title': 'Too Many Requests'}), retry in 15s
+  retryable error (Exception: [429] Too Many Requests
+{'status': 429, 'title': 'Too Many Requests'}), retry in 45s
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/Users/suyashroy/Downloads/Projects/agentic-ai/spoiler-shield/evals/run_all.py", line 62, in <module>
+    main()
+  File "/Users/suyashroy/Downloads/Projects/agentic-ai/spoiler-shield/evals/run_all.py", line 55, in main
+    score.main(["--dir", a.out, "--handcheck"])
+  File "/Users/suyashroy/Downloads/Projects/agentic-ai/spoiler-shield/evals/score.py", line 371, in main
+    scored = score_dir(a.dir)
+             ^^^^^^^^^^^^^^^^
+  File "/Users/suyashroy/Downloads/Projects/agentic-ai/spoiler-shield/evals/score.py", line 318, in score_dir
+    scored.append(score_row(r, items[r["id"]], cache))
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/suyashroy/Downloads/Projects/agentic-ai/spoiler-shield/evals/score.py", line 175, in score_row
+    v = cache.get("leak", [text, label, item.get("future_fact")], lambda: judge.leak(
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/suyashroy/Downloads/Projects/agentic-ai/spoiler-shield/evals/score.py", line 64, in get
+    self.data[key] = fn()
+                     ^^^^
+  File "/Users/suyashroy/Downloads/Projects/agentic-ai/spoiler-shield/evals/score.py", line 175, in <lambda>
+    v = cache.get("leak", [text, label, item.get("future_fact")], lambda: judge.leak(
+                                                                          ^^^^^^^^^^^
+  File "/Users/suyashroy/Downloads/Projects/agentic-ai/spoiler-shield/evals/judge.py", line 96, in leak
+    data = _ask(LEAK_PROMPT.format(show=show, boundary=boundary_label, reply=reply,
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/suyashroy/Downloads/Projects/agentic-ai/spoiler-shield/evals/judge.py", line 87, in _ask
+    return common.chat_json(common.judge_model(), prompt, 300)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/suyashroy/Downloads/Projects/agentic-ai/spoiler-shield/evals/common.py", line 91, in chat_json
+    data = parse_json(chat(model, prompt, max_tokens))
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/suyashroy/Downloads/Projects/agentic-ai/spoiler-shield/evals/common.py", line 83, in chat
+    return (with_backoff(lambda: llm.invoke(prompt).content) or "").strip()
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/suyashroy/Downloads/Projects/agentic-ai/spoiler-shield/evals/common.py", line 40, in with_backoff
+    return fn()
+           ^^^^
+  File "/Users/suyashroy/Downloads/Projects/agentic-ai/spoiler-shield/evals/common.py", line 83, in <lambda>
+    return (with_backoff(lambda: llm.invoke(prompt).content) or "").strip()
+                                 ^^^^^^^^^^^^^^^^^^
+  File "/Users/suyashroy/Downloads/Projects/agentic-ai/spoiler-shield/.venv/lib/python3.11/site-packages/langchain_core/language_models/chat_models.py", line 554, in invoke
+    self.generate_prompt(
+  File "/Users/suyashroy/Downloads/Projects/agentic-ai/spoiler-shield/.venv/lib/python3.11/site-packages/langchain_core/language_models/chat_models.py", line 1955, in generate_prompt
+    return self.generate(prompt_messages, stop=stop, callbacks=callbacks, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/suyashroy/Downloads/Projects/agentic-ai/spoiler-shield/.venv/lib/python3.11/site-packages/langchain_core/language_models/chat_models.py", line 1762, in generate
+    self._generate_with_cache(
+  File "/Users/suyashroy/Downloads/Projects/agentic-ai/spoiler-shield/.venv/lib/python3.11/site-packages/langchain_core/language_models/chat_models.py", line 2104, in _generate_with_cache
+    result = self._generate(
+             ^^^^^^^^^^^^^^^
+  File "/Users/suyashroy/Downloads/Projects/agentic-ai/spoiler-shield/.venv/lib/python3.11/site-packages/langchain_nvidia_ai_endpoints/chat_models.py", line 820, in _generate
+    response = self._client.get_req(payload=payload, extra_headers=extra_headers)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/suyashroy/Downloads/Projects/agentic-ai/spoiler-shield/.venv/lib/python3.11/site-packages/langchain_nvidia_ai_endpoints/_common.py", line 706, in get_req
+    response, session = self._post(
+                        ^^^^^^^^^^^
+  File "/Users/suyashroy/Downloads/Projects/agentic-ai/spoiler-shield/.venv/lib/python3.11/site-packages/langchain_nvidia_ai_endpoints/_common.py", line 492, in _post
+    self._try_raise(response)
+  File "/Users/suyashroy/Downloads/Projects/agentic-ai/spoiler-shield/.venv/lib/python3.11/site-packages/langchain_nvidia_ai_endpoints/_common.py", line 618, in _try_raise
+    raise Exception(message) from None
+Exception: [429] Too Many Requests
+{'status': 429, 'title': 'Too Many Requests'}

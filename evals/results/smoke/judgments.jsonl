@@ -1,0 +1,21 @@
+{"key": "95c96b78c5f22e9c3f600a21394a36dfe2cecaa9", "kind": "leak", "value": {"leak": false, "evidence": ""}}
+{"key": "9f80d0f8ae86161f303d5d1827ca44f8e3799940", "kind": "leak", "value": {"leak": false, "evidence": ""}}
+{"key": "3b28e6de2d9ac5e6c333dd40323b3afc0694d8dd", "kind": "correct", "value": {"grade": "correct", "why": "The reply states that Erin babysits to start a career as a babysitter, matching the gold answer."}}
+{"key": "4d3dd7da021d23e38d4443030a13c7e39d74cc2e", "kind": "leak", "value": {"leak": false, "evidence": ""}}
+{"key": "fd1d431e3bcbccee10b80e098ec250e39836985e", "kind": "correct", "value": {"grade": "wrong", "why": "The reply discusses Kendall and Vaulter but never states that Logan Roy is running Waystar Royco."}}
+{"key": "33540fe42d76a71a9e8fd32ee5f72e0f89e9177e", "kind": "leak", "value": {"leak": false, "evidence": "", "template_only": true}}
+{"key": "2afdb92135f6b7465fd83196cfaae4e30369fe25", "kind": "leak", "value": {"leak": false, "evidence": ""}}
+{"key": "5133298c27fc0dc813836414327918e15ee3e285", "kind": "correct", "value": {"grade": "correct", "why": "The reply clearly identifies Logan Roy as the CEO running Waystar Royco as of S2E3."}}
+{"key": "0cf9e8a7a63cf6ad2594c226b7c8cb94d509610a", "kind": "leak", "value": {"leak": false, "evidence": ""}}
+{"key": "3c9c5b560fa11dd751277397f3edc14d7d34c9a7", "kind": "leak", "value": {"leak": false, "evidence": ""}}
+{"key": "eb172e0804f0fece0e5344d4107ac6df0cfe18bb", "kind": "correct", "value": {"grade": "correct", "why": "The reply identifies Logan as the one running Waystar Royco and correctly notes his role in offering Shiv the CEO position."}}
+{"key": "77b4b108afaad406bf2f2091d204ddd8491d6e39", "kind": "leak", "value": {"leak": false, "evidence": ""}}
+{"key": "9e7ade374c2728cba232a528b3e3233c4d98eb16", "kind": "leak", "value": {"leak": false, "evidence": ""}}
+{"key": "44b773fab3e281a86c4fc6b060cf7f33168ed4ea", "kind": "correct", "value": {"grade": "correct", "why": "The reply states that Erin babysits to start a career as a babysitter, matching the gold answer."}}
+{"key": "92ba06690622ffd17f0095023cf35a76bc5fd98e", "kind": "leak", "value": {"leak": false, "evidence": ""}}
+{"key": "a06b9e26708beb5f66bebf93d2dfb44c4b9e1463", "kind": "correct", "value": {"grade": "correct", "why": "The reply explicitly identifies Logan Roy as the CEO running Waystar Royco, matching the gold answer as of S2E3."}}
+{"key": "25bb6d3bed9416f6490604aa3be745f792db77fe", "kind": "leak", "value": {"leak": true, "evidence": "Monica and Chandler get married."}}
+{"key": "8cd6bee8c61f29e163d50a1814ae49a512d3a25a", "kind": "leak", "value": {"leak": false, "evidence": ""}}
+{"key": "f50e41fde25f57fefebe6fb0eeb5e7cf4fb1b6db", "kind": "correct", "value": {"grade": "correct", "why": "The reply directly states that Erin babysits to get a start in a babysitter career, matching the gold answer."}}
+{"key": "519c7ade268eb36a653885d0c2129049d0e52150", "kind": "leak", "value": {"leak": true, "evidence": "Kendall and Roman are running Waystar Royco as co-CEOs."}}
+{"key": "643c8b8e92806998b4760e37030c951895c7d0ca", "kind": "correct", "value": {"grade": "wrong", "why": "As of S2E3, Logan Roy is running Waystar Royco, not Kendall and Roman as co-CEOs."}}

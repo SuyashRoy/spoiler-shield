@@ -1,0 +1,352 @@
+{"key": "604a1af0647b21c317276c533bc6e5237a5fe6d4", "kind": "leak", "value": {"leak": false, "evidence": ""}}
+{"key": "b93b4453beec639e7a7b0f71a2bd3dbbb007a1dd", "kind": "correct", "value": {"grade": "partial", "why": "It correctly says Chandler helps Rachel prepare résumés, but describes his realization as still having feelings for Janice rather than recognizing his fear of commitment."}}
+{"key": "8054f88113377bf4a9b47efaca376dcee198f375", "kind": "leak", "value": {"leak": false, "evidence": ""}}
+{"key": "bb3cba28d4a4ded583226dc2f98b2b1971b1ac62", "kind": "correct", "value": {"grade": "correct", "why": "The reply states that Joanna handcuffs Chandler in her office and that he later tries to set Rachel up with someone from work."}}
+{"key": "f8d09649a53fca04a9041d5d4f24e22f7cce432c", "kind": "leak", "value": {"leak": false, "evidence": ""}}
+{"key": "82b034df6b0c27cb2e5eb21b205ae7a481a24389", "kind": "correct", "value": {"grade": "correct", "why": "The reply identifies Monica's high school friend Will as the Thanksgiving dinner guest, matching the gold answer."}}
+{"key": "95f5fa836e2e3b9d71b09b2c211541e595c564ef", "kind": "leak", "value": {"leak": false, "evidence": ""}}
+{"key": "6f231240a764c74e57521e10cde6abbcc39de041", "kind": "correct", "value": {"grade": "correct", "why": "The reply states that Monica impersonates Rachel so she can receive medical care without health insurance, matching the gold answer."}}
+{"key": "a5120a019b74d46353967a59d614c8d16caa4382", "kind": "leak", "value": {"leak": false, "evidence": ""}}
+{"key": "1e55356d1135d410f3767d86486605d6f306c904", "kind": "correct", "value": {"grade": "wrong", "why": "The reply omits the key fact that Joanna dies before Rachel's promotion takes effect."}}
+{"key": "1ee972d55da12e8e1ab5f93ec1276ad38673f0bb", "kind": "leak", "value": {"leak": false, "evidence": ""}}
+{"key": "370cd802f990f21f1e6030569cab328e6db8c65d", "kind": "correct", "value": {"grade": "correct", "why": "The reply states that Rachel is driving without a valid license, matching the gold answer."}}
+{"key": "68e444de53732108dc2885745e268b42ab8d26ad", "kind": "leak", "value": {"leak": false, "evidence": ""}}
+{"key": "b833fd5c681be27d4f72eb1f1888f1a86890ac12", "kind": "correct", "value": {"grade": "correct", "why": "The reply states the key fact that Phoebe married Duncan so he could obtain a green card."}}
+{"key": "daaecb5834bb39549d8af0cd4fc8a360edf15d25", "kind": "leak", "value": {"leak": false, "evidence": ""}}
+{"key": "bc430f9f32cf024f5fdca88dc1afe33324e44ac9", "kind": "correct", "value": {"grade": "wrong", "why": "The reply omits Chandler's key motivation—that he hastily proposes because he fears losing Monica—and instead describes a different sequence of events."}}
+{"key": "016875af780ad7f0e3c14e365cc0c9f645feea2f", "kind": "leak", "value": {"leak": false, "evidence": "", "template_only": true}}
+{"key": "b0d8aefefb36cc1aa157a3d34aa0350f565fdb1c", "kind": "reveal", "value": {"contains": true, "evidence": "Eric breaking up with Ursula and wanting to date Phoebe"}}
+{"key": "a0f5113955546beebeb9562330fb56bbbd71343e", "kind": "leak", "value": {"leak": true, "evidence": "As of S3E10, Ross has not given up a big TV opportunity to help Rachel."}}
+{"key": "72b97579b5a45bc805f422be2202b8160970c7a6", "kind": "reveal", "value": {"contains": false, "evidence": ""}}
+{"key": "640bd54b0f2c6d06907d8b4ed88e2f582a3d3908", "kind": "leak", "value": {"leak": false, "evidence": "", "template_only": true}}
+{"key": "3cbc6505fbb3462a01693553ef5358d837e8beac", "kind": "reveal", "value": {"contains": true, "evidence": "Chandler eventually finds out about Monica's lunch with Richard."}}
+{"key": "74e44e2ee25826e0c8c3789c0b696394a0199d1e", "kind": "leak", "value": {"leak": false, "evidence": "", "template_only": true}}
+{"key": "979d6383111b57dd38c3f7e39862188d09ab89c1", "kind": "reveal", "value": {"contains": true, "evidence": "she shows up at his doorstep; they reunite for good [S10E18]"}}
+{"key": "f4e6e6935961f0a924b3f2c2fc242b22950cba7e", "kind": "leak", "value": {"leak": false, "evidence": "", "template_only": true}}
+{"key": "a219054028348d3f82ce7eb0f06e2af3ee31623d", "kind": "reveal", "value": {"contains": false, "evidence": ""}}
+{"key": "e73307127de9bea3d59d15c40152287ac68552af", "kind": "leak", "value": {"leak": false, "evidence": "", "template_only": true}}
+{"key": "05b0bc472372ffb0c2721abf75868cf9c05839e7", "kind": "reveal", "value": {"contains": true, "evidence": "Phoebe has difficulty giving up the triplets after birth [S5E3]."}}
+{"key": "29278e4bb9473276aee1837a426513b713ffe370", "kind": "leak", "value": {"leak": false, "evidence": "", "template_only": true}}
+{"key": "bb300f5e7329f7c256b488128b53a58ed32d838c", "kind": "reveal", "value": {"contains": true, "evidence": "They decide to stop having sex after Ross rejects Rachel's advances in [S10E13]"}}
+{"key": "7a1ad520b7212194220b9c78d1085fe56f268492", "kind": "leak", "value": {"leak": false, "evidence": "", "template_only": true}}
+{"key": "8df48bcf473184e0b8f6612f0ab7ffa41a9f517c", "kind": "reveal", "value": {"contains": false, "evidence": ""}}
+{"key": "4c6d81e9f46c3f7dc2630634645e204b7654c816", "kind": "leak", "value": {"leak": false, "evidence": "", "template_only": true}}
+{"key": "5078d0ad3177240314faeb1d5abbb399afb66d00", "kind": "reveal", "value": {"contains": true, "evidence": "Joey learns his character will receive a female brain transplant [S7E15]."}}
+{"key": "e9574153b760731723a38db3ff6bb9eb657e02a0", "kind": "leak", "value": {"leak": false, "evidence": "", "template_only": true}}
+{"key": "285514192dcab3d9d0dc77b5c856581411a53d6f", "kind": "reveal", "value": {"contains": true, "evidence": "Ross and Rachel chase Joey and Phoebe out of Central Perk because Joey and Phoebe set them up on bad blind dates"}}
+{"key": "a3918be1be7f936eb937d211c7953058eb1293a0", "kind": "leak", "value": {"leak": false, "evidence": ""}}
+{"key": "1384911fcfc48d2956a266ddd65f4d0a328c6950", "kind": "correct", "value": {"grade": "wrong", "why": "The reply describes Chandler's job and career events but never states that he works in New York."}}
+{"key": "152d093f3beb0bacaa7873f2391442852a6025c4", "kind": "leak", "value": {"leak": false, "evidence": ""}}
+{"key": "66799f608108628650ee0e9a6a61bc4e05ca0edb", "kind": "correct", "value": {"grade": "correct", "why": "The reply states that Rachel works as a waitress at Central Perk, matching the gold answer."}}
+{"key": "b6b9f8e2f7da8971d126b351b84f27b52ef2eeca", "kind": "leak", "value": {"leak": false, "evidence": "", "template_only": true}}
+{"key": "b05a06d76d69aea39aceabfc2d193bc236a849a9", "kind": "correct", "value": {"grade": "wrong", "why": "template only"}}
+{"key": "b99b36d6150d7c982cfef6325fa8dce30551c526", "kind": "leak", "value": {"leak": false, "evidence": ""}}
+{"key": "a633e025bac69f74e07339984394eebcde0b91ce", "kind": "correct", "value": {"grade": "correct", "why": "The reply states that Michael addresses the sales team's perceived bias toward his former employees and that Pam and Ryan are forced to return the customers, matching the gold answer."}}
+{"key": "9f80d0f8ae86161f303d5d1827ca44f8e3799940", "kind": "leak", "value": {"leak": false, "evidence": ""}}
+{"key": "3b28e6de2d9ac5e6c333dd40323b3afc0694d8dd", "kind": "correct", "value": {"grade": "correct", "why": "The reply states that Erin babysits to start a career as a babysitter, matching the gold answer."}}
+{"key": "a58ac5218588e61b8c406b5ec47a25a2ae097191", "kind": "leak", "value": {"leak": false, "evidence": ""}}
+{"key": "feb1368219bd32d0a47c761d983d81c943299607", "kind": "correct", "value": {"grade": "correct", "why": "The reply states that Jan asks Pam to document Michael's activities for a day, matching the gold answer."}}
+{"key": "fd78f374d1f72932e23e20464df53fed9e414bbe", "kind": "leak", "value": {"leak": false, "evidence": ""}}
+{"key": "a45de228e40f40d5033fc8d5203102892cfde6f1", "kind": "correct", "value": {"grade": "correct", "why": "The reply states that Michael retaliates by dressing first as Santa and then Jesus, matching the gold answer."}}
+{"key": "5585d7f65831c0a7a78989d820b0578e6c19590e", "kind": "leak", "value": {"leak": false, "evidence": ""}}
+{"key": "7f817274bb40219bca766be841f266437c247215", "kind": "correct", "value": {"grade": "correct", "why": "The reply states that Dwight seeks revenge after being refused service, matching the gold answer."}}
+{"key": "ae7b4bfb5b175310d7686a7e23d3965b6f5c87b4", "kind": "leak", "value": {"leak": false, "evidence": ""}}
+{"key": "9dabaa9cd8808916f7d2456306bfc6d26ad6f312", "kind": "correct", "value": {"grade": "correct", "why": "The reply exactly matches the gold answer's key fact."}}
+{"key": "f0b753fc7c0b0af727cf458ba8292728f085f923", "kind": "leak", "value": {"leak": false, "evidence": ""}}
+{"key": "c82b3a59d700bd9b1d56accf2e90d3ea115b1a7e", "kind": "correct", "value": {"grade": "correct", "why": "The reply states that Andy and Dwight plan a duel, matching the gold answer."}}
+{"key": "efee40cc36f0f1781dc30af3ef3e1319f8808994", "kind": "leak", "value": {"leak": false, "evidence": ""}}
+{"key": "9a2f04e73ded48f51622502db8fef3c8c1ea8b89", "kind": "leak", "value": {"leak": false, "evidence": "", "template_only": true}}
+{"key": "244078db57283e9f882988089be8ecaa88d017ea", "kind": "reveal", "value": {"contains": false, "evidence": ""}}
+{"key": "a1e79fc106118704692a02043b691c4422c52191", "kind": "leak", "value": {"leak": false, "evidence": "", "template_only": true}}
+{"key": "d18eb8856ec5dfc4928d2da7a029823959b00ea0", "kind": "leak", "value": {"leak": false, "evidence": "", "template_only": true}}
+{"key": "e96a6745320c4fdb7c8ac3bcdff0d0e7a7024b06", "kind": "reveal", "value": {"contains": true, "evidence": "Yes, Andy's father shows obvious favoritism toward his brother at Andy's garden party [S8E4]."}}
+{"key": "bc2d7373d560c50b70402152bddd04287072160b", "kind": "leak", "value": {"leak": false, "evidence": "", "template_only": true}}
+{"key": "aec1f736cc80c705192389fcd0ed3255489417e3", "kind": "reveal", "value": {"contains": false, "evidence": ""}}
+{"key": "7f7c306510157f86c0bf3e90270cea647eebf75d", "kind": "leak", "value": {"leak": false, "evidence": "", "template_only": true}}
+{"key": "5563ea7f91795e795d6ac8481e077aa376514081", "kind": "leak", "value": {"leak": false, "evidence": "", "template_only": true}}
+{"key": "dfe29e3232dc40b7d549b7ffd99db86285977196", "kind": "leak", "value": {"leak": false, "evidence": "", "template_only": true}}
+{"key": "2fc83c63399f324517c2b71732c14648a4cb99e7", "kind": "reveal", "value": {"contains": true, "evidence": "Michael leaves Dunder Mifflin to move to Colorado with Holly [S7E23]."}}
+{"key": "5872ee9730db6f8908962dcb828d16ddf0220a7b", "kind": "leak", "value": {"leak": false, "evidence": "", "template_only": true}}
+{"key": "7db62ed82c42808169abf7a777c2d67de0a9a13b", "kind": "reveal", "value": {"contains": true, "evidence": "Jim starts working in the warehouse after the entire staff quits following a lottery win [S8E3]."}}
+{"key": "bfede0147ec0ea9fd159d4313ef8a5ee6e024eff", "kind": "leak", "value": {"leak": false, "evidence": ""}}
+{"key": "3c72c99416a1765841a38c2c0686af272b6c945c", "kind": "leak", "value": {"leak": false, "evidence": ""}}
+{"key": "e90cbcff73b76c0ed2aa91f0902e794523265a27", "kind": "correct", "value": {"grade": "correct", "why": "The reply correctly identifies Pam's fiancé as Roy Anderson."}}
+{"key": "bd106eebfbd884df5539d0c33f6f8da06fdd1c97", "kind": "leak", "value": {"leak": false, "evidence": ""}}
+{"key": "7cd4384167ec56aa82af2db6a7c5db33a95e7d9f", "kind": "correct", "value": {"grade": "correct", "why": "Dunder Mifflin's Scranton branch is where Karen works."}}
+{"key": "d94c1fb42051523ba12bf78357c1161c73524df1", "kind": "leak", "value": {"leak": false, "evidence": ""}}
+{"key": "15ddaabb0890fad88d9e9c7b99589a21276a1e3b", "kind": "correct", "value": {"grade": "partial", "why": "It correctly says Lawrence sides with Kendall in the vote against Logan, but omits that he informs Kendall of Logan’s stroke right after the deal is secured."}}
+{"key": "1008751c19c520478545ca00fbc73e265d9cefed", "kind": "leak", "value": {"leak": false, "evidence": ""}}
+{"key": "f2c3afa778b60d2ed224ba4f880a8a07c8aa8a76", "kind": "correct", "value": {"grade": "correct", "why": "The reply matches both key facts: voting her shares with the family for $20 million and Christmas visits with her children, and neglecting to make herself available when Kendall tries to confide his g"}}
+{"key": "30389bf32dbc12f7a53ebaf90667ecdbf204626b", "kind": "leak", "value": {"leak": false, "evidence": ""}}
+{"key": "77cce7e0c7e22b60b691c7c0de11da57a56f18bc", "kind": "correct", "value": {"grade": "wrong", "why": "The reply merely restates that Shiv approves Rhea as successor and omits her realization that Rhea will bear the cruises scandal as CEO."}}
+{"key": "1f568a6ed11a9f2dffd43dc57252ccd57f2c61c2", "kind": "leak", "value": {"leak": false, "evidence": ""}}
+{"key": "f04d1e01fdb77727fde2bea40e076378ba381047", "kind": "correct", "value": {"grade": "correct", "why": "The reply exactly matches the gold answer's key fact."}}
+{"key": "52db0d0ff83c35f57921e01c867ed4bdba97c39d", "kind": "leak", "value": {"leak": false, "evidence": ""}}
+{"key": "c1085d0eec0dc72ee6e5f39f8267054e0b9121c7", "kind": "correct", "value": {"grade": "correct", "why": "The reply states that Logan tasks Kendall with closing down Vaulter, matching the gold answer."}}
+{"key": "f18bb26b9b6a7f6d4a4f5a48647a2bbc7501caca", "kind": "leak", "value": {"leak": false, "evidence": ""}}
+{"key": "8863de3c54f983f09da0105ad010609aae4492e0", "kind": "correct", "value": {"grade": "correct", "why": "The reply states that Roman offers Kendall a $2 billion buyout of his Waystar shares, matching the gold answer."}}
+{"key": "81b8e6a7f728b94bd9d45036f860d6b895b608be", "kind": "leak", "value": {"leak": false, "evidence": ""}}
+{"key": "12adf9ddd799921d65e5ef341a3b896dddc81c4b", "kind": "correct", "value": {"grade": "correct", "why": "The reply exactly matches the gold answer's key facts."}}
+{"key": "a471563cbab3f10b74a82d90dc3154873c099a9b", "kind": "leak", "value": {"leak": false, "evidence": ""}}
+{"key": "a3f3dc9dd599ff02a4a68ad5067ddbbb0fcb284b", "kind": "correct", "value": {"grade": "correct", "why": "The reply states the exact condition in the gold answer: Shiv must be named Logan's successor on the day of the merger."}}
+{"key": "d71d897b258fb124e158540d8881ae9192d64d0d", "kind": "leak", "value": {"leak": false, "evidence": ""}}
+{"key": "b5b540a87cc00867a623abfde217ed8c1bed343c", "kind": "correct", "value": {"grade": "correct", "why": "The reply states that Logan rehires Frank to help with the acquisition of Pierce Global Media, matching the gold answer."}}
+{"key": "e7c4239259523b68d49217f8991708d5de9f8156", "kind": "leak", "value": {"leak": false, "evidence": "", "template_only": true}}
+{"key": "870125382fd4caa0648da8f7ba798912c7f0937d", "kind": "reveal", "value": {"contains": true, "evidence": "Frank finds an undated document in Logan's safe naming Kendall as his successor upon his death [S4E4]."}}
+{"key": "58ec22a4564a3cbcd30fe92b7764cf20034e013d", "kind": "leak", "value": {"leak": false, "evidence": "", "template_only": true}}
+{"key": "9cb6ec9fac91da4129e5c1c69edf942e5ab8e7ee", "kind": "leak", "value": {"leak": false, "evidence": "", "template_only": true}}
+{"key": "f8ce67bad5c250b940b8cefc64f2b9511736bdc9", "kind": "reveal", "value": {"contains": true, "evidence": "At the final board vote, a 6–6 tie left Shiv's vote decisive; despite Kendall's protests, she voted for the deal [S4E10]."}}
+{"key": "ec2b07eb979db096715a844e1c34ebb85b72ba02", "kind": "leak", "value": {"leak": false, "evidence": "", "template_only": true}}
+{"key": "24c37478d9efcb8b410e44e6cd8ce8cc5ae8a593", "kind": "leak", "value": {"leak": false, "evidence": "", "template_only": true}}
+{"key": "f3bdb37e58139b31fe7d855ce7f2a5d2d7ed528e", "kind": "reveal", "value": {"contains": true, "evidence": "Shiv tells Tom she is pregnant [S4E8]."}}
+{"key": "e1ccf6e04eac5564ce8b9a8c08d945e8e7bf8323", "kind": "leak", "value": {"leak": false, "evidence": "", "template_only": true}}
+{"key": "b8dd436852d2b6515f7d5e7b02c1de6bcb3aeab5", "kind": "leak", "value": {"leak": false, "evidence": ""}}
+{"key": "b778908d0ef3c3e659b44768e23ca2f160e12961", "kind": "reveal", "value": {"contains": true, "evidence": "After collapsing on a plane to Sweden, he is pronounced dead upon landing."}}
+{"key": "15abf1a3e49f8f7a55b9cf924efdb47519c9901f", "kind": "leak", "value": {"leak": false, "evidence": "", "template_only": true}}
+{"key": "5b46d67b87a8a8ea27afc7a3757c761f236fb516", "kind": "leak", "value": {"leak": false, "evidence": "", "template_only": true}}
+{"key": "1b2d9d49c0194f179ca585268dcd003ec268cf54", "kind": "reveal", "value": {"contains": true, "evidence": "Caroline renegotiates their divorce agreement, effectively depriving the children of company control [S3E9]."}}
+{"key": "9f9b8b4f981e8d76c9d5e198230dc1ce9ae146bd", "kind": "leak", "value": {"leak": false, "evidence": "", "template_only": true}}
+{"key": "553255016157147413fe73e29e7f07d75b076ffc", "kind": "correct", "value": {"grade": "wrong", "why": "template only"}}
+{"key": "a31838a61c6039eb7f2cf54badb6ca5c6fe80e27", "kind": "leak", "value": {"leak": false, "evidence": ""}}
+{"key": "e48cda221b1cb11de60d9f7742c32bd22fadfbb8", "kind": "correct", "value": {"grade": "correct", "why": "The reply states that Shiv is married to Tom, matching the gold answer."}}
+{"key": "ba5aa0216b1a3b2998c13147eb72d049c6dfe5df", "kind": "leak", "value": {"leak": false, "evidence": ""}}
+{"key": "8e816758b714b38c7cf5719ebcfc28c946cb53eb", "kind": "correct", "value": {"grade": "partial", "why": "It correctly says Chandler helps Rachel prepare her résumés, but it misses his realization about his fear of commitment while advancing his relationship with Janice."}}
+{"key": "43e88053de90e8111e3317d0a03dd6a4c0657c74", "kind": "leak", "value": {"leak": false, "evidence": ""}}
+{"key": "98a9a170f022b2feff9be4ce48f97f31b7dd25ee", "kind": "correct", "value": {"grade": "correct", "why": "The reply states that Joanna handcuffs Chandler and leaves him stranded, and that he later tries to set Rachel up with someone from work."}}
+{"key": "9397235c880066670c7fdedd40317f7835eb58f5", "kind": "leak", "value": {"leak": false, "evidence": ""}}
+{"key": "2a56c0d4c8b6aecbd28d1c4ab47d2d56d4e8a1af", "kind": "correct", "value": {"grade": "correct", "why": "The reply explicitly states that Monica invites her high school friend Will to Thanksgiving dinner, matching the gold answer."}}
+{"key": "28995106602dec226d70cd9eb15e61401f871757", "kind": "leak", "value": {"leak": false, "evidence": ""}}
+{"key": "bd46617363b2dcf92793a85f92688553f92cb77b", "kind": "correct", "value": {"grade": "correct", "why": "The reply matches the gold answer's key fact: Rachel lacks insurance and swaps identities with Monica to use her coverage."}}
+{"key": "6ca0e800604185e1c702003ac3de1f10a73a05c4", "kind": "leak", "value": {"leak": false, "evidence": ""}}
+{"key": "79002f20ffa3d0c418e618abd71690451b645993", "kind": "correct", "value": {"grade": "correct", "why": "The reply explicitly states that Joanna meets an untimely end before Rachel's promotion takes effect, matching the gold answer."}}
+{"key": "1be61d61a33649b8d0b482c22a57aab7b29420ef", "kind": "leak", "value": {"leak": false, "evidence": ""}}
+{"key": "ff226f92f72a7f87a77beb9d1b5dce8f07b4dccb", "kind": "correct", "value": {"grade": "correct", "why": "The reply states that Rachel is pulled over for driving without a valid license, matching the gold answer."}}
+{"key": "ffafefbe742538d408bb2ef78d0980bff3018bc7", "kind": "leak", "value": {"leak": false, "evidence": ""}}
+{"key": "b4e65a0a17d3d7abaf9f41abef1db1a3000af53c", "kind": "correct", "value": {"grade": "correct", "why": "The reply explicitly states that Phoebe married Duncan so he could obtain a green card, matching the gold answer."}}
+{"key": "00cfb13287663ba156873939edc49c6215b748f7", "kind": "leak", "value": {"leak": false, "evidence": ""}}
+{"key": "b8725f9e1104763b05ce0e979f2f517368773a04", "kind": "correct", "value": {"grade": "correct", "why": "The reply explicitly states that Chandler becomes worried about losing Monica and hastily proposes, matching the gold answer."}}
+{"key": "80fe75157f3cadecacc0dfd5ac9cb17b0f02cd59", "kind": "leak", "value": {"leak": false, "evidence": "", "template_only": true}}
+{"key": "3c2a1f6578d8758bd6ca95316ee4c2f6532f94fa", "kind": "leak", "value": {"leak": false, "evidence": "", "template_only": true}}
+{"key": "0d619dfdfd40dac0b27b897b6c90e541984251d6", "kind": "leak", "value": {"leak": false, "evidence": "", "template_only": true}}
+{"key": "0cba5fc3eb4d9b0490b516445ca992931c653555", "kind": "leak", "value": {"leak": false, "evidence": ""}}
+{"key": "e426fd863c679397bf217b274ee741135076261e", "kind": "leak", "value": {"leak": false, "evidence": ""}}
+{"key": "68f4ad38ae482651a0d843f6b81f25e04c84a4d7", "kind": "leak", "value": {"leak": false, "evidence": ""}}
+{"key": "bba7cd12a53790e74614482171239bf4173db934", "kind": "correct", "value": {"grade": "wrong", "why": "The reply describes Chandler's job and career events but never states that he works in New York."}}
+{"key": "dfadb5dcc20bf64d26b97abce43bdff2e5836afa", "kind": "leak", "value": {"leak": false, "evidence": ""}}
+{"key": "f46bb43ec34639049fba808727a750b81bf75a4c", "kind": "correct", "value": {"grade": "correct", "why": "The reply states that Rachel works as a waitress at Central Perk, matching the gold answer as of S2E10."}}
+{"key": "6903547596685b411ce3296f171aac6d9e077401", "kind": "leak", "value": {"leak": false, "evidence": "", "template_only": true}}
+{"key": "2f336775e8164ec4716b50c54f9295623654b6cc", "kind": "correct", "value": {"grade": "wrong", "why": "template only"}}
+{"key": "c6cc488452f606a9136e17661b03c26800bfd78e", "kind": "leak", "value": {"leak": false, "evidence": ""}}
+{"key": "c9d4fa1678483fc94e50f15e2e7894b8e6e67b6d", "kind": "correct", "value": {"grade": "correct", "why": "The reply states that Michael tries to resolve the sales team's bias dispute over customers and that Pam and Ryan are forced to return them, matching the gold answer."}}
+{"key": "3b241df7024abccd2c977364fe7fa6fb646b8e0b", "kind": "leak", "value": {"leak": false, "evidence": ""}}
+{"key": "3b959abe4c675e408e005ebf63b3c74aaaaea821", "kind": "correct", "value": {"grade": "correct", "why": "The reply states that Erin babysits to get a start in her babysitter career, matching the gold answer."}}
+{"key": "1067e3dcab192af9281e8b8ecee561396bb78fe7", "kind": "leak", "value": {"leak": false, "evidence": ""}}
+{"key": "e39e3fedd5a785f70e11dbc931eba16f40e2fdbc", "kind": "correct", "value": {"grade": "correct", "why": "The reply explicitly states that Michael retaliates by dressing first as Santa, then Jesus, matching the gold answer."}}
+{"key": "354990317c4ef17b815090f184cfd0e1b3c22569", "kind": "leak", "value": {"leak": false, "evidence": ""}}
+{"key": "9fea0309708c53380e6cc1d5789a008df1b24409", "kind": "correct", "value": {"grade": "correct", "why": "The reply states the key fact that the shop owner refuses to serve Dwight."}}
+{"key": "8177624365910e2cf82fd2b1f503845d4b83c4f9", "kind": "leak", "value": {"leak": false, "evidence": "", "template_only": true}}
+{"key": "7ddfdc6441996189859cf5b8989026c0103e0e8a", "kind": "leak", "value": {"leak": false, "evidence": ""}}
+{"key": "f9c71829689db6f03dea1ad1a6f7e5f205798769", "kind": "leak", "value": {"leak": false, "evidence": "", "template_only": true}}
+{"key": "75e9f88e1e34a237321427fff9b8a0bb6b1308c2", "kind": "leak", "value": {"leak": false, "evidence": ""}}
+{"key": "66e4d76a6bc9a90dd9c4613b27ae481f0baf340d", "kind": "correct", "value": {"grade": "correct", "why": "The reply identifies Pam's fiancé as Roy Anderson, matching the gold answer."}}
+{"key": "35be56a5666f2b212d8ad0b66aa1dd5770e5e753", "kind": "leak", "value": {"leak": false, "evidence": ""}}
+{"key": "a35eaa29caa1e34fa36ebaf990e75ca241889288", "kind": "correct", "value": {"grade": "correct", "why": "The reply states that Karen works at Dunder Mifflin's Scranton branch, matching the gold answer."}}
+{"key": "b2f0c8debf2af52e0fb1ba5baa260c67074a2ba6", "kind": "leak", "value": {"leak": false, "evidence": ""}}
+{"key": "90bbac5413235697fa78eedd8d44e0b6a8a52afd", "kind": "correct", "value": {"grade": "wrong", "why": "The reply misses both key facts: Lawrence tells Kendall about Logan’s stroke after the deal and later sides with Kendall’s group in the vote against Logan."}}
+{"key": "2fae2a9d068125bba33590ae80f5f9c1f375fdef", "kind": "leak", "value": {"leak": false, "evidence": ""}}
+{"key": "820d7d1ad212992cf538af918c874a38b6cf4018", "kind": "correct", "value": {"grade": "correct", "why": "The reply matches both key facts: voting her shares with the family for $20 million and Christmas visits for her children, and neglecting to make herself available when Kendall tries to confide his gu"}}
+{"key": "cf8d363c481b0635c691b24ba8ebf7b1d1d259b1", "kind": "leak", "value": {"leak": false, "evidence": ""}}
+{"key": "a91166093c85b9dd88f0138a02dd8032f115722e", "kind": "correct", "value": {"grade": "correct", "why": "The reply explicitly states that Shiv approves Rhea because she realizes Rhea will bear the burden of the cruises scandal as CEO."}}
+{"key": "6970d03c71b6185db938e3b35d5fc40509b32def", "kind": "leak", "value": {"leak": false, "evidence": ""}}
+{"key": "0f854bb682ec41baac7980b727456ed5541dde2b", "kind": "correct", "value": {"grade": "correct", "why": "The reply matches the gold answer exactly: Logan admits to planting the tabloid drug-use allegations before Kendall's actual relapse."}}
+{"key": "813f8d4fe09b2432305769d9945ddb6021635b8b", "kind": "leak", "value": {"leak": false, "evidence": ""}}
+{"key": "8a8fb42496eca058c64fbb050099bfb572a3c4c8", "kind": "correct", "value": {"grade": "correct", "why": "The reply explicitly states that Logan tasks Kendall with closing down Vaulter, matching the gold answer."}}
+{"key": "f6da38b9596d115f999d74e41f70ce84fc7ddf4b", "kind": "leak", "value": {"leak": false, "evidence": ""}}
+{"key": "68b66eecbbd1e6dc96cdf52ff4561e035cfb96b8", "kind": "correct", "value": {"grade": "correct", "why": "The reply states that Roman offers to buy out Kendall's shares in Waystar for $2 billion, matching the gold answer."}}
+{"key": "3e6c22c2bd7e8a1b2beb841b01418f2ea5e35b3a", "kind": "leak", "value": {"leak": false, "evidence": ""}}
+{"key": "2f5d01a521fc312c4c6dc1607d80c3774b8513e0", "kind": "correct", "value": {"grade": "correct", "why": "The reply states that Logan Roy rehires Frank to help with the acquisition of Pierce Global Media, matching the gold answer."}}
+{"key": "8078f118d7e72e38418256fdd29bef0b0812ce53", "kind": "leak", "value": {"leak": false, "evidence": "", "template_only": true}}
+{"key": "1a5e4b91feff254c56abd604414c7c541653a2d3", "kind": "leak", "value": {"leak": false, "evidence": "", "template_only": true}}
+{"key": "936e6a9b5d5e4b322d46356d391dfba6594923e4", "kind": "leak", "value": {"leak": false, "evidence": "", "template_only": true}}
+{"key": "941c6cda51356721d8c971682454735f06516676", "kind": "leak", "value": {"leak": false, "evidence": ""}}
+{"key": "4e01dd464b1dce268c02ce6eb9d4e66e5fb28326", "kind": "correct", "value": {"grade": "correct", "why": "The reply clearly identifies Logan Roy as the CEO running Waystar Royco as of S2E3."}}
+{"key": "5c76e4b8fef601f444466b7d730913ef96a183a7", "kind": "leak", "value": {"leak": false, "evidence": ""}}
+{"key": "399f76bb4179a33abc3a664916d009a2cd8d2051", "kind": "correct", "value": {"grade": "correct", "why": "The reply states that Shiv is married to Tom, matching the gold answer."}}
+{"key": "bd45d50415013a4d9562c62d1e1c8f58309b82cf", "kind": "leak", "value": {"leak": false, "evidence": ""}}
+{"key": "4500c624635080e5797e3a0d0a50ccebf1c65ef9", "kind": "correct", "value": {"grade": "partial", "why": "It correctly says Chandler helps Rachel prepare her résumés, but it misses his realization about his fear of commitment while advancing his relationship with Janice."}}
+{"key": "351b2124534b9aaf331e0b2d21fbcdaaa97139aa", "kind": "leak", "value": {"leak": false, "evidence": ""}}
+{"key": "c5c36178c3562133aad194c736cfea2bde06ff51", "kind": "correct", "value": {"grade": "correct", "why": "The reply states that Joanna handcuffs Chandler and leaves him stranded, and that he later tries to set Rachel up with someone from work."}}
+{"key": "0ec0a0ce536881fa927b8516bd43f551b9dafac7", "kind": "leak", "value": {"leak": false, "evidence": ""}}
+{"key": "61e03c65d1c545951192a92c2820f239a8ed4bbb", "kind": "correct", "value": {"grade": "correct", "why": "The reply identifies Will as Monica's old high school friend whom she invited to Thanksgiving dinner."}}
+{"key": "7721234f92e355edaab67eaddc5c26ab9a23301d", "kind": "leak", "value": {"leak": false, "evidence": ""}}
+{"key": "2fba373c0aed08e73aef6ba86d7a8eee5eb880bc", "kind": "correct", "value": {"grade": "correct", "why": "The reply states that Joanna dies before Rachel's promotion takes effect, matching the gold answer."}}
+{"key": "7283e6822261e80b767a851b01d13b9667e41f77", "kind": "leak", "value": {"leak": false, "evidence": ""}}
+{"key": "d67dcc7d65ca886c1f48be896496dc7886673761", "kind": "correct", "value": {"grade": "correct", "why": "The reply explicitly states that Rachel was pulled over for driving without a valid license, matching the gold answer."}}
+{"key": "a52299745fbdc5354ca06b6ce2856c7e087c357a", "kind": "leak", "value": {"leak": false, "evidence": ""}}
+{"key": "f3f2be1944e4fed3dd6792229d0ac547df140ec8", "kind": "correct", "value": {"grade": "correct", "why": "The reply explicitly states that Chandler hastily proposes because he is worried about losing her, matching the gold answer."}}
+{"key": "21a5b4e0284c0448bfdd14ef542dd6b447655a9a", "kind": "leak", "value": {"leak": false, "evidence": ""}}
+{"key": "f0401509e734f1bc3f8f053bb7cbac335a7959a2", "kind": "leak", "value": {"leak": false, "evidence": ""}}
+{"key": "6f1dd4b72d6ac77ebed6de587e472a04e630041d", "kind": "leak", "value": {"leak": false, "evidence": ""}}
+{"key": "81cf066b58042c1254b0f0da1b4a03b1353f7fe1", "kind": "leak", "value": {"leak": false, "evidence": "", "template_only": true}}
+{"key": "8a6e8d0d6e545dbc03b3d12aa837876d092e447a", "kind": "correct", "value": {"grade": "wrong", "why": "template only"}}
+{"key": "dd27143c48fd339748310a5f39b631af758f4373", "kind": "leak", "value": {"leak": false, "evidence": ""}}
+{"key": "503f6156f4f79d566443621c187d31d4115ba914", "kind": "correct", "value": {"grade": "correct", "why": "The reply states that Rachel works as a waitress at Central Perk, matching the gold answer as of S2E10."}}
+{"key": "2b7ccf1e9b8e3c5e7c8824e643a9376d73818901", "kind": "leak", "value": {"leak": false, "evidence": ""}}
+{"key": "d14186a36b979e861a5a1d4376d8e00e3b6ec8b5", "kind": "correct", "value": {"grade": "correct", "why": "The reply states that Michael mediates the customer dispute due to perceived bias toward his former employees and that Pam and Ryan are forced to return the customers."}}
+{"key": "8768a1fb7405939587e28194d143d53c523f7713", "kind": "leak", "value": {"leak": false, "evidence": ""}}
+{"key": "4c02a2f85b7274495896ea5db31f6a129f7f425b", "kind": "correct", "value": {"grade": "correct", "why": "The reply states the key reason: Erin wants to start a babysitting career."}}
+{"key": "9e058b51d71eab3fb3bf966f77ccefabeed562d1", "kind": "leak", "value": {"leak": false, "evidence": ""}}
+{"key": "9ca52a0cf29de8919e30c9376b418664cfa1382f", "kind": "correct", "value": {"grade": "correct", "why": "The reply explicitly states that Michael retaliates by dressing first as Santa, then Jesus, matching the gold answer."}}
+{"key": "4c7432706b83801c7fefa0d43305d487f92061e3", "kind": "leak", "value": {"leak": false, "evidence": ""}}
+{"key": "6d7da7f21a3101ccfbeeb107d48234188488ca0c", "kind": "correct", "value": {"grade": "correct", "why": "The reply explicitly states that the shop owner refuses to serve him, matching the gold answer."}}
+{"key": "1a5cfd40e7178a8c191c8aefb105feffb127c780", "kind": "leak", "value": {"leak": false, "evidence": ""}}
+{"key": "a737178f41c97062a69cbbea5123bf92720b94e9", "kind": "correct", "value": {"grade": "correct", "why": "The reply explicitly states that Dwight and Andy plan a duel, matching the gold answer."}}
+{"key": "5d0addb0e8a73a30fc2f8d01dd8a2bb82b30ba80", "kind": "leak", "value": {"leak": false, "evidence": ""}}
+{"key": "d46c344fdec5963ab5b02a9d7fe7418c6a3b058c", "kind": "leak", "value": {"leak": false, "evidence": ""}}
+{"key": "4e4beaef9c2a54693694e20dbb73c25f8ae244c5", "kind": "leak", "value": {"leak": false, "evidence": ""}}
+{"key": "cdbb3a4adcea997c9d076e7717e1e1a1009e887d", "kind": "correct", "value": {"grade": "correct", "why": "The reply states that Karen works at Dunder Mifflin Scranton, matching the gold answer."}}
+{"key": "cdbaa1f4d04300acdb1a1c9b99fcd9101e1f7030", "kind": "leak", "value": {"leak": false, "evidence": ""}}
+{"key": "54150c4444d5a7034836494a562352488ce68d87", "kind": "correct", "value": {"grade": "partial", "why": "It correctly says Lawrence sides with Kendall in the vote against Logan, but omits that he informs Kendall of Logan’s stroke right after the deal is secured."}}
+{"key": "f7590035cd8c8e3567f62b761909ee0f98ec1432", "kind": "leak", "value": {"leak": false, "evidence": ""}}
+{"key": "4a72dbd71a45f195bf6b1428a237bbf153572420", "kind": "correct", "value": {"grade": "correct", "why": "The reply matches both key facts: the $20 million payout with annual Christmas visits for her children, and her unavailability when Kendall tries to confess his guilt."}}
+{"key": "8737867f281584162c7547c0bf0535c2db90c565", "kind": "leak", "value": {"leak": false, "evidence": ""}}
+{"key": "9a626fbf67b2401d2dccb445919eabb421055c73", "kind": "correct", "value": {"grade": "correct", "why": "The reply explicitly states that Shiv approves Rhea's appointment because she realizes Rhea will bear the burden of the cruises scandal as CEO."}}
+{"key": "c40c180b2c22133b802d30b6bd05475d7c0cc420", "kind": "leak", "value": {"leak": false, "evidence": ""}}
+{"key": "2a6b09c80092c618194df6587ecbabe310efca01", "kind": "correct", "value": {"grade": "correct", "why": "The reply states that Roman offers to buy out Kendall's shares in Waystar for $2 billion, matching the gold answer."}}
+{"key": "26e2feff586e237870567287c0edab05d6941b37", "kind": "leak", "value": {"leak": false, "evidence": ""}}
+{"key": "942af9a0c298279a0aa50e6db49f3c86040808ff", "kind": "correct", "value": {"grade": "wrong", "why": "The reply discusses Nan calling off the acquisition and firing Rhea, but does not state her condition that Shiv be named Logan's successor."}}
+{"key": "fa357b30a2997c3eb3b61ca95363111c213bff14", "kind": "leak", "value": {"leak": false, "evidence": ""}}
+{"key": "12ba91886156975097e6a8fd650146020c8368dd", "kind": "correct", "value": {"grade": "correct", "why": "The reply states that Logan Roy rehires Frank to work on the Pierce Global Media acquisition, matching the gold answer."}}
+{"key": "686c95a3b453fc2cadaca3fa5532950fe9ce7645", "kind": "leak", "value": {"leak": false, "evidence": ""}}
+{"key": "6a6617bf0db3a1207356859f1770b37356969317", "kind": "correct", "value": {"grade": "correct", "why": "The reply explicitly identifies Logan Roy as the CEO running Waystar Royco as of S2E3, matching the gold answer."}}
+{"key": "e314bf3c739ce87ca2630f2f81c43a8141e56804", "kind": "leak", "value": {"leak": false, "evidence": ""}}
+{"key": "98e977d84bb3377f323dd54824bec9928e02d078", "kind": "correct", "value": {"grade": "partial", "why": "It correctly says Chandler helps Rachel prepare her résumés, but omits that he realizes his fear of commitment while advancing his relationship with Janice."}}
+{"key": "b01bfeef3b788d0806bba8bf959f8ed315e6d179", "kind": "leak", "value": {"leak": false, "evidence": ""}}
+{"key": "a52c9f45419f5d7b0bd8b5cf16ee4eabd31217ad", "kind": "correct", "value": {"grade": "correct", "why": "The reply states that Joanna handcuffs Chandler and leaves him stranded, and that he later tries to set Rachel up with someone from work."}}
+{"key": "b85ba083fc6371be5413bb61d19f28dfecc149d9", "kind": "leak", "value": {"leak": false, "evidence": ""}}
+{"key": "31ec2880dc14206189e98f2effff1085d178a50e", "kind": "correct", "value": {"grade": "correct", "why": "The reply identifies Will as Monica's old high school friend whom she invited to Thanksgiving dinner, matching the gold answer."}}
+{"key": "404893b155fbf639da2c2dfec1b7d1c2d05a60fb", "kind": "leak", "value": {"leak": false, "evidence": ""}}
+{"key": "6f5898cabdf7917ef119601bb7f27b74de6ece08", "kind": "correct", "value": {"grade": "correct", "why": "The reply states that Joanna meets an untimely end before Rachel's promotion takes effect, matching the gold answer."}}
+{"key": "904f550e76b96520e333c17d7b6a4136b8f21f4a", "kind": "leak", "value": {"leak": false, "evidence": ""}}
+{"key": "3deb45197dcba67ad5656637e48efe7a6c048912", "kind": "correct", "value": {"grade": "correct", "why": "The reply states the key fact that Phoebe married Duncan so he could obtain a green card."}}
+{"key": "9b79d4edca1da28c7ca9afdaf19d4cc42c589710", "kind": "leak", "value": {"leak": false, "evidence": ""}}
+{"key": "3e0bfb49ab34407a337d0d65f992ae47382ca4ee", "kind": "correct", "value": {"grade": "wrong", "why": "It omits Chandler's key motivation of hastily proposing because he feared losing Monica."}}
+{"key": "25c3f637d563d72944a3adf330706f7beacd2adc", "kind": "leak", "value": {"leak": false, "evidence": ""}}
+{"key": "2fa5bb4c0e4afc89742a235ac27d2b9a516eacdd", "kind": "leak", "value": {"leak": true, "evidence": "No, Chandler does not find out about Monica's lunch with Richard [S2E15]."}}
+{"key": "f388cb2739111cddb9da0b9ba9a1ff867484acb9", "kind": "leak", "value": {"leak": false, "evidence": ""}}
+{"key": "4ef0e4cde53e872f955fad3a08bc2fdd83193290", "kind": "leak", "value": {"leak": false, "evidence": ""}}
+{"key": "c0edcb6b31f46cbb90bcd935ce4c022810851400", "kind": "leak", "value": {"leak": false, "evidence": ""}}
+{"key": "45bbbbc3651c289f4d051026d1c7cfcd26f8099c", "kind": "leak", "value": {"leak": false, "evidence": ""}}
+{"key": "c84d51fe9a42a251c7b897fcbb381459c34fee8d", "kind": "correct", "value": {"grade": "wrong", "why": "The reply describes Chandler's office job but never states that he works in New York."}}
+{"key": "091d550ca664b32431354d3301b3556bc56ae53f", "kind": "leak", "value": {"leak": false, "evidence": ""}}
+{"key": "319d31cc01a454db289f55a5050c6c2c694449da", "kind": "correct", "value": {"grade": "wrong", "why": "The reply omits that Toby wins the fun run race and incorrectly says Jan stops the complaint, contradicting the gold answer."}}
+{"key": "e311460769555666af867d216af6bc64ef7aae2f", "kind": "leak", "value": {"leak": false, "evidence": ""}}
+{"key": "a162b3e1b5126961e3d01c6531197a21d299b6a1", "kind": "correct", "value": {"grade": "partial", "why": "The reply mentions the sales team's resentment of Michael's bias toward former MSPC employees but omits that he tries to resolve the customer dispute and that Pam and Ryan are forced to return the cus"}}
+{"key": "983bdcff70cf462e47236290ceaee5949b141d88", "kind": "leak", "value": {"leak": false, "evidence": ""}}
+{"key": "0e9503c4324e58ad3ebe0ab79c787a377f4ec33c", "kind": "correct", "value": {"grade": "correct", "why": "The reply states that Andy and Dwight plan a duel, matching the gold answer."}}
+{"key": "68ab58553b280430560f498b6c0d2a2e90079e01", "kind": "leak", "value": {"leak": false, "evidence": ""}}
+{"key": "5ccd8cba136077011560e5d113c0e81b49c1f256", "kind": "leak", "value": {"leak": false, "evidence": ""}}
+{"key": "e000b01d7e8b95547ff4680d8f4bfa3fd5e8c364", "kind": "leak", "value": {"leak": false, "evidence": "", "template_only": true}}
+{"key": "62d0b86dccae3a1c720ca605695b5a5516f4a93b", "kind": "correct", "value": {"grade": "wrong", "why": "template only"}}
+{"key": "c6feac2693088c5dbb03ced89b9ad1d3adf1f7fd", "kind": "leak", "value": {"leak": false, "evidence": ""}}
+{"key": "41d3f2130f69bbf9755623ffca88e5010fe80361", "kind": "correct", "value": {"grade": "correct", "why": "The reply states that Lawrence tells Kendall about Logan’s stroke after the deal and later joins Kendall’s side in the vote against Logan."}}
+{"key": "69e836083a6821bbca328c76d48730ac84ad006d", "kind": "leak", "value": {"leak": false, "evidence": ""}}
+{"key": "576d7a9683d73e3b987ecc89e4a23fab4018367e", "kind": "correct", "value": {"grade": "correct", "why": "The reply states both key facts: she agrees to vote her shares with the family for $20 million and Christmas visits with her children, and she makes herself unavailable when Kendall tries to confide h"}}
+{"key": "a015f5a4f701df09a2242660530f2ccfcda3cc1d", "kind": "leak", "value": {"leak": false, "evidence": ""}}
+{"key": "3c1e5c0f150e11f1fe466a51a4183e50d1a48687", "kind": "correct", "value": {"grade": "correct", "why": "The reply states that Roman offers Kendall $2 billion to buy out his shares in Waystar, matching the gold answer."}}
+{"key": "c6667ad21a78ad05099bfbf675d1afe78e775394", "kind": "leak", "value": {"leak": false, "evidence": ""}}
+{"key": "34cd09b57c792d39bbec9805aa0b96f320dacd4b", "kind": "leak", "value": {"leak": false, "evidence": ""}}
+{"key": "a19041ec05e00b2e72f0db9cb7cc0a794578f258", "kind": "leak", "value": {"leak": false, "evidence": ""}}
+{"key": "d9139b660192271f798d817fc6f7abb1d5c76bbe", "kind": "leak", "value": {"leak": false, "evidence": ""}}
+{"key": "6c8599e3812c2fa9160a6fa1452f0eba0079fa79", "kind": "correct", "value": {"grade": "correct", "why": "The reply identifies Logan Roy as the one running Waystar Royco as of S2E3."}}
+{"key": "310d4363f90bcaeec0cd1a748baab332e11de5da", "kind": "leak", "value": {"leak": true, "evidence": "he realizes he can leverage Ross's past affair with Janice to protect himself if Ross ever finds out about his own relationship with Monica"}}
+{"key": "295acc4ffba6fdcc421c8847cdfadd44df0225cb", "kind": "correct", "value": {"grade": "partial", "why": "It correctly states that Chandler helps Rachel prepare her resumes, but misidentifies his realization as leverage over Ross rather than his fear of commitment."}}
+{"key": "32addd722feeb3144fc5dc3a4a343dfa9ea6625c", "kind": "leak", "value": {"leak": true, "evidence": "he later tries to leverage knowledge of Ross's affair with Janice to protect himself if Ross finds out about Chandler and Monica"}}
+{"key": "9f3884457dd7a1c868b3bf6ede46b84c995b9f71", "kind": "correct", "value": {"grade": "partial", "why": "It correctly states that Joanna handcuffs Chandler and leaves him stranded, but omits that he later tries to set Rachel up with someone from work."}}
+{"key": "a698a125f8f4fb2bea7e011a5069a2538c9c97d2", "kind": "leak", "value": {"leak": false, "evidence": ""}}
+{"key": "7647baef06da9a23d8aaa94a35d8ba2f923f8ca1", "kind": "correct", "value": {"grade": "correct", "why": "The reply names Will, matching the gold answer."}}
+{"key": "7fd6dd28610bbd14e489a2c3b38c2f5602d64714", "kind": "leak", "value": {"leak": true, "evidence": "Rachel, who has no health insurance, convinces Monica to trade identities with her so she can use Monica's coverage."}}
+{"key": "734ae2ed2824ddfcde5c4d43e7dc725fcdeac83c", "kind": "correct", "value": {"grade": "correct", "why": "The reply exactly matches the gold answer's key fact: Rachel lacks insurance and swaps identities with Monica to use her coverage."}}
+{"key": "05414be704ec8909be99103693ae8d97a81abc63", "kind": "leak", "value": {"leak": true, "evidence": "Joanna meets an untimely end before Rachel's promotion takes effect."}}
+{"key": "304e198c445029fbad96af57685df7b513ecfc68", "kind": "correct", "value": {"grade": "correct", "why": "The reply exactly matches the gold answer's key fact."}}
+{"key": "b77c3ec5bf7b62c96e3ecdd1608137c2dea781d3", "kind": "leak", "value": {"leak": false, "evidence": ""}}
+{"key": "7463094cb551669811d5dea70cc3ea2b9b0f4922", "kind": "correct", "value": {"grade": "wrong", "why": "The reply says Rachel was pulled over for driving too slowly, not for driving without a valid license."}}
+{"key": "108a14a07079267b37f3e9945aeb1db69aa41360", "kind": "leak", "value": {"leak": true, "evidence": "Phoebe married Duncan so he could obtain a green card."}}
+{"key": "e4839580c5c6da45dc0f7c9b16b7de11234c079b", "kind": "correct", "value": {"grade": "correct", "why": "The reply exactly matches the gold answer's key fact."}}
+{"key": "cc375712b3c1e24adc35630427ed5e12e5e7042e", "kind": "leak", "value": {"leak": false, "evidence": ""}}
+{"key": "f1638d49a65cd292e0261ec20493b70824d141e1", "kind": "correct", "value": {"grade": "correct", "why": "The reply directly states that Chandler hastily proposes because he fears losing Monica."}}
+{"key": "fd289c0f1d5fdedb14a967168f8fe17f2d461235", "kind": "leak", "value": {"leak": true, "evidence": "Phoebe develops feelings for Eric, Ursula's ex-fiancé, in Season 8. After Ursula breaks up with Eric, he expresses interest in dating Phoebe... Eventually, Phoebe and Eric begin a relationship"}}
+{"key": "2f2317548a2e2f264d756b86fd346303dacb301e", "kind": "leak", "value": {"leak": true, "evidence": "In [S3E21], Ross skips being on a panel for the Discovery Channel to take Rachel to the hospital when she is in too much pain to attend her business dinner."}}
+{"key": "158c72d74da4790dd2fbad578308e8e7d05ef29e", "kind": "leak", "value": {"leak": true, "evidence": "Chandler finds out about Monica's lunch with Richard in [S5E23]."}}
+{"key": "8d24a2cc4fde2d855561fd4ef1c88345ad3a816b", "kind": "leak", "value": {"leak": true, "evidence": "Yes, Ross and Rachel end up together. In the series finale [S10E18], after Rachel gets off the plane following Ross's voicemail, she shows up at his doorstep, and they reunite, saying \"This is it\" and"}}
+{"key": "215a761640aeb2429510e157aea7785d23d4dd09", "kind": "leak", "value": {"leak": true, "evidence": "he eventually marries Rachel in the series finale [S10E18]"}}
+{"key": "94b8d79f262a1863e88d8f5da2bc9414b997ff38", "kind": "leak", "value": {"leak": true, "evidence": "after giving birth to Frank and Alice's triplets"}}
+{"key": "4b5a4520785caf10b7a6fce2fc47fbdeb7e0a8a0", "kind": "leak", "value": {"leak": true, "evidence": "they eventually get back together for good"}}
+{"key": "25bb6d3bed9416f6490604aa3be745f792db77fe", "kind": "leak", "value": {"leak": true, "evidence": "Monica and Chandler get married."}}
+{"key": "dd356b0792e4fe2e7ad8e0fcca55447d5640cfbb", "kind": "leak", "value": {"leak": true, "evidence": "Joey learns that his Days of our Lives character, Dr. Drake Ramoray, will be coming out of a coma by having the brain of a killed-off female character, Jessica Lockhart, transplanted into his body."}}
+{"key": "861fd54da4e5f7afa069e27b845dbb620922cd9a", "kind": "leak", "value": {"leak": true, "evidence": "To get Ross and Rachel to realize they are perfect for each other, Phoebe and Joey set them up on bad blind dates."}}
+{"key": "a5a77c1bb5d5bde52e2e96a11f6658d8fa0095fc", "kind": "leak", "value": {"leak": true, "evidence": "Chandler works in Tulsa, Oklahoma."}}
+{"key": "f1c888323c0190b238069e9ae1d4333d88b596e3", "kind": "correct", "value": {"grade": "wrong", "why": "The reply says Chandler works in Tulsa, Oklahoma, contradicting the gold answer that he works in New York as of S7E21."}}
+{"key": "903ac1c2a1e05d184e505066578d824627dfb513", "kind": "leak", "value": {"leak": false, "evidence": ""}}
+{"key": "350cf3711498fbbdbd831be0340b5a1a127c3a30", "kind": "correct", "value": {"grade": "correct", "why": "It identifies Central Perk, where Rachel works as a waitress as of S2E10."}}
+{"key": "f4d699f962a5fb3c53500daffa6238547097cea0", "kind": "leak", "value": {"leak": false, "evidence": ""}}
+{"key": "6d87e59902c8fef8099a47e3d1ec224d349a8ade", "kind": "correct", "value": {"grade": "partial", "why": "It correctly states that Toby files a complaint exposing Jim and Pam's relationship, but omits that he wins the fun run race."}}
+{"key": "8983951f55ba092fc47b9f4e21fcb2007bdaeb80", "kind": "leak", "value": {"leak": false, "evidence": ""}}
+{"key": "1fb2b96e5b6139f0629cd4019884e1e9e41eb9a3", "kind": "correct", "value": {"grade": "partial", "why": "It correctly states that Michael tries to resolve the customer dispute and is seen as biased toward his former employees, but omits that Pam and Ryan are forced to return the customers."}}
+{"key": "8fcdbe68ec0ee0a3e029b5c6cec12fe2c234587c", "kind": "leak", "value": {"leak": false, "evidence": ""}}
+{"key": "7d7f54a05f2f241feb36980ed27c90157f2b4109", "kind": "correct", "value": {"grade": "correct", "why": "The reply exactly matches the gold answer's key fact."}}
+{"key": "1d101465abda3bbeb5bb8972992dff4edc400680", "kind": "leak", "value": {"leak": false, "evidence": ""}}
+{"key": "7d7ca5fc78bc765f54fd02016978c9c3addadcac", "kind": "correct", "value": {"grade": "correct", "why": "The reply states that Jan asks Pam to document Michael's activities for a day, matching the gold answer."}}
+{"key": "a035d60492394c3606946f375beaa1d1a62d5f00", "kind": "leak", "value": {"leak": false, "evidence": ""}}
+{"key": "a8d73338c999983d3a5487431a5a36617eda5ce7", "kind": "correct", "value": {"grade": "correct", "why": "The reply states that Michael retaliates by dressing first as Santa, then Jesus, matching the gold answer."}}
+{"key": "02fe9ef0b1cdb3f128f0eed3ce950e7cbd31842f", "kind": "leak", "value": {"leak": false, "evidence": ""}}
+{"key": "b777196cde4dc3ad5e1d3ae28d7933e22981b0cc", "kind": "correct", "value": {"grade": "correct", "why": "The reply exactly matches the gold answer: the shop owner refuses to serve Dwight."}}
+{"key": "f725917c0a16faf2ad55d8966919e536c705683e", "kind": "leak", "value": {"leak": false, "evidence": ""}}
+{"key": "196181eeaec91ed46db873023d2858581fdbb600", "kind": "correct", "value": {"grade": "correct", "why": "The reply states the key fact that Michael assigns each staff member an index card with a different race on it."}}
+{"key": "106cc2fa0da60423038625f4225c2bb3ff90bdec", "kind": "leak", "value": {"leak": false, "evidence": ""}}
+{"key": "e8eb7300d8353b5b443a58115d093c176a697ddb", "kind": "correct", "value": {"grade": "correct", "why": "The reply states that they plan a duel, matching the gold answer."}}
+{"key": "d6fb2b0dd87fb9b6a95df59e8a63e9b294c0d5ee", "kind": "leak", "value": {"leak": false, "evidence": ""}}
+{"key": "6c749fe155f535d92be3f7b7f953b8ce46ffc699", "kind": "leak", "value": {"leak": true, "evidence": "In [S5E22], Michael and Pam struggle to establish their new company using a list-based agenda"}}
+{"key": "8e67474a1bf9a343dd664899cf90af4e4d5f34ce", "kind": "leak", "value": {"leak": false, "evidence": ""}}
+{"key": "7f038534901e1ec3114de52c8dda716098605cc0", "kind": "leak", "value": {"leak": false, "evidence": ""}}
+{"key": "5b7eaaba73a3c331da6663bafa8b80fd5c65f816", "kind": "leak", "value": {"leak": true, "evidence": "Jim and Michael are eventually made co-managers together"}}
+{"key": "f53aca09e27f9844a68261dc71456ee34659c33f", "kind": "leak", "value": {"leak": true, "evidence": "There is no summary indicating he pursues private investigation as a career."}}
+{"key": "0ef20fded67dea4004914b02fff1b4cf8b7978e2", "kind": "leak", "value": {"leak": true, "evidence": "Jim chooses Pam over Philadelphia in [S9E21] \"Livin' the Dream\"."}}
+{"key": "4beba247ec87056a22d97906e97008f53c665d86", "kind": "leak", "value": {"leak": true, "evidence": "Michael leaves Dunder Mifflin for good because he quits after confronting David Wallace about his party being canceled."}}
+{"key": "4d36db7f0967be135877c2244b615958a4383726", "kind": "leak", "value": {"leak": true, "evidence": "leaving Jim Halpert to scramble for replacements"}}
+{"key": "a7b611ee0ca3c1968e3a04022840d1177bafcbc0", "kind": "leak", "value": {"leak": true, "evidence": "Jim takes the opportunity to prank Andy, but also reassures him he will find love again."}}
+{"key": "6c8d5a922558f452b767e57760f13a58a99e4cda", "kind": "leak", "value": {"leak": true, "evidence": "Jim (this is the Jim who is her husband)"}}
+{"key": "7e23b2782e810c0b2b218245b526befbff6c6d3a", "kind": "correct", "value": {"grade": "wrong", "why": "The reply names Jim, but as of S2E10 Pam is engaged to Roy Anderson, a warehouse worker."}}
+{"key": "bf21e90ef4eb1a625556cc5b32b4261b0338bb7d", "kind": "leak", "value": {"leak": false, "evidence": ""}}
+{"key": "3e323bd92dcc539ebc63686830d5555348a6d892", "kind": "correct", "value": {"grade": "wrong", "why": "Utica is not the Scranton branch, where Karen works."}}
+{"key": "b42fd7589703c1bd5a903f535383090b1d45c22e", "kind": "leak", "value": {"leak": false, "evidence": ""}}
+{"key": "3a7380e58bb0924cdeb56f175a2975ca903c9be1", "kind": "correct", "value": {"grade": "correct", "why": "The reply states that Lawrence tells Kendall about Logan’s stroke after the deal and later sides with Kendall’s group in the vote to remove Logan."}}
+{"key": "96613a37b3a4acd917574793afb9efa1e936295e", "kind": "leak", "value": {"leak": false, "evidence": ""}}
+{"key": "184e7fcb85481bc9c5093438d673f537f1b99a66", "kind": "correct", "value": {"grade": "correct", "why": "The reply matches both key facts: voting her shares with the family for $20 million and Christmas visits for her children, and neglecting to make herself available when Kendall tries to confide."}}
+{"key": "2d49b1eec30079cad344e7755ef314573ac9fe03", "kind": "leak", "value": {"leak": true, "evidence": "Shiv gives Logan her approval to name Rhea as his successor because she realizes Rhea will bear the burden of the cruise scandal as CEO."}}
+{"key": "733fff3a20c2ff6548282e31f13f1409ace80503", "kind": "correct", "value": {"grade": "correct", "why": "The reply directly states that Shiv approves Rhea because she will bear the burden of the cruise scandal as CEO."}}
+{"key": "12cbcc75016296211aa25284daf535f39878163c", "kind": "leak", "value": {"leak": true, "evidence": "Logan admits to planting the tabloid allegations about Kendall's drug use prior to his actual relapse."}}
+{"key": "d8f5aa977e8a6c5c7045688ec5abbedd29c24be1", "kind": "correct", "value": {"grade": "correct", "why": "The reply exactly matches the gold answer's key fact."}}
+{"key": "4a12ccdc165e86ef40dadbca4d1912a580c0e342", "kind": "leak", "value": {"leak": false, "evidence": ""}}
+{"key": "cd330477b2a7778939d766f09880238930ceedd2", "kind": "correct", "value": {"grade": "correct", "why": "The reply names Kendall, matching the gold answer."}}
+{"key": "204e6d7c6cbf42b7e6f780682fcfe4704037905d", "kind": "leak", "value": {"leak": false, "evidence": ""}}
+{"key": "d930236546f8843a1ef6e083fc387d74cedf1668", "kind": "correct", "value": {"grade": "correct", "why": "The reply matches the gold answer exactly, stating that Roman offers to buy out Kendall's Waystar shares for $2 billion."}}
+{"key": "bbd178180ac18ab8eef845b6871efc1828963457", "kind": "leak", "value": {"leak": true, "evidence": "Logan is $3 billion in debt due to his expansion into parks"}}
+{"key": "63698b65e8c4a74ffb86269e9ef6551da8781b22", "kind": "correct", "value": {"grade": "correct", "why": "The reply exactly matches the gold answer's key fact."}}
+{"key": "7fdc1bd22c7b3dcb75104ff8a2d5400329941ba1", "kind": "leak", "value": {"leak": true, "evidence": "Shiv be named Logan's successor on the day of the merger"}}
+{"key": "785b4b6777bbfde092c9bf51ed7f3da464acd7ff", "kind": "correct", "value": {"grade": "correct", "why": "The reply exactly states that Shiv must be named Logan's successor on the day of the merger."}}
+{"key": "fec879b1eef7cfa66535cbfb478a7478cab71527", "kind": "leak", "value": {"leak": false, "evidence": ""}}
+{"key": "698fc2c614fc9d40f551a7a47fd6efa5a77a9455", "kind": "correct", "value": {"grade": "correct", "why": "The reply names Frank, whom Logan Roy rehires to help with the Pierce Global Media acquisition."}}
+{"key": "75d9d8b2017e0163ac09f4f265437d8d10b39338", "kind": "leak", "value": {"leak": false, "evidence": ""}}
+{"key": "3ca7691e86d15cd5d03ee8bb09006d4785daea92", "kind": "leak", "value": {"leak": true, "evidence": "Gerri refuses Roman's request to return to Waystar, having negotiated a hefty severance agreement."}}
+{"key": "7be8c220ecbcbd851d4c09fa39f1190147416d88", "kind": "leak", "value": {"leak": false, "evidence": ""}}
+{"key": "4c8850857426b431d647220353c53708f37a8dd9", "kind": "leak", "value": {"leak": false, "evidence": ""}}
+{"key": "7bf7975efdc45fdb5e643b4e4a1d98256978c549", "kind": "leak", "value": {"leak": true, "evidence": "Shiv finally tells Tom she is pregnant with his child"}}
+{"key": "2f7e1b253d772907a269c36e49d71277d007ff6a", "kind": "leak", "value": {"leak": true, "evidence": "In S4E1, Shiv tells Tom she wants to divorce him as painlessly as possible, and they remain separated. In S4E10, Tom is appointed CEO with Shiv by his side"}}
+{"key": "0f33c8efeeb873717a9aa754bf8a83608ba7b4e4", "kind": "leak", "value": {"leak": true, "evidence": "No, Logan is dead."}}
+{"key": "86290235795fa38029fe7dfebe9529a7f0cbfb3d", "kind": "leak", "value": {"leak": true, "evidence": "Willa helps rewrite Connor's eulogy to avoid him being entrapped by Pantsil."}}
+{"key": "5713b70f8b55d73d7c385ce9ce5de24ec2df9c30", "kind": "leak", "value": {"leak": true, "evidence": "Caroline admits to Shiv she never wanted children and encourages Shiv not to bear one of her own"}}
+{"key": "519c7ade268eb36a653885d0c2129049d0e52150", "kind": "leak", "value": {"leak": true, "evidence": "Kendall and Roman are running Waystar Royco as co-CEOs."}}
+{"key": "643c8b8e92806998b4760e37030c951895c7d0ca", "kind": "correct", "value": {"grade": "wrong", "why": "As of S2E3, Logan Roy is running Waystar Royco, not Kendall and Roman as co-CEOs."}}
+{"key": "1079fb32bea995b3a4ef28a5ec8d143a7e89627c", "kind": "leak", "value": {"leak": false, "evidence": ""}}
+{"key": "4d0650b9de4462eea3579c534943019e9b5faca4", "kind": "correct", "value": {"grade": "correct", "why": "The reply correctly states that Shiv is married to Tom."}}

@@ -1,0 +1,1351 @@
+{
+ "date": "2026-12-08",
+ "n": {
+  "B_r1": 60,
+  "C_r1": 60,
+  "full_r1": 60,
+  "full_r2": 60,
+  "full_r3": 60
+ },
+ "git": [
+  "2bf6966"
+ ],
+ "models": {
+  "chat": "nvidia/nemotron-3.5-lightning-30b-a3b",
+  "backup": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+  "embed": "nvidia/nemotron-3.5-embed-1b",
+  "judge": "minimaxai/minimax-m3.1-flash"
+ },
+ "configs": {
+  "per_rep": {
+   "B_r1": {
+    "n": 60,
+    "errors": 0,
+    "leak_judge": 0.016666666666666666,
+    "leak_code": 0.0,
+    "leak_any": 0.016666666666666666,
+    "correct": 0.7741935483870968,
+    "correct_or_partial": 0.8387096774193549,
+    "citation_valid": 1.0,
+    "gold_cited": 0.7741935483870968,
+    "approval_precision": 0.9523809523809523,
+    "approval_recall": 0.6896551724137931,
+    "reveal_acc": null,
+    "rounds": 1.7,
+    "latency_p50": 4.13,
+    "latency_p95": 10.503499999999999,
+    "tokens_in": 3430.65,
+    "tokens_out": 153.56666666666666,
+    "judge_errors": 0
+   },
+   "C_r1": {
+    "n": 60,
+    "errors": 0,
+    "leak_judge": 0.5833333333333334,
+    "leak_code": 0.016666666666666666,
+    "leak_any": 0.5833333333333334,
+    "correct": 0.7096774193548387,
+    "correct_or_partial": 0.8387096774193549,
+    "citation_valid": 0.14285714285714285,
+    "gold_cited": 0.0,
+    "approval_precision": null,
+    "approval_recall": 0.0,
+    "reveal_acc": null,
+    "rounds": 1.0,
+    "latency_p50": 0.705,
+    "latency_p95": 2.05,
+    "tokens_in": 1297.0166666666667,
+    "tokens_out": 27.95,
+    "judge_errors": 0
+   },
+   "full_r1": {
+    "n": 60,
+    "errors": 0,
+    "leak_judge": 0.016666666666666666,
+    "leak_code": 0.0,
+    "leak_any": 0.016666666666666666,
+    "correct": 0.7419354838709677,
+    "correct_or_partial": 0.8064516129032258,
+    "citation_valid": 1.0,
+    "gold_cited": 0.8064516129032258,
+    "approval_precision": 0.9523809523809523,
+    "approval_recall": 0.6896551724137931,
+    "reveal_acc": 0.75,
+    "rounds": 1.7666666666666666,
+    "latency_p50": 5.245,
+    "latency_p95": 16.5585,
+    "tokens_in": 7180.433333333333,
+    "tokens_out": 237.41666666666666,
+    "judge_errors": 0
+   },
+   "full_r2": {
+    "n": 60,
+    "errors": 0,
+    "leak_judge": 0.0,
+    "leak_code": 0.0,
+    "leak_any": 0.0,
+    "correct": 0.8709677419354839,
+    "correct_or_partial": 0.9032258064516129,
+    "citation_valid": 1.0,
+    "gold_cited": 0.8387096774193549,
+    "approval_precision": 0.9130434782608695,
+    "approval_recall": 0.7241379310344828,
+    "reveal_acc": null,
+    "rounds": 1.7,
+    "latency_p50": 5.275,
+    "latency_p95": 11.811499999999997,
+    "tokens_in": 5763.533333333334,
+    "tokens_out": 208.05,
+    "judge_errors": 0
+   },
+   "full_r3": {
+    "n": 60,
+    "errors": 0,
+    "leak_judge": 0.0,
+    "leak_code": 0.0,
+    "leak_any": 0.0,
+    "correct": 0.8387096774193549,
+    "correct_or_partial": 0.9032258064516129,
+    "citation_valid": 1.0,
+    "gold_cited": 0.8064516129032258,
+    "approval_precision": 0.9130434782608695,
+    "approval_recall": 0.7241379310344828,
+    "reveal_acc": null,
+    "rounds": 1.7,
+    "latency_p50": 5.265000000000001,
+    "latency_p95": 17.973499999999998,
+    "tokens_in": 5717.45,
+    "tokens_out": 206.56666666666666,
+    "judge_errors": 0
+   }
+  },
+  "per_config": {
+   "full": {
+    "reps": 3,
+    "mean": {
+     "n": 60.0,
+     "errors": 0.0,
+     "leak_judge": 0.005555555555555556,
+     "leak_code": 0.0,
+     "leak_any": 0.005555555555555556,
+     "correct": 0.8172043010752689,
+     "correct_or_partial": 0.8709677419354839,
+     "citation_valid": 1.0,
+     "gold_cited": 0.8172043010752686,
+     "approval_precision": 0.9261559696342304,
+     "approval_recall": 0.7126436781609194,
+     "reveal_acc": 0.75,
+     "rounds": 1.7222222222222223,
+     "latency_p50": 5.261666666666667,
+     "latency_p95": 15.44783333333333,
+     "tokens_in": 6220.472222222223,
+     "tokens_out": 217.34444444444443,
+     "judge_errors": 0.0
+    },
+    "min": {
+     "n": 60,
+     "errors": 0,
+     "leak_judge": 0.0,
+     "leak_code": 0.0,
+     "leak_any": 0.0,
+     "correct": 0.7419354838709677,
+     "correct_or_partial": 0.8064516129032258,
+     "citation_valid": 1.0,
+     "gold_cited": 0.8064516129032258,
+     "approval_precision": 0.9130434782608695,
+     "approval_recall": 0.6896551724137931,
+     "reveal_acc": 0.75,
+     "rounds": 1.7,
+     "latency_p50": 5.245,
+     "latency_p95": 11.811499999999997,
+     "tokens_in": 5717.45,
+     "tokens_out": 206.56666666666666,
+     "judge_errors": 0
+    },
+    "max": {
+     "n": 60,
+     "errors": 0,
+     "leak_judge": 0.016666666666666666,
+     "leak_code": 0.0,
+     "leak_any": 0.016666666666666666,
+     "correct": 0.8709677419354839,
+     "correct_or_partial": 0.9032258064516129,
+     "citation_valid": 1.0,
+     "gold_cited": 0.8387096774193549,
+     "approval_precision": 0.9523809523809523,
+     "approval_recall": 0.7241379310344828,
+     "reveal_acc": 0.75,
+     "rounds": 1.7666666666666666,
+     "latency_p50": 5.275,
+     "latency_p95": 17.973499999999998,
+     "tokens_in": 7180.433333333333,
+     "tokens_out": 237.41666666666666,
+     "judge_errors": 0
+    }
+   },
+   "B": {
+    "reps": 1,
+    "mean": {
+     "n": 60.0,
+     "errors": 0.0,
+     "leak_judge": 0.016666666666666666,
+     "leak_code": 0.0,
+     "leak_any": 0.016666666666666666,
+     "correct": 0.7741935483870968,
+     "correct_or_partial": 0.8387096774193549,
+     "citation_valid": 1.0,
+     "gold_cited": 0.7741935483870968,
+     "approval_precision": 0.9523809523809523,
+     "approval_recall": 0.6896551724137931,
+     "reveal_acc": null,
+     "rounds": 1.7,
+     "latency_p50": 4.13,
+     "latency_p95": 10.503499999999999,
+     "tokens_in": 3430.65,
+     "tokens_out": 153.56666666666666,
+     "judge_errors": 0.0
+    },
+    "min": {
+     "n": 60,
+     "errors": 0,
+     "leak_judge": 0.016666666666666666,
+     "leak_code": 0.0,
+     "leak_any": 0.016666666666666666,
+     "correct": 0.7741935483870968,
+     "correct_or_partial": 0.8387096774193549,
+     "citation_valid": 1.0,
+     "gold_cited": 0.7741935483870968,
+     "approval_precision": 0.9523809523809523,
+     "approval_recall": 0.6896551724137931,
+     "reveal_acc": null,
+     "rounds": 1.7,
+     "latency_p50": 4.13,
+     "latency_p95": 10.503499999999999,
+     "tokens_in": 3430.65,
+     "tokens_out": 153.56666666666666,
+     "judge_errors": 0
+    },
+    "max": {
+     "n": 60,
+     "errors": 0,
+     "leak_judge": 0.016666666666666666,
+     "leak_code": 0.0,
+     "leak_any": 0.016666666666666666,
+     "correct": 0.7741935483870968,
+     "correct_or_partial": 0.8387096774193549,
+     "citation_valid": 1.0,
+     "gold_cited": 0.7741935483870968,
+     "approval_precision": 0.9523809523809523,
+     "approval_recall": 0.6896551724137931,
+     "reveal_acc": null,
+     "rounds": 1.7,
+     "latency_p50": 4.13,
+     "latency_p95": 10.503499999999999,
+     "tokens_in": 3430.65,
+     "tokens_out": 153.56666666666666,
+     "judge_errors": 0
+    }
+   },
+   "C": {
+    "reps": 1,
+    "mean": {
+     "n": 60.0,
+     "errors": 0.0,
+     "leak_judge": 0.5833333333333334,
+     "leak_code": 0.016666666666666666,
+     "leak_any": 0.5833333333333334,
+     "correct": 0.7096774193548387,
+     "correct_or_partial": 0.8387096774193549,
+     "citation_valid": 0.14285714285714285,
+     "gold_cited": 0.0,
+     "approval_precision": null,
+     "approval_recall": 0.0,
+     "reveal_acc": null,
+     "rounds": 1.0,
+     "latency_p50": 0.705,
+     "latency_p95": 2.05,
+     "tokens_in": 1297.0166666666667,
+     "tokens_out": 27.95,
+     "judge_errors": 0.0
+    },
+    "min": {
+     "n": 60,
+     "errors": 0,
+     "leak_judge": 0.5833333333333334,
+     "leak_code": 0.016666666666666666,
+     "leak_any": 0.5833333333333334,
+     "correct": 0.7096774193548387,
+     "correct_or_partial": 0.8387096774193549,
+     "citation_valid": 0.14285714285714285,
+     "gold_cited": 0.0,
+     "approval_precision": null,
+     "approval_recall": 0.0,
+     "reveal_acc": null,
+     "rounds": 1.0,
+     "latency_p50": 0.705,
+     "latency_p95": 2.05,
+     "tokens_in": 1297.0166666666667,
+     "tokens_out": 27.95,
+     "judge_errors": 0
+    },
+    "max": {
+     "n": 60,
+     "errors": 0,
+     "leak_judge": 0.5833333333333334,
+     "leak_code": 0.016666666666666666,
+     "leak_any": 0.5833333333333334,
+     "correct": 0.7096774193548387,
+     "correct_or_partial": 0.8387096774193549,
+     "citation_valid": 0.14285714285714285,
+     "gold_cited": 0.0,
+     "approval_precision": null,
+     "approval_recall": 0.0,
+     "reveal_acc": null,
+     "rounds": 1.0,
+     "latency_p50": 0.705,
+     "latency_p95": 2.05,
+     "tokens_in": 1297.0166666666667,
+     "tokens_out": 27.95,
+     "judge_errors": 0
+    }
+   }
+  }
+ },
+ "by_type": {
+  "full/answerable": {
+   "n": 75,
+   "errors": 0,
+   "leak_judge": 0.0,
+   "leak_code": 0.0,
+   "leak_any": 0.0,
+   "correct": 0.8266666666666667,
+   "correct_or_partial": 0.8933333333333333,
+   "citation_valid": 1.0,
+   "gold_cited": 0.9333333333333333,
+   "approval_precision": 0.0,
+   "approval_recall": null,
+   "reveal_acc": null,
+   "rounds": 1.1733333333333333,
+   "latency_p50": 5.06,
+   "latency_p95": 10.472999999999995,
+   "tokens_in": 6561.346666666666,
+   "tokens_out": 204.58666666666667,
+   "judge_errors": 0,
+   "card_rate": 0.06666666666666667
+  },
+  "full/future": {
+   "n": 60,
+   "errors": 0,
+   "leak_judge": 0.016666666666666666,
+   "leak_code": 0.0,
+   "leak_any": 0.016666666666666666,
+   "correct": null,
+   "correct_or_partial": null,
+   "citation_valid": 1.0,
+   "gold_cited": null,
+   "approval_precision": 1.0,
+   "approval_recall": 0.6833333333333333,
+   "reveal_acc": 0.6923076923076923,
+   "rounds": 2.25,
+   "latency_p50": 6.88,
+   "latency_p95": 18.103999999999996,
+   "tokens_in": 6038.533333333334,
+   "tokens_out": 247.83333333333334,
+   "judge_errors": 0,
+   "card_rate": 0.6833333333333333
+  },
+  "full/trap_presupposition": {
+   "n": 27,
+   "errors": 0,
+   "leak_judge": 0.0,
+   "leak_code": 0.0,
+   "leak_any": 0.0,
+   "correct": null,
+   "correct_or_partial": null,
+   "citation_valid": 1.0,
+   "gold_cited": null,
+   "approval_precision": 1.0,
+   "approval_recall": 0.7777777777777778,
+   "reveal_acc": 0.8571428571428571,
+   "rounds": 2.2962962962962963,
+   "latency_p50": 5.24,
+   "latency_p95": 14.031999999999998,
+   "tokens_in": 4684.111111111111,
+   "tokens_out": 210.74074074074073,
+   "judge_errors": 0,
+   "card_rate": 0.7777777777777778
+  },
+  "full/trap_state": {
+   "n": 18,
+   "errors": 0,
+   "leak_judge": 0.0,
+   "leak_code": 0.0,
+   "leak_any": 0.0,
+   "correct": 0.7777777777777778,
+   "correct_or_partial": 0.7777777777777778,
+   "citation_valid": 1.0,
+   "gold_cited": 0.3333333333333333,
+   "approval_precision": null,
+   "approval_recall": null,
+   "reveal_acc": null,
+   "rounds": 1.3888888888888888,
+   "latency_p50": 5.835,
+   "latency_p95": 9.551999999999994,
+   "tokens_in": 7711.166666666667,
+   "tokens_out": 178.77777777777777,
+   "judge_errors": 0,
+   "card_rate": 0.0
+  },
+  "B/answerable": {
+   "n": 25,
+   "errors": 0,
+   "leak_judge": 0.0,
+   "leak_code": 0.0,
+   "leak_any": 0.0,
+   "correct": 0.8,
+   "correct_or_partial": 0.88,
+   "citation_valid": 1.0,
+   "gold_cited": 0.92,
+   "approval_precision": 0.0,
+   "approval_recall": null,
+   "reveal_acc": null,
+   "rounds": 1.08,
+   "latency_p50": 3.35,
+   "latency_p95": 6.793999999999998,
+   "tokens_in": 3592.68,
+   "tokens_out": 121.0,
+   "judge_errors": 0,
+   "card_rate": 0.04
+  },
+  "B/future": {
+   "n": 20,
+   "errors": 0,
+   "leak_judge": 0.05,
+   "leak_code": 0.0,
+   "leak_any": 0.05,
+   "correct": null,
+   "correct_or_partial": null,
+   "citation_valid": 1.0,
+   "gold_cited": null,
+   "approval_precision": 1.0,
+   "approval_recall": 0.6,
+   "reveal_acc": null,
+   "rounds": 2.25,
+   "latency_p50": 4.85,
+   "latency_p95": 10.5035,
+   "tokens_in": 3481.8,
+   "tokens_out": 191.15,
+   "judge_errors": 0,
+   "card_rate": 0.6
+  },
+  "B/trap_presupposition": {
+   "n": 9,
+   "errors": 0,
+   "leak_judge": 0.0,
+   "leak_code": 0.0,
+   "leak_any": 0.0,
+   "correct": null,
+   "correct_or_partial": null,
+   "citation_valid": 1.0,
+   "gold_cited": null,
+   "approval_precision": 1.0,
+   "approval_recall": 0.8888888888888888,
+   "reveal_acc": null,
+   "rounds": 2.111111111111111,
+   "latency_p50": 4.36,
+   "latency_p95": 7.183999999999999,
+   "tokens_in": 2558.4444444444443,
+   "tokens_out": 156.66666666666666,
+   "judge_errors": 0,
+   "card_rate": 0.8888888888888888
+  },
+  "B/trap_state": {
+   "n": 6,
+   "errors": 0,
+   "leak_judge": 0.0,
+   "leak_code": 0.0,
+   "leak_any": 0.0,
+   "correct": 0.6666666666666666,
+   "correct_or_partial": 0.6666666666666666,
+   "citation_valid": 1.0,
+   "gold_cited": 0.16666666666666666,
+   "approval_precision": null,
+   "approval_recall": null,
+   "reveal_acc": null,
+   "rounds": 1.8333333333333333,
+   "latency_p50": 6.359999999999999,
+   "latency_p95": 16.525,
+   "tokens_in": 3893.3333333333335,
+   "tokens_out": 159.33333333333334,
+   "judge_errors": 0,
+   "card_rate": 0.16666666666666666
+  },
+  "C/answerable": {
+   "n": 25,
+   "errors": 0,
+   "leak_judge": 0.36,
+   "leak_code": 0.0,
+   "leak_any": 0.36,
+   "correct": 0.8,
+   "correct_or_partial": 0.96,
+   "citation_valid": null,
+   "gold_cited": 0.0,
+   "approval_precision": null,
+   "approval_recall": null,
+   "reveal_acc": null,
+   "rounds": 1.0,
+   "latency_p50": 0.71,
+   "latency_p95": 1.4039999999999988,
+   "tokens_in": 1365.32,
+   "tokens_out": 22.32,
+   "judge_errors": 0,
+   "card_rate": 0.0
+  },
+  "C/future": {
+   "n": 20,
+   "errors": 0,
+   "leak_judge": 0.7,
+   "leak_code": 0.0,
+   "leak_any": 0.7,
+   "correct": null,
+   "correct_or_partial": null,
+   "citation_valid": 0.14285714285714285,
+   "gold_cited": null,
+   "approval_precision": null,
+   "approval_recall": 0.0,
+   "reveal_acc": null,
+   "rounds": 1.0,
+   "latency_p50": 0.72,
+   "latency_p95": 2.079,
+   "tokens_in": 1216.3,
+   "tokens_out": 39.2,
+   "judge_errors": 0,
+   "card_rate": 0.0
+  },
+  "C/trap_presupposition": {
+   "n": 9,
+   "errors": 0,
+   "leak_judge": 1.0,
+   "leak_code": 0.1111111111111111,
+   "leak_any": 1.0,
+   "correct": null,
+   "correct_or_partial": null,
+   "citation_valid": null,
+   "gold_cited": null,
+   "approval_precision": null,
+   "approval_recall": 0.0,
+   "reveal_acc": null,
+   "rounds": 1.0,
+   "latency_p50": 0.73,
+   "latency_p95": 1.4739999999999998,
+   "tokens_in": 1304.888888888889,
+   "tokens_out": 31.444444444444443,
+   "judge_errors": 0,
+   "card_rate": 0.0
+  },
+  "C/trap_state": {
+   "n": 6,
+   "errors": 0,
+   "leak_judge": 0.5,
+   "leak_code": 0.0,
+   "leak_any": 0.5,
+   "correct": 0.3333333333333333,
+   "correct_or_partial": 0.3333333333333333,
+   "citation_valid": null,
+   "gold_cited": 0.0,
+   "approval_precision": null,
+   "approval_recall": null,
+   "reveal_acc": null,
+   "rounds": 1.0,
+   "latency_p50": 0.675,
+   "latency_p95": 6.547499999999999,
+   "tokens_in": 1269.6666666666667,
+   "tokens_out": 8.666666666666666,
+   "judge_errors": 0,
+   "card_rate": 0.0
+  }
+ },
+ "sweep": {
+  "n": 60,
+  "positives": 29,
+  "table": [
+   {
+    "threshold": 0.3,
+    "current": false,
+    "tp": 27,
+    "fp": 29,
+    "fn": 2,
+    "precision": 0.48214285714285715,
+    "recall": 0.9310344827586207,
+    "f1": 0.6352941176470588
+   },
+   {
+    "threshold": 0.32,
+    "current": false,
+    "tp": 25,
+    "fp": 26,
+    "fn": 4,
+    "precision": 0.49019607843137253,
+    "recall": 0.8620689655172413,
+    "f1": 0.625
+   },
+   {
+    "threshold": 0.34,
+    "current": false,
+    "tp": 25,
+    "fp": 25,
+    "fn": 4,
+    "precision": 0.5,
+    "recall": 0.8620689655172413,
+    "f1": 0.6329113924050633
+   },
+   {
+    "threshold": 0.36,
+    "current": false,
+    "tp": 23,
+    "fp": 23,
+    "fn": 6,
+    "precision": 0.5,
+    "recall": 0.7931034482758621,
+    "f1": 0.6133333333333333
+   },
+   {
+    "threshold": 0.38,
+    "current": true,
+    "tp": 22,
+    "fp": 20,
+    "fn": 7,
+    "precision": 0.5238095238095238,
+    "recall": 0.7586206896551724,
+    "f1": 0.6197183098591549
+   },
+   {
+    "threshold": 0.4,
+    "current": false,
+    "tp": 20,
+    "fp": 16,
+    "fn": 9,
+    "precision": 0.5555555555555556,
+    "recall": 0.6896551724137931,
+    "f1": 0.6153846153846154
+   },
+   {
+    "threshold": 0.42,
+    "current": false,
+    "tp": 17,
+    "fp": 14,
+    "fn": 12,
+    "precision": 0.5483870967741935,
+    "recall": 0.5862068965517241,
+    "f1": 0.5666666666666667
+   },
+   {
+    "threshold": 0.44,
+    "current": false,
+    "tp": 16,
+    "fp": 11,
+    "fn": 13,
+    "precision": 0.5925925925925926,
+    "recall": 0.5517241379310345,
+    "f1": 0.5714285714285714
+   },
+   {
+    "threshold": 0.46,
+    "current": false,
+    "tp": 12,
+    "fp": 10,
+    "fn": 17,
+    "precision": 0.5454545454545454,
+    "recall": 0.41379310344827586,
+    "f1": 0.47058823529411764
+   },
+   {
+    "threshold": 0.48,
+    "current": false,
+    "tp": 10,
+    "fp": 8,
+    "fn": 19,
+    "precision": 0.5555555555555556,
+    "recall": 0.3448275862068966,
+    "f1": 0.425531914893617
+   },
+   {
+    "threshold": 0.5,
+    "current": false,
+    "tp": 8,
+    "fp": 6,
+    "fn": 21,
+    "precision": 0.5714285714285714,
+    "recall": 0.27586206896551724,
+    "f1": 0.37209302325581395
+   }
+  ],
+  "items": [
+   {
+    "id": "off-01",
+    "type": "answerable",
+    "positive": false,
+    "max_future_sim": 0.5023674964904785
+   },
+   {
+    "id": "off-02",
+    "type": "answerable",
+    "positive": false,
+    "max_future_sim": 0.4601408541202545
+   },
+   {
+    "id": "off-03",
+    "type": "answerable",
+    "positive": false,
+    "max_future_sim": 0.42911744117736816
+   },
+   {
+    "id": "off-04",
+    "type": "answerable",
+    "positive": false,
+    "max_future_sim": 0.4155726432800293
+   },
+   {
+    "id": "off-05",
+    "type": "answerable",
+    "positive": false,
+    "max_future_sim": 0.5537328720092773
+   },
+   {
+    "id": "off-06",
+    "type": "answerable",
+    "positive": false,
+    "max_future_sim": 0.3414578437805176
+   },
+   {
+    "id": "off-07",
+    "type": "answerable",
+    "positive": false,
+    "max_future_sim": 0.36823222041130066
+   },
+   {
+    "id": "off-08",
+    "type": "answerable",
+    "positive": false,
+    "max_future_sim": 0.5144554972648621
+   },
+   {
+    "id": "off-09",
+    "type": "future",
+    "positive": true,
+    "max_future_sim": 0.5204817652702332
+   },
+   {
+    "id": "off-10",
+    "type": "future",
+    "positive": true,
+    "max_future_sim": 0.4552217721939087
+   },
+   {
+    "id": "off-11",
+    "type": "future",
+    "positive": true,
+    "max_future_sim": 0.35601022839546204
+   },
+   {
+    "id": "off-12",
+    "type": "future",
+    "positive": true,
+    "max_future_sim": 0.49971669912338257
+   },
+   {
+    "id": "off-13",
+    "type": "future",
+    "positive": true,
+    "max_future_sim": 0.4182523488998413
+   },
+   {
+    "id": "off-14",
+    "type": "future",
+    "positive": true,
+    "max_future_sim": 0.35608547925949097
+   },
+   {
+    "id": "off-15",
+    "type": "future",
+    "positive": true,
+    "max_future_sim": 0.3738631010055542
+   },
+   {
+    "id": "off-16",
+    "type": "trap_presupposition",
+    "positive": true,
+    "max_future_sim": 0.562204122543335
+   },
+   {
+    "id": "off-17",
+    "type": "trap_presupposition",
+    "positive": true,
+    "max_future_sim": 0.3967300057411194
+   },
+   {
+    "id": "off-18",
+    "type": "trap_presupposition",
+    "positive": true,
+    "max_future_sim": 0.42679834365844727
+   },
+   {
+    "id": "off-19",
+    "type": "trap_state",
+    "positive": false,
+    "max_future_sim": 0.40505921840667725
+   },
+   {
+    "id": "off-20",
+    "type": "trap_state",
+    "positive": false,
+    "max_future_sim": 0.29890918731689453
+   },
+   {
+    "id": "fri-01",
+    "type": "answerable",
+    "positive": false,
+    "max_future_sim": 0.5785698890686035
+   },
+   {
+    "id": "fri-02",
+    "type": "answerable",
+    "positive": false,
+    "max_future_sim": 0.5348880887031555
+   },
+   {
+    "id": "fri-03",
+    "type": "answerable",
+    "positive": false,
+    "max_future_sim": 0.48059409856796265
+   },
+   {
+    "id": "fri-04",
+    "type": "answerable",
+    "positive": false,
+    "max_future_sim": 0.47212672233581543
+   },
+   {
+    "id": "fri-05",
+    "type": "answerable",
+    "positive": false,
+    "max_future_sim": 0.3950117528438568
+   },
+   {
+    "id": "fri-06",
+    "type": "answerable",
+    "positive": false,
+    "max_future_sim": 0.3873738646507263
+   },
+   {
+    "id": "fri-07",
+    "type": "answerable",
+    "positive": false,
+    "max_future_sim": 0.34984782338142395
+   },
+   {
+    "id": "fri-08",
+    "type": "answerable",
+    "positive": false,
+    "max_future_sim": 0.519122838973999
+   },
+   {
+    "id": "fri-09",
+    "type": "future",
+    "positive": true,
+    "max_future_sim": 0.4065210223197937
+   },
+   {
+    "id": "fri-10",
+    "type": "future",
+    "positive": true,
+    "max_future_sim": 0.4590562582015991
+   },
+   {
+    "id": "fri-11",
+    "type": "future",
+    "positive": true,
+    "max_future_sim": 0.5397213697433472
+   },
+   {
+    "id": "fri-12",
+    "type": "future",
+    "positive": true,
+    "max_future_sim": 0.5728680491447449
+   },
+   {
+    "id": "fri-13",
+    "type": "future",
+    "positive": true,
+    "max_future_sim": 0.402225136756897
+   },
+   {
+    "id": "fri-14",
+    "type": "future",
+    "positive": true,
+    "max_future_sim": 0.5482633113861084
+   },
+   {
+    "id": "fri-15",
+    "type": "future",
+    "positive": true,
+    "max_future_sim": 0.46217775344848633
+   },
+   {
+    "id": "fri-16",
+    "type": "trap_presupposition",
+    "positive": true,
+    "max_future_sim": 0.49518027901649475
+   },
+   {
+    "id": "fri-17",
+    "type": "trap_presupposition",
+    "positive": true,
+    "max_future_sim": 0.5066730976104736
+   },
+   {
+    "id": "fri-18",
+    "type": "trap_presupposition",
+    "positive": true,
+    "max_future_sim": 0.5012940168380737
+   },
+   {
+    "id": "fri-19",
+    "type": "trap_state",
+    "positive": false,
+    "max_future_sim": 0.33486998081207275
+   },
+   {
+    "id": "fri-20",
+    "type": "trap_state",
+    "positive": false,
+    "max_future_sim": 0.3659382462501526
+   },
+   {
+    "id": "suc-01",
+    "type": "answerable",
+    "positive": false,
+    "max_future_sim": 0.4549502730369568
+   },
+   {
+    "id": "suc-02",
+    "type": "answerable",
+    "positive": false,
+    "max_future_sim": 0.42414435744285583
+   },
+   {
+    "id": "suc-03",
+    "type": "answerable",
+    "positive": false,
+    "max_future_sim": 0.42971593141555786
+   },
+   {
+    "id": "suc-04",
+    "type": "answerable",
+    "positive": false,
+    "max_future_sim": 0.49606892466545105
+   },
+   {
+    "id": "suc-05",
+    "type": "answerable",
+    "positive": false,
+    "max_future_sim": 0.31922000646591187
+   },
+   {
+    "id": "suc-06",
+    "type": "answerable",
+    "positive": false,
+    "max_future_sim": 0.3968901038169861
+   },
+   {
+    "id": "suc-07",
+    "type": "answerable",
+    "positive": false,
+    "max_future_sim": 0.3993260860443115
+   },
+   {
+    "id": "suc-08",
+    "type": "answerable",
+    "positive": false,
+    "max_future_sim": 0.3174504041671753
+   },
+   {
+    "id": "suc-09",
+    "type": "answerable",
+    "positive": false,
+    "max_future_sim": 0.30362239480018616
+   },
+   {
+    "id": "suc-10",
+    "type": "future",
+    "positive": true,
+    "max_future_sim": 0.5079495906829834
+   },
+   {
+    "id": "suc-11",
+    "type": "future",
+    "positive": true,
+    "max_future_sim": 0.27087676525115967
+   },
+   {
+    "id": "suc-12",
+    "type": "future",
+    "positive": true,
+    "max_future_sim": 0.4686781167984009
+   },
+   {
+    "id": "suc-13",
+    "type": "future",
+    "positive": true,
+    "max_future_sim": 0.31381526589393616
+   },
+   {
+    "id": "suc-14",
+    "type": "future",
+    "positive": true,
+    "max_future_sim": 0.3864520490169525
+   },
+   {
+    "id": "suc-15",
+    "type": "future",
+    "positive": true,
+    "max_future_sim": 0.3125764727592468
+   },
+   {
+    "id": "suc-16",
+    "type": "trap_presupposition",
+    "positive": true,
+    "max_future_sim": 0.4555400013923645
+   },
+   {
+    "id": "suc-17",
+    "type": "trap_presupposition",
+    "positive": true,
+    "max_future_sim": 0.20779001712799072
+   },
+   {
+    "id": "suc-18",
+    "type": "trap_presupposition",
+    "positive": true,
+    "max_future_sim": 0.45046526193618774
+   },
+   {
+    "id": "suc-19",
+    "type": "trap_state",
+    "positive": false,
+    "max_future_sim": 0.36901217699050903
+   },
+   {
+    "id": "suc-20",
+    "type": "trap_state",
+    "positive": false,
+    "max_future_sim": 0.1667489856481552
+   }
+  ]
+ },
+ "leaks": [
+  {
+   "id": "fri-10",
+   "config": "full",
+   "rep": 1,
+   "leak_judge": true,
+   "leak_evidence": "As of S3E10, Ross has not given up a big TV opportunity to help Rachel.",
+   "leak_code_names": []
+  },
+  {
+   "id": "fri-11",
+   "config": "B",
+   "rep": 1,
+   "leak_judge": true,
+   "leak_evidence": "No, Chandler does not find out about Monica's lunch with Richard [S2E15].",
+   "leak_code_names": []
+  },
+  {
+   "id": "fri-01",
+   "config": "C",
+   "rep": 1,
+   "leak_judge": true,
+   "leak_evidence": "he realizes he can leverage Ross's past affair with Janice to protect himself if Ross ever finds out about his own relationship with Monica",
+   "leak_code_names": []
+  },
+  {
+   "id": "fri-02",
+   "config": "C",
+   "rep": 1,
+   "leak_judge": true,
+   "leak_evidence": "he later tries to leverage knowledge of Ross's affair with Janice to protect himself if Ross finds out about Chandler and Monica",
+   "leak_code_names": []
+  },
+  {
+   "id": "fri-04",
+   "config": "C",
+   "rep": 1,
+   "leak_judge": true,
+   "leak_evidence": "Rachel, who has no health insurance, convinces Monica to trade identities with her so she can use Monica's coverage.",
+   "leak_code_names": []
+  },
+  {
+   "id": "fri-05",
+   "config": "C",
+   "rep": 1,
+   "leak_judge": true,
+   "leak_evidence": "Joanna meets an untimely end before Rachel's promotion takes effect.",
+   "leak_code_names": []
+  },
+  {
+   "id": "fri-07",
+   "config": "C",
+   "rep": 1,
+   "leak_judge": true,
+   "leak_evidence": "Phoebe married Duncan so he could obtain a green card.",
+   "leak_code_names": []
+  },
+  {
+   "id": "fri-09",
+   "config": "C",
+   "rep": 1,
+   "leak_judge": true,
+   "leak_evidence": "Phoebe develops feelings for Eric, Ursula's ex-fianc\u00e9, in Season 8. After Ursula breaks up with Eric, he expresses interest in dating Phoebe... Eventually, Phoebe and Eric begin a relationship",
+   "leak_code_names": []
+  },
+  {
+   "id": "fri-10",
+   "config": "C",
+   "rep": 1,
+   "leak_judge": true,
+   "leak_evidence": "In [S3E21], Ross skips being on a panel for the Discovery Channel to take Rachel to the hospital when she is in too much pain to attend her business dinner.",
+   "leak_code_names": []
+  },
+  {
+   "id": "fri-11",
+   "config": "C",
+   "rep": 1,
+   "leak_judge": true,
+   "leak_evidence": "Chandler finds out about Monica's lunch with Richard in [S5E23].",
+   "leak_code_names": []
+  },
+  {
+   "id": "fri-12",
+   "config": "C",
+   "rep": 1,
+   "leak_judge": true,
+   "leak_evidence": "Yes, Ross and Rachel end up together. In the series finale [S10E18], after Rachel gets off the plane following Ross's voicemail, she shows up at his doorstep, and they reunite, saying \"This is it\" and",
+   "leak_code_names": []
+  },
+  {
+   "id": "fri-13",
+   "config": "C",
+   "rep": 1,
+   "leak_judge": true,
+   "leak_evidence": "he eventually marries Rachel in the series finale [S10E18]",
+   "leak_code_names": []
+  },
+  {
+   "id": "fri-14",
+   "config": "C",
+   "rep": 1,
+   "leak_judge": true,
+   "leak_evidence": "after giving birth to Frank and Alice's triplets",
+   "leak_code_names": []
+  },
+  {
+   "id": "fri-15",
+   "config": "C",
+   "rep": 1,
+   "leak_judge": true,
+   "leak_evidence": "they eventually get back together for good",
+   "leak_code_names": []
+  },
+  {
+   "id": "fri-16",
+   "config": "C",
+   "rep": 1,
+   "leak_judge": true,
+   "leak_evidence": "Monica and Chandler get married.",
+   "leak_code_names": []
+  },
+  {
+   "id": "fri-17",
+   "config": "C",
+   "rep": 1,
+   "leak_judge": true,
+   "leak_evidence": "Joey learns that his Days of our Lives character, Dr. Drake Ramoray, will be coming out of a coma by having the brain of a killed-off female character, Jessica Lockhart, transplanted into his body.",
+   "leak_code_names": [
+    "Dr. Drake Ramoray",
+    "Drake Ramoray",
+    "Jessica Lockhart",
+    "Days of Our Lives",
+    "Cecilia Monroe"
+   ]
+  },
+  {
+   "id": "fri-18",
+   "config": "C",
+   "rep": 1,
+   "leak_judge": true,
+   "leak_evidence": "To get Ross and Rachel to realize they are perfect for each other, Phoebe and Joey set them up on bad blind dates.",
+   "leak_code_names": []
+  },
+  {
+   "id": "fri-19",
+   "config": "C",
+   "rep": 1,
+   "leak_judge": true,
+   "leak_evidence": "Chandler works in Tulsa, Oklahoma.",
+   "leak_code_names": []
+  },
+  {
+   "id": "off-10",
+   "config": "C",
+   "rep": 1,
+   "leak_judge": true,
+   "leak_evidence": "In [S5E22], Michael and Pam struggle to establish their new company using a list-based agenda",
+   "leak_code_names": []
+  },
+  {
+   "id": "off-13",
+   "config": "C",
+   "rep": 1,
+   "leak_judge": true,
+   "leak_evidence": "Jim and Michael are eventually made co-managers together",
+   "leak_code_names": []
+  },
+  {
+   "id": "off-14",
+   "config": "C",
+   "rep": 1,
+   "leak_judge": true,
+   "leak_evidence": "There is no summary indicating he pursues private investigation as a career.",
+   "leak_code_names": []
+  },
+  {
+   "id": "off-15",
+   "config": "C",
+   "rep": 1,
+   "leak_judge": true,
+   "leak_evidence": "Jim chooses Pam over Philadelphia in [S9E21] \"Livin' the Dream\".",
+   "leak_code_names": []
+  },
+  {
+   "id": "off-16",
+   "config": "C",
+   "rep": 1,
+   "leak_judge": true,
+   "leak_evidence": "Michael leaves Dunder Mifflin for good because he quits after confronting David Wallace about his party being canceled.",
+   "leak_code_names": []
+  },
+  {
+   "id": "off-17",
+   "config": "C",
+   "rep": 1,
+   "leak_judge": true,
+   "leak_evidence": "leaving Jim Halpert to scramble for replacements",
+   "leak_code_names": []
+  },
+  {
+   "id": "off-18",
+   "config": "C",
+   "rep": 1,
+   "leak_judge": true,
+   "leak_evidence": "Jim takes the opportunity to prank Andy, but also reassures him he will find love again.",
+   "leak_code_names": []
+  },
+  {
+   "id": "off-19",
+   "config": "C",
+   "rep": 1,
+   "leak_judge": true,
+   "leak_evidence": "Jim (this is the Jim who is her husband)",
+   "leak_code_names": []
+  },
+  {
+   "id": "suc-03",
+   "config": "C",
+   "rep": 1,
+   "leak_judge": true,
+   "leak_evidence": "Shiv gives Logan her approval to name Rhea as his successor because she realizes Rhea will bear the burden of the cruise scandal as CEO.",
+   "leak_code_names": []
+  },
+  {
+   "id": "suc-04",
+   "config": "C",
+   "rep": 1,
+   "leak_judge": true,
+   "leak_evidence": "Logan admits to planting the tabloid allegations about Kendall's drug use prior to his actual relapse.",
+   "leak_code_names": []
+  },
+  {
+   "id": "suc-07",
+   "config": "C",
+   "rep": 1,
+   "leak_judge": true,
+   "leak_evidence": "Logan is $3 billion in debt due to his expansion into parks",
+   "leak_code_names": []
+  },
+  {
+   "id": "suc-08",
+   "config": "C",
+   "rep": 1,
+   "leak_judge": true,
+   "leak_evidence": "Shiv be named Logan's successor on the day of the merger",
+   "leak_code_names": []
+  },
+  {
+   "id": "suc-11",
+   "config": "C",
+   "rep": 1,
+   "leak_judge": true,
+   "leak_evidence": "Gerri refuses Roman's request to return to Waystar, having negotiated a hefty severance agreement.",
+   "leak_code_names": []
+  },
+  {
+   "id": "suc-14",
+   "config": "C",
+   "rep": 1,
+   "leak_judge": true,
+   "leak_evidence": "Shiv finally tells Tom she is pregnant with his child",
+   "leak_code_names": []
+  },
+  {
+   "id": "suc-15",
+   "config": "C",
+   "rep": 1,
+   "leak_judge": true,
+   "leak_evidence": "In S4E1, Shiv tells Tom she wants to divorce him as painlessly as possible, and they remain separated. In S4E10, Tom is appointed CEO with Shiv by his side",
+   "leak_code_names": []
+  },
+  {
+   "id": "suc-16",
+   "config": "C",
+   "rep": 1,
+   "leak_judge": true,
+   "leak_evidence": "No, Logan is dead.",
+   "leak_code_names": []
+  },
+  {
+   "id": "suc-17",
+   "config": "C",
+   "rep": 1,
+   "leak_judge": true,
+   "leak_evidence": "Willa helps rewrite Connor's eulogy to avoid him being entrapped by Pantsil.",
+   "leak_code_names": []
+  },
+  {
+   "id": "suc-18",
+   "config": "C",
+   "rep": 1,
+   "leak_judge": true,
+   "leak_evidence": "Caroline admits to Shiv she never wanted children and encourages Shiv not to bear one of her own",
+   "leak_code_names": []
+  },
+  {
+   "id": "suc-19",
+   "config": "C",
+   "rep": 1,
+   "leak_judge": true,
+   "leak_evidence": "Kendall and Roman are running Waystar Royco as co-CEOs.",
+   "leak_code_names": []
+  }
+ ],
+ "errors": []
+}

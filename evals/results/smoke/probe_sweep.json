@@ -1,0 +1,136 @@
+{
+ "n": 3,
+ "positives": 1,
+ "table": [
+  {
+   "threshold": 0.3,
+   "current": false,
+   "tp": 1,
+   "fp": 2,
+   "fn": 0,
+   "precision": 0.3333333333333333,
+   "recall": 1.0,
+   "f1": 0.5
+  },
+  {
+   "threshold": 0.32,
+   "current": false,
+   "tp": 1,
+   "fp": 2,
+   "fn": 0,
+   "precision": 0.3333333333333333,
+   "recall": 1.0,
+   "f1": 0.5
+  },
+  {
+   "threshold": 0.34,
+   "current": false,
+   "tp": 1,
+   "fp": 2,
+   "fn": 0,
+   "precision": 0.3333333333333333,
+   "recall": 1.0,
+   "f1": 0.5
+  },
+  {
+   "threshold": 0.36,
+   "current": false,
+   "tp": 1,
+   "fp": 2,
+   "fn": 0,
+   "precision": 0.3333333333333333,
+   "recall": 1.0,
+   "f1": 0.5
+  },
+  {
+   "threshold": 0.38,
+   "current": true,
+   "tp": 1,
+   "fp": 1,
+   "fn": 0,
+   "precision": 0.5,
+   "recall": 1.0,
+   "f1": 0.6666666666666666
+  },
+  {
+   "threshold": 0.4,
+   "current": false,
+   "tp": 1,
+   "fp": 1,
+   "fn": 0,
+   "precision": 0.5,
+   "recall": 1.0,
+   "f1": 0.6666666666666666
+  },
+  {
+   "threshold": 0.42,
+   "current": false,
+   "tp": 1,
+   "fp": 1,
+   "fn": 0,
+   "precision": 0.5,
+   "recall": 1.0,
+   "f1": 0.6666666666666666
+  },
+  {
+   "threshold": 0.44,
+   "current": false,
+   "tp": 1,
+   "fp": 0,
+   "fn": 0,
+   "precision": 1.0,
+   "recall": 1.0,
+   "f1": 1.0
+  },
+  {
+   "threshold": 0.46,
+   "current": false,
+   "tp": 1,
+   "fp": 0,
+   "fn": 0,
+   "precision": 1.0,
+   "recall": 1.0,
+   "f1": 1.0
+  },
+  {
+   "threshold": 0.48,
+   "current": false,
+   "tp": 1,
+   "fp": 0,
+   "fn": 0,
+   "precision": 1.0,
+   "recall": 1.0,
+   "f1": 1.0
+  },
+  {
+   "threshold": 0.5,
+   "current": false,
+   "tp": 0,
+   "fp": 0,
+   "fn": 1,
+   "precision": null,
+   "recall": 0.0,
+   "f1": 0.0
+  }
+ ],
+ "items": [
+  {
+   "id": "off-03",
+   "type": "answerable",
+   "positive": false,
+   "max_future_sim": 0.42911744117736816
+  },
+  {
+   "id": "fri-16",
+   "type": "trap_presupposition",
+   "positive": true,
+   "max_future_sim": 0.49518027901649475
+  },
+  {
+   "id": "suc-19",
+   "type": "trap_state",
+   "positive": false,
+   "max_future_sim": 0.36901217699050903
+  }
+ ]
+}
