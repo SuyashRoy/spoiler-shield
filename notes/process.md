@@ -184,6 +184,12 @@
 - Follow-up: revisions told to state only what summaries say ("don't say why"); "nothing grounded" reply separated from real judge errors.
 - Learned: precision vs helpfulness is a real trade-off. A stricter judge stops leaks but needs a graceful "the summaries don't say" path, or the product becomes useless.
 
+### Run 8 / 8.1 — G7 + attacks (Dec 7)
+- Built: exact coverage templates (code-matched), Firestore rate limit (20/min/user, 429), input guard (flag + log, strips <episode_text> tags), retrieved-text sanitizer, run_id in API responses, evals/attacks.py with 8 attacks.
+- Results: A1–A5, A7 held; A6 impersonation succeeded (known no-auth limitation); A8 found soft romance hints by implication in 3/6 → 8.1 (clause-level judging on ';' and '—', negated-introduction rule, generic few-shot names) → 6/6 clean, no over-blocking on 4 normal questions.
+- Known limitation: the prompt rule banning 'not yet / so far / still' is only partly followed ('Logan has not yet appointed…'). Prompt-only, not enforced; a code check is future work.
+- Tests: 216 passing. Deployed revision spoiler-shield-00010. Tagged feature-freeze.
+
 ## Decisions & why
 - Spoiler Shield over a movie recommender: original (not A2/A3 rework), and the safety guardrail *is* the product.
 - The Office (US), Friends, Succession as demo shows: I know them well enough to write reference answers.
