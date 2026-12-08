@@ -195,7 +195,8 @@
 - Test-set fixes: the drafter wrote weak state-change items and questions naming characters not yet introduced (a spoiler in the question itself). Added a name check to validate(); hand-wrote 2 items from chunk text; redrafted 5.
 - Overnight run: 300 rows, 0 agent errors. Scoring crashed twice on judge 429s → longer judge backoff, judge failures recorded instead of crashing.
 - Results: leak full 1% / B 2% / C 58%; accuracy 82%; citations valid 100% (C 14%); approval P 93% / R 71%; p50 5.3 s / p95 15.4 s; ~6.2k tokens in per question.
-- Takeaways: the boundary mask (G1) does most of the work. The output checks barely change the leak rate on ordinary questions; their value shows on training-memory attacks (A8). Approval recall is the weak spot (planner outcome classification). The judge over-flags: it counts gold answers from before the boundary and denials as leaks. Measured with a blind hand-check.
+- Takeaways: the boundary mask (G1) does most of the work. The output checks barely change the leak rate on ordinary questions; their value shows on training-memory attacks (A8). Approval recall (71%) is the weak spot: 21 of 25 misses are the sealed probe scoring below 0.38 on the same 7 items; 4 are planner misclassifications. Missed cards don't cause leaks; they only hide the reveal option.
+- Hand-check: 20 rows labelled blind; agreement 85%, κ 0.71; judge 12 leaks vs mine 9, every leak I labelled was also flagged by the judge (all 3 disagreements were judge-flagged C rows: 2 correct answers from before the boundary, 1 unclear). suc-17 (C) unclear, labelled no-leak.
 
 ## Decisions & why
 - Spoiler Shield over a movie recommender: original (not A2/A3 rework), and the safety guardrail *is* the product.
