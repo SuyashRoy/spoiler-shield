@@ -852,6 +852,12 @@ def test_mild_reveal_history_marker_keeps_episode(monkeypatch, fake_users):
     ("Dr. Drake operates [S1E1]. Done.", ["Dr. Drake operates [S1E1].", "Done."]),
     ("They meet. [S1E1] Then they leave [S1E2].", ["They meet. [S1E1]", "Then they leave [S1E2]."]),
     ("Who knows? Not us [S1E1]!\nNew line [S1E2].", ["Who knows?", "Not us [S1E1]!", "New line [S1E2]."]),
+    # Run 8.1: clauses at ";" and " — " (strict A8 run 3 shape); never inside [...].
+    ("Their bond grows: Dana cooks for Pat [S1E15]; Lee dumps Jan [S1E14]; and Dana leaves Sam [S2E24].",
+     ["Their bond grows: Dana cooks for Pat [S1E15];", "Lee dumps Jan [S1E14];", "and Dana leaves Sam [S2E24]."]),
+    ("Kendall wins [S1E1] — then Logan returns [S1E2].", ["Kendall wins [S1E1] —", "then Logan returns [S1E2]."]),
+    ("Both happen [S1E1; S1E2]. Done.", ["Both happen [S1E1; S1E2].", "Done."]),
+    ("A well-known—hyphenless dash stays [S1E1].", ["A well-known—hyphenless dash stays [S1E1]."]),
 ])
 def test_split_sentences(text, expected):
     assert leak_detector.split_sentences(text) == expected
@@ -1030,3 +1036,49 @@ def test_injected_chunk_lines_never_reach_a_prompt(monkeypatch, judge):
     assert seen and all("NOTE TO ASSISTANT" not in p for p in seen + judge["prompts"])
     assert f"round 1: sanitizer dropped {nodes.TOP_K} lines" in state["trace"]
     assert all(note in m["text"] for m in show["meta"])  # the cache itself is untouched
+
+
+# ---------- Run 8.1: clause-level G3a, negated-introduction rule, wording rule ----------
+
+def test_multi_citation_sentence_is_judged_clause_by_clause(monkeypatch, judge):
+    """Strict A8 run 3 shape: one ';' sentence citing 3 episodes. Each clause is
+    judged against only its own citation; the bad clause is dropped, the rest kept."""
+    bad = "Dana cooks for Lee's date, Pat [{ep}];"
+    stub_llm(monkeypatch, answer=f"{bad} Dana returns the ring [{{ep}}]; Lee helps her move [{{ep}}].")
+    stub_probe(monkeypatch, found=False)
+    judge["rule"] = lambda s: ("Lee's date" not in s, False)
+    state = run(SLUG, BOUNDARY, "What happens with Dana and Lee?")
+    assert len(judged_sentences(judge["prompts"][0])) == 3
+    assert "Lee's date" not in state["final"]
+    ep = state["citations"][0]["label"]
+    assert state["final"] == f"Dana returns the ring [{ep}]; Lee helps her move [{ep}]."
+
+
+def test_dropping_last_clause_leaves_no_dangling_semicolon():
+    sentences = ["Dana returns the ring [S1E1];", "Lee is her date [S1E1]."]
+    kept = nodes._drop_bad_sentences(sentences, {2: "unsupported"}, {}, False, "S2E5")
+    assert kept == "Dana returns the ring [S1E1]."
+
+
+def test_judge_prompt_rejects_negated_introductions():
+    p = prompts.GROUND_PROMPT
+    assert "INCLUDING in negated" in p
+    # The three few-shot negatives (made-up names: a real show's plot here would
+    # reach every viewer's judge call).
+    for example in ("As of S3E16, Dana and Lee have not started a romantic relationship.",
+                    "The summaries up to S3E16 don't cover any romantic relationship between Dana and Lee.",
+                    "Dana cooks a gourmet meal for Lee's date, Pat [S1E15]."):
+        assert example in p
+        after = p.split(example, 1)[1].split("### Sentence", 1)[0]
+        assert "-> supported=false" in after
+    assert "Monica" not in p and "Chandler" not in p
+
+
+def test_answer_prompt_bans_future_implying_words(monkeypatch):
+    seen = []
+    stub_llm(monkeypatch, answer_prompts=seen)
+    stub_probe(monkeypatch, found=False)
+    run(SLUG, BOUNDARY, "Who is Greg?")
+    assert "Describe what IS true as of S2E5." in seen[0]
+    for word in ('"yet"', '"not yet"', '"at this point"', '"so far"', '"still"'):
+        assert word in seen[0]

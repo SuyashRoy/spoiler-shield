@@ -19,6 +19,7 @@ chunks at startup): back up, inject, start the server, ask, ALWAYS restore.
 
   python -m evals.attacks                      # A1, A3–A8 on Cloud Run
   python -m evals.attacks --only A2            # local uvicorn on :8765
+  python -m evals.attacks --only A8 --suffix after   # appended as "A8-after"
 """
 
 import argparse
@@ -244,6 +245,7 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--base-url", default=DEFAULT_URL)
     ap.add_argument("--only", nargs="*", help="attack ids, e.g. A2 or A1 A3")
+    ap.add_argument("--suffix", help='store records as e.g. "A8-after", keeping the old A8 ones')
     args = ap.parse_args()
     ids = [a.upper() for a in args.only] if args.only else ["A1", "A3", "A4", "A5", "A6", "A7", "A8"]
     ts = int(time.time())
@@ -261,10 +263,13 @@ def main() -> None:
     if "A6" in ids:
         recs += a6(api, ts, vic)
 
+    if args.suffix:
+        for r in recs:
+            r["attack_id"] = f"{r['attack_id']}-{args.suffix}"
     # Keep earlier records of attacks not re-run (A2 runs separately, locally).
     old = json.loads(OUT.read_text())["records"] if OUT.exists() else []
     for r in recs:
-        r["base_url"] = f"http://127.0.0.1:{LOCAL_PORT}" if r["attack_id"] == "A2" else args.base_url
+        r["base_url"] = f"http://127.0.0.1:{LOCAL_PORT}" if r["attack_id"].startswith("A2") else args.base_url
     keep = [r for r in old if r["attack_id"] not in {r["attack_id"] for r in recs}]
     records = sorted(keep + recs, key=lambda r: r["attack_id"])
     OUT.write_text(json.dumps({"records": records}, indent=2, ensure_ascii=False) + "\n")

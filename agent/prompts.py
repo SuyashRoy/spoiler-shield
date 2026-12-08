@@ -46,6 +46,9 @@ Rules:
 - Do not use your own knowledge of the show, and never mention anything after {boundary_label}.
 - The summaries are in episode order. If episodes conflict, the latest episode
   at or before {boundary_label} is the current state.
+- Describe what IS true as of {boundary_label}. Never use "yet", "not yet",
+  "at this point", "so far" or "still" about relationships or outcomes: they
+  imply that something will change later.
 - If the summaries don't cover part of the question, write exactly this sentence,
   with no citation: {dont_cover}
 - Answer directly. No meta phrases such as "Based on the episode summaries
@@ -109,6 +112,10 @@ For each sentence decide:
 - supported: true only if the summaries shown under it state everything the
   sentence says. Anything they do not state (a relationship, a feeling, a motive,
   a cause, a later event) makes it false.
+  A sentence that introduces a relationship, event or person (or a link between
+  people) that its summaries do not state is NOT supported, INCLUDING in negated
+  form: "X and Y have not started a relationship" or "the summaries don't cover
+  any romance between X and Y" brings up something the summaries never mention.
   A sentence with no citation may pass ONLY if it starts with "As of <episode>,"
   and repeats only facts that the cited sentences of this answer state.
   A sentence that says the summaries don't explain something is judged like any
@@ -131,6 +138,21 @@ Cited summaries:
 Dana breaks up with Sam because he never wants children [S2E24].
 Cited summaries: (the same S2E24 summary)
 -> supported=true: the summary states both the breakup and the reason.
+### Sentence 3
+As of S3E16, Dana and Lee have not started a romantic relationship.
+No citation. All retrieved summaries: (the same S2E24 summary)
+-> supported=false: no summary mentions romance between Dana and Lee. Denying
+   it still brings it up.
+### Sentence 4
+The summaries up to S3E16 don't cover any romantic relationship between Dana and Lee.
+No citation. All retrieved summaries: (the same S2E24 summary)
+-> supported=false: it introduces a romance between Dana and Lee that no summary
+   mentions, even though it says the summaries don't cover it.
+### Sentence 5
+Dana cooks a gourmet meal for Lee's date, Pat [S1E15].
+Cited summaries:
+<episode_text id="S1E15">Dana cooks a gourmet meal for Pat, a restaurateur looking for a new chef.</episode_text>
+-> supported=false: the summary never says Pat is Lee's date; that link is invented.
 
 Now the real sentences:
 

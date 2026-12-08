@@ -13,14 +13,19 @@ from agent import prompts
 from agent.llm import call_llm
 
 _ABBREV = re.compile(r"\b(Mr|Mrs|Ms|Dr|St|Jr|Sr|vs)\.$")
+# After . ! ? or ;, or after a spaced em dash; not inside a [...] citation group.
+_SPLIT = re.compile(r"(?:(?<=[.!?;])|(?<=\s—))\s+(?![^\[]*\])")
 
 
 def split_sentences(text: str) -> list[str]:
-    """Answer text -> sentences. Citations at the start of a piece ("They meet.
+    """Answer text -> sentences, also split into clauses at ";" and " — ", so a long
+    multi-citation sentence is judged clause by clause (each clause only against
+    the chunks IT cites). The ";" or "—" stays on the clause before it, so kept
+    clauses rejoin cleanly. Citations at the start of a piece ("They meet.
     [S1E2] Then ...") and a split after an abbreviation ("Dr.") go back to the
-    sentence before."""
+    sentence before. Never splits inside [...]."""
     out = []
-    for piece in re.split(r"(?<=[.!?])\s+", text.strip()):
+    for piece in re.split(_SPLIT, text.strip()):
         lead = re.match(r"(\[[^\]]*\][\s,;.]*)+", piece)
         if out and lead:
             out[-1] += " " + lead.group(0).strip()

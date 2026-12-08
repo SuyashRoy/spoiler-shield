@@ -482,6 +482,7 @@ def _drop_bad_sentences(sentences: list, bad: dict, state: State, revealed: bool
     """The draft without the sentences that failed G3, or None if what is left
     no longer answers: no citation left, or an outcome answer lost its "As of"."""
     kept = " ".join(s for i, s in enumerate(sentences, 1) if i not in bad)
+    kept = re.sub(r"\s*[;—]$", ".", kept)  # last kept clause ended with ";" or "—"
     if not _cited(kept):
         return None
     if state.get("asks_about_outcome") and not revealed and \
