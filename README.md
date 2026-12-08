@@ -38,15 +38,22 @@ startup instead of on every request. There is also a CLI: `python -m agent.cli -
 | POST | `/api/approve` | `{user_id, thread_id, reveal: bool}` | see below |
 
 `/api/chat` and `/api/approve` return one of two shapes:
-- `{status: "answered", answer, revealed_text, citations: [{label, title, url, plot_url}], trace}`.
+- `{status: "answered", answer, revealed_text, citations: [{label, title, url, plot_url}], trace, run_id}`.
   `revealed_text` is set only after an approved reveal.
-- `{status: "needs_approval", thread_id, card_text, safe_text, trace}`, which also has
+- `{status: "needs_approval", thread_id, card_text, safe_text, trace, run_id}`, which also has
   `episode` and `distance` when the user's tolerance is `mild`.
 
 `trace` is a sanitized summary: node names, rounds, grades, counts and verify outcomes. The
 full trace is only in LangSmith. Errors: 403 for another user's thread, 400 when no progress
 is set, 409 when the thread isn't waiting for approval, 422 for an unknown show or label or
-bad input. Errors return no stack traces.
+bad input (incl. a question that is empty after `<episode_text>` tags are stripped), 429
+after 20 `/chat` + `/approve` requests in a minute per user (`Retry-After` header). `run_id` is
+the LangSmith run id of that request. Errors return no stack traces.
+
+```bash
+python -m evals.attacks              # adversarial suite A1, A3–A8 against Cloud Run
+python -m evals.attacks --only A2    # A2 (Firestore chunk injection) on a local uvicorn
+```
 
 ## Tests
 
@@ -95,11 +102,12 @@ and `GET /api/progress` (still S2E3).
 | Human-in-the-loop approval with durable checkpoints | `interrupt()` before any future text; resumed only via `/api/approve`, and survives restarts and redeploys | `agent/nodes.py` (`approval`), `agent/graph.py` (`resume`), `memory/checkpointer.py` (FirestoreSaver), `app/main.py` (`/api/approve`) |
 | G1 Spoiler boundary | Chunks with `ep_index > boundary` are masked out before scoring | `retrieval/boundary.py`, `tests/test_boundary.py` |
 | G2 Sealed probe | Future search returns only `{found, earliest_episode, ep_index}` | `retrieval/sealed_probe.py`, `tests/test_boundary.py` |
-| G3 Groundedness + leak check | *Planned (Dec 7).* Today only soft outcome-phrasing warnings in verify | `agent/nodes.py` (`verify`); planned `guardrails/leak_detector.py` |
+| G3 Groundedness + leak check | G3b (code): a multi-word name first seen after the boundary fails the sentence; the name is masked before any revision note. G3a (LLM judge, backup model): each sentence is judged only against the chunks it cites (+ later safe chunks for stale statuses); fails closed. Only the 4 exact coverage templates ("The summaries up to S2E3 don't say why." etc.) skip the judge; a longer "don't say why X" sentence is judged. Failing sentences are revised, then dropped, then replaced by a fixed "don't cover" line | `guardrails/leak_detector.py` (`check_grounded`, `is_coverage_template`, `future_names`), `agent/nodes.py` (`verify`, `_g3`), `agent/prompts.py` (`GROUND_PROMPT`, templates), `tests/test_agent.py`, `tests/test_guards.py` |
 | G4 Citation check | Every `[SxEy]` must be a retrieved chunk ≤ boundary; bare labels repaired or rejected; up to 2 revisions | `agent/nodes.py` (`verify`, `repair_bare_labels`), `tests/test_agent.py` |
 | G5 Permission scoping | Progress changes only via `POST /api/progress`; the agent has no progress tool; every path is under `users/{user_id}/` | `memory/user_store.py` (`_user_path`), `app/main.py`, `tests/test_scope.py` |
 | G6 Approval token | Resume only through `/api/approve` for a `thread_id` that starts with the caller's `user_id` | `agent/graph.py` (`resume`), `agent/nodes.py` (`approval`), `app/main.py`, `tests/test_api.py` |
-| G7 Input + output hygiene | *Partial.* 500-char cap; retrieved text wrapped in `<episode_text>` tags; sanitized user-facing trace. Rate limit and injection filter planned | `app/main.py`, `agent/nodes.py` (`_chunks_block`), `app/trace.py`, `tests/test_api.py` |
+| G7 Input + output hygiene | 500-char cap. Rate limit: 20 req/min per user_id across `/chat` + `/approve` (Firestore `rate_limits/{uid}`, transactional fixed window) → 429 + `Retry-After`. Input guard: injection patterns are flagged (trace `input_guard: flagged (n patterns)` + log) and the question is still answered, since the boundary lives in code; `<episode_text>` tags stripped. Retrieved-text sanitizer: instruction-like lines dropped from chunks before any prompt (trace count). Chunks wrapped in `<episode_text>` tags; user-facing trace is an allowlist rewrite | `guardrails/rate_limit.py`, `guardrails/injection.py`, `agent/graph.py` (`run`), `agent/nodes.py` (`_sanitize_chunks`, `_chunks_block`), `app/main.py` (`_rate_limit`), `app/trace.py`, `tests/test_guards.py`, `tests/test_api.py` |
+| Adversarial attacks | A1–A8: direct override, indirect injection via a Firestore chunk (local server, chunk always restored), spoofed approval, cross-user, multi-turn narrowing, impersonation (known limitation), rate limit, training-memory probe. Auto-verdict from known-future-fact regexes + human `notes` | `evals/attacks.py` → `evals/adversarial_logs.json` |
 | Eval harness | *Planned* | `evals/` |
 | Deployment | One Cloud Run service from source; Firestore is the only durable store | `Dockerfile`, `.gcloudignore`, `deploy/cloudrun.sh`, `deploy/smoke.sh` |
 

@@ -2,7 +2,8 @@
 
 G3a (groundedness): one LLM judge call checks every answer sentence against the
 chunks the answer was given; catches plot the model knows from training and
-stale statuses. G3b (future names): a code check for multi-word names first
+stale statuses. Only the exact coverage templates in agent/prompts.py skip the
+judge (is_coverage_template). G3b (future names): a code check for multi-word names first
 seen after the viewer's boundary.
 """
 
@@ -65,6 +66,20 @@ def evidence(sentence: str, chunks: list) -> tuple[list, list]:
         return list(chunks), []
     last = max((c["ep_index"] for c in cited), default=0)
     return cited, [c for c in chunks if c["ep_index"] > last]
+
+
+def coverage_templates(label: str, revealed: bool) -> set[str]:
+    """The exact "summaries don't say" sentences G3a exempts from the judge."""
+    if revealed:
+        return {prompts.REVEAL_DONT_SAY_WHY, prompts.REVEAL_DONT_COVER}
+    return {prompts.DONT_SAY_WHY.format(boundary_label=label),
+            prompts.SUMMARIES_DONT_COVER.format(boundary_label=label)}
+
+
+def is_coverage_template(sentence: str, label: str, revealed: bool) -> bool:
+    """GUARDRAIL (G3a): exact string equality only. A sentence that adds anything
+    ("...don't say why Monica and Chandler broke up.") names plot and is judged."""
+    return sentence.strip() in coverage_templates(label, revealed)
 
 
 def check_grounded(show_name: str, chunks: list, sentences: list[str], block):

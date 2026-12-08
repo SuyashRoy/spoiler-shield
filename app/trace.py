@@ -39,6 +39,9 @@ def _line(line: str, mild: bool) -> str | None:
     m = re.match(rf"(round \d+|reveal): retrieved {_LABELS}", line)
     if m:
         return f"{m[1]}: retrieved {_count(m[2])} chunks"
+    m = re.match(r"(input_guard: flagged \(\d+ patterns\)|(round \d+|reveal): sanitizer dropped \d+ lines)$", line)
+    if m:
+        return m[0]
     m = re.match(r"(round \d+): no new chunks, stopping$", line)
     if m:
         return m[0]

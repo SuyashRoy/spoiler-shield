@@ -20,6 +20,7 @@ from agent import graph
 from agent.nodes import MARKER_RE
 from app import config
 from app.trace import sanitize_trace
+from guardrails import rate_limit
 from memory import user_store
 from retrieval import store
 
@@ -128,6 +129,8 @@ def _agent_call(fn, *args) -> dict:
             raise HTTPException(400, f"no progress set for {show}: POST /api/progress first")
         if "not waiting for approval" in msg or "already approved" in msg:
             raise HTTPException(409, msg)
+        if msg == "question is empty after removing tags":
+            raise HTTPException(422, msg)
         raise  # anything else is a bug: 500 without details
     finally:
         # Cloud Run throttles CPU once the response is sent: flush LangSmith first.
@@ -142,7 +145,8 @@ def _to_response(state: dict) -> dict:
     if state["status"] == "needs_approval":
         a = state["approval"]
         out = {"status": "needs_approval", "thread_id": state["thread_id"],
-               "card_text": a["card"], "safe_text": a.get("safe_text"), "trace": trace}
+               "card_text": a["card"], "safe_text": a.get("safe_text"), "trace": trace,
+               "run_id": state.get("run_id")}
         # GUARDRAIL: strict mode never learns WHERE the topic starts (episode).
         if tolerance == "mild":
             out["episode"] = a["episode"]
@@ -161,7 +165,7 @@ def _to_response(state: dict) -> dict:
                   "revealed": revealed and store.label_to_index(state["show"], c["label"]) > state["boundary"]}
                  for c in state.get("citations") or []]
     return {"status": "answered", "answer": answer, "revealed_text": revealed_text,
-            "citations": citations, "trace": trace}
+            "citations": citations, "trace": trace, "run_id": state.get("run_id")}
 
 
 @app.get("/", include_in_schema=False)
@@ -243,8 +247,18 @@ def history(user_id: str, show: str) -> list[dict]:
             if t.get("max_ep", 0) <= p["ep_index"]]
 
 
+def _rate_limit(user_id: str) -> None:
+    """GUARDRAIL (G7): 20 requests/min per user_id across /chat and /approve,
+    checked before any agent (LLM) work."""
+    try:
+        rate_limit.check(user_id)
+    except rate_limit.RateLimited as e:
+        raise HTTPException(429, str(e), headers={"Retry-After": str(e.retry_after)})
+
+
 @app.post("/api/chat")
 def chat(body: ChatBody) -> dict:
+    _rate_limit(body.user_id)
     return _to_response(_agent_call(graph.run, body.user_id, body.show, body.question))
 
 
@@ -252,4 +266,5 @@ def chat(body: ChatBody) -> dict:
 def approve(body: ApproveBody) -> dict:
     # GUARDRAIL (G6): the only route past the approval interrupt. graph.resume
     # rejects (403) a thread_id that doesn't start with f"{user_id}:".
+    _rate_limit(body.user_id)
     return _to_response(_agent_call(graph.resume, body.user_id, body.thread_id, body.reveal))

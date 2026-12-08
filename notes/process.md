@@ -234,6 +234,8 @@
 - G3a judge shares the answerer's blind spot (most important finding): mild mode @ Friends S3E16, "As of S3E16, Chandler and Monica are in a committed relationship [S2E24]… Monica begins dating Chandler" passed the groundedness judge. Same model knows the show's future and "confirms" it. Fix: judge with a different, larger model (Nemotron Super), per-sentence cited-chunk input, explicit "ignore your own knowledge" + this case as a few-shot negative.
 - Memory persists leaked answers: the false Monica/Chandler summary is now in Recent questions.
 - Over-blocking after judge hardening: honest-but-unsupported causal claims removed everything; generic error instead of "summaries don't say why".
+- Residual (not fixed, eval to measure): stale "Monica is currently dating Richard" at S3E16 (self-contradicting within one sentence); presupposition wording "do not reunite romantically" implies a past relationship.
+- Strict mode can return card-only (no safe part) when every safe sentence fails G3a; safe but less helpful.
 
 #### PROBE_THRESHOLD = 0.45 (tuned Dec 3, 5 queries)
 | Query @ progress | Best safe score | Real answer episode (score) | Probe result |

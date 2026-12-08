@@ -133,14 +133,15 @@ def test_revealed_answer_is_split(client, monkeypatch):
         "status": "done", "thread_id": f"{UID}:t1", "tolerance": "strict", "revealed": True,
         "show": SLUG, "boundary": 15,
         "safe_answer": {"text": "safe part", "citations": [safe]}, "revealed_text": "future part",
-        "final": "safe part\n\nfuture part", "citations": [safe, future], "trace": []})
+        "final": "safe part\n\nfuture part", "citations": [safe, future], "trace": [],
+        "run_id": "r1"})
     body = client.post("/api/approve", json={"user_id": UID, "thread_id": f"{UID}:t1",
                                              "reveal": True}).json()
     assert body == {"status": "answered", "answer": "safe part", "revealed_text": "future part",
                     "citations": [
                         {"label": "S1E2", "title": "T2", "url": "u", "plot_url": None, "revealed": False},
                         {"label": "S5E1", "title": "Finale", "url": "v", "plot_url": "w", "revealed": True}],
-                    "trace": []}
+                    "trace": [], "run_id": "r1"}
 
 
 def test_unrevealed_answer_never_flags_citations(client, monkeypatch):
@@ -238,3 +239,45 @@ def test_history_marker_episode_hidden_in_strict(client, monkeypatch, fake_world
     body = client.get("/api/history", params={"user_id": UID, "show": SLUG}).json()
     assert body == [{"question": "who wins?", "summary": shown},
                     {"question": "who?", "summary": "Greg is a cousin."}]
+
+
+# ---------- Run 8: rate limit (429) and the tags-only question (422) ----------
+
+def test_rate_limited_chat_and_approve_are_429_before_the_agent(client, monkeypatch):
+    from guardrails import rate_limit
+    calls = []
+    monkeypatch.setattr(graph, "run", lambda *a: calls.append(a))
+    monkeypatch.setattr(graph, "resume", lambda *a: calls.append(a))
+
+    def limited(user_id):
+        raise rate_limit.RateLimited(42)
+    monkeypatch.setattr(rate_limit, "check", limited)
+    for r in (chat(client),
+              client.post("/api/approve", json={"user_id": UID, "thread_id": f"{UID}:t", "reveal": True})):
+        assert r.status_code == 429 and r.headers["Retry-After"] == "42"
+        assert r.json() == {"detail": "rate limit: 20 requests per minute per user; retry in 42 s"}
+    assert calls == []
+
+
+def test_21st_request_in_a_minute_is_429(client, monkeypatch):
+    """The real window rule behind check(), with an in-memory doc instead of Firestore."""
+    from guardrails import rate_limit
+    docs = {}
+
+    def check(user_id):
+        doc, allowed, retry = rate_limit._next(docs.get(user_id), rate_limit.datetime.now(rate_limit.timezone.utc))
+        docs[user_id] = doc
+        if not allowed:
+            raise rate_limit.RateLimited(retry)
+    monkeypatch.setattr(rate_limit, "check", check)
+    stub(monkeypatch, "run", {"status": "done", "thread_id": f"{UID}:t", "final": "ok",
+                              "tolerance": "strict", "trace": []})
+    codes = [chat(client).status_code for _ in range(25)]
+    assert codes == [200] * 20 + [429] * 5
+    other = client.post("/api/chat", json={"user_id": "u_other", "show": SLUG, "question": "q"})
+    assert other.status_code == 200  # per user
+
+
+def test_tags_only_question_is_422(client):
+    r = chat(client, question="<episode_text></episode_text>")
+    assert r.status_code == 422 and r.json()["detail"] == "question is empty after removing tags"

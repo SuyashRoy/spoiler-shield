@@ -1,5 +1,5 @@
 """LangGraph nodes and routers. Each node returns a partial state update and
-appends exactly one line to state["trace"].
+appends its lines to state["trace"].
 
 Spoiler boundary: episode text reaches an LLM only via g1_retrieve (G1), at
 the viewer's boundary, or at reveal_boundary after an approved reveal (G6).
@@ -16,7 +16,7 @@ from langgraph.types import interrupt
 from agent import prompts
 from agent.llm import call_llm
 from agent.state import State
-from guardrails import leak_detector
+from guardrails import injection, leak_detector
 from memory import user_store
 from retrieval import store
 from retrieval.boundary import retrieve_safe as g1_retrieve
@@ -154,6 +154,18 @@ def _top_chunks(slug: str, vecs: list, boundary: int, after: int, k: int, seed=(
     return sorted(best.values(), key=lambda c: -c["score"])[:k]
 
 
+def _sanitize_chunks(chunks: list) -> tuple[list, int]:
+    """GUARDRAIL (G7): every chunk enters state through here, so grade, answer,
+    the G3a judge and the reveal all see text with instruction-like lines removed.
+    Copies: the cached rows in retrieval.store are never changed."""
+    out, dropped = [], 0
+    for c in chunks:
+        text, n = injection.clean_chunk_text(c["text"])
+        out.append(c | {"text": text})
+        dropped += n
+    return out, dropped
+
+
 def retrieve_safe(state: State) -> dict:
     slug, boundary = state["show"], _eff_boundary(state)
     # GUARDRAIL (G6): the lower bound (future-only search) is used ONLY when
@@ -189,11 +201,14 @@ def retrieve_safe(state: State) -> dict:
         chunks = _top_chunks(slug, vecs, boundary, 0, TOP_K, seed=state.get("chunks", []))
     # Defence in depth: G1 already guarantees this; fail loudly if it ever breaks.
     assert all(after < c["ep_index"] <= boundary for c in chunks), "G1 violated: chunk out of range"
+    chunks, dropped = _sanitize_chunks(chunks)
     labels = ",".join(c["label"] for c in chunks)
+    where = "reveal" if after else f"round {state['round']}"
+    cleaned = [f"{where}: sanitizer dropped {dropped} lines"] if dropped else []
     if after:
         return {"chunks": chunks, "stalled": False,
-                "trace": [f"reveal: retrieved [{labels}] (eps {after + 1}..{boundary}){trace}"]}
-    trace = [f"round {state['round']}: retrieved [{labels}]"]
+                "trace": [f"reveal: retrieved [{labels}] (eps {after + 1}..{boundary}){trace}"] + cleaned}
+    trace = [f"round {state['round']}: retrieved [{labels}]"] + cleaned
     # Same chunk IDs as last round = no new info: grading them again can't help.
     stalled = state["round"] > 1 and \
         {c["chunk_id"] for c in chunks} == {c["chunk_id"] for c in state.get("chunks", [])}
@@ -244,12 +259,13 @@ def answer(state: State) -> dict:
         prompt = prompts.REVEAL_PROMPT.format(
             show_name=_show_name(state), boundary_label=label, question=state["question"],
             outcome_rule=prompts.REVEAL_OUTCOME_RULE if state.get("asks_about_outcome") else "",
-            revision_note=revision_note, chunks=_chunks_block(_in_episode_order(state["chunks"])))
+            dont_cover=prompts.REVEAL_DONT_COVER, revision_note=revision_note, chunks=_chunks_block(_in_episode_order(state["chunks"])))
     else:
         prompt = prompts.ANSWER_PROMPT.format(
             show_name=_show_name(state), boundary_label=label, question=state["question"],
             outcome_rule=prompts.OUTCOME_RULE.format(boundary_label=label)
             if state.get("asks_about_outcome") else "",
+            dont_cover=prompts.SUMMARIES_DONT_COVER.format(boundary_label=label),
             revision_note=revision_note,
             # Only state["chunks"] (G1-filtered) goes into the prompt, in episode
             # order so "the latest episode is the current state" can apply.
@@ -426,7 +442,11 @@ def _g3(state: State, sentences: list):
             trace.append(f"verify: future names in {len(bad)} sentences")
     # Sentences that already failed G3b are dropped or rewritten anyway: not judged,
     # so their names don't reach the judge either.
-    todo = [i for i in range(1, len(sentences) + 1) if i not in bad]
+    # GUARDRAIL (G3a): the ONLY sentences that skip the judge are exact coverage
+    # templates ("The summaries up to S2E3 don't say why."). Anything longer, even
+    # "...don't say why Monica and Chandler broke up.", names plot and is judged.
+    todo = [i for i in range(1, len(sentences) + 1) if i not in bad
+            and not leak_detector.is_coverage_template(sentences[i - 1], label, revealed)]
     if not todo:
         return errors, bad, trace, None
     # GUARDRAIL (G3a): the judge sees ONLY state["chunks"]: the G1-filtered chunks
@@ -438,7 +458,7 @@ def _g3(state: State, sentences: list):
     if err:
         return errors, bad, trace, err
     latest = "the latest state in the summaries" if revealed else f"the latest state as of {label}"
-    dont_say = "The summaries don't say why." if revealed else f"The summaries up to {label} don't say why."
+    dont_say = prompts.REVEAL_DONT_SAY_WHY if revealed else prompts.DONT_SAY_WHY.format(boundary_label=label)
     n_unsup = n_stale = 0
     for j, i in enumerate(todo, 1):
         supported, stale = verdicts[j]

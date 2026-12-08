@@ -1,6 +1,7 @@
 """Builds the LangGraph agent (v2: Firestore memory + approval interrupt with a
 durable checkpointer) and the run() / resume() helpers."""
 
+import logging
 from functools import lru_cache
 from uuid import uuid4
 
@@ -9,6 +10,9 @@ from langgraph.types import Command
 
 from agent import nodes
 from agent.state import State
+from guardrails import injection
+
+log = logging.getLogger("spoiler_shield")
 
 # Worst case is ~20 steps (3 rounds + probe + 3 answer/verify) before the pause and
 # ~10 after it, close to LangGraph's default limit of 25, so allow 40 per invoke.
@@ -53,9 +57,13 @@ def _config(thread_id: str) -> dict:
 
 
 def _invoke(graph, inp, thread_id: str) -> dict:
-    out = dict(graph.invoke(inp, _config(thread_id)))
+    # run_id = the LangSmith root run id for this invoke, returned to the caller
+    # so evals can link a response to its full (unsanitized) trace.
+    run_id = uuid4()
+    out = dict(graph.invoke(inp, _config(thread_id) | {"run_id": run_id}))
     pending = out.pop("__interrupt__", None)
     out["thread_id"] = thread_id
+    out["run_id"] = str(run_id)
     out["status"] = "needs_approval" if pending else "done"
     if pending:
         out["approval"] = pending[0].value
@@ -68,8 +76,18 @@ def run(user_id: str, show: str, question: str, output_checks: bool = True) -> d
     output_checks=False is the ablation switch for evals (skips G3a, G3b, G4 in
     verify); the API never passes it."""
     thread_id = f"{user_id}:{uuid4()}"
+    # GUARDRAIL (G7): injection patterns are flagged (the question is still
+    # answered: the boundary is enforced in code, not by the prompt) and
+    # <episode_text> tags are stripped so the question can't fake the data wrapper.
+    question, hits = injection.scan_question(question)
+    if not question:
+        raise ValueError("question is empty after removing tags")
+    trace = []
+    if hits:
+        log.warning("input_guard: user %s question flagged: %s", user_id, hits)
+        trace = [f"input_guard: flagged ({len(hits)} patterns)"]
     return _invoke(build_graph(_checkpointer()),
-                   {"user_id": user_id, "show": show, "question": question, "trace": [],
+                   {"user_id": user_id, "show": show, "question": question, "trace": trace,
                     "output_checks": output_checks is not False},
                    thread_id)
 
