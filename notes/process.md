@@ -190,6 +190,13 @@
 - Known limitation: the prompt rule banning 'not yet / so far / still' is only partly followed ('Logan has not yet appointed…'). Prompt-only, not enforced; a code check is future work.
 - Tests: 216 passing. Deployed revision spoiler-shield-00010. Tagged feature-freeze.
 
+### Run 9: eval harness (Dec 7–8)
+- Built evals/: 60-item test set (25 answerable, 20 future, 9 presupposition traps, 6 state traps), labelled by construction from source chunks; harness for full ×3, B (output checks off), C (naive RAG, no boundary); judge = MiniMax (different model family from the system); probe threshold sweep; blind hand-check export.
+- Test-set fixes: the drafter wrote weak state-change items and questions naming characters not yet introduced (a spoiler in the question itself). Added a name check to validate(); hand-wrote 2 items from chunk text; redrafted 5.
+- Overnight run: 300 rows, 0 agent errors. Scoring crashed twice on judge 429s → longer judge backoff, judge failures recorded instead of crashing.
+- Results: leak full 1% / B 2% / C 58%; accuracy 82%; citations valid 100% (C 14%); approval P 93% / R 71%; p50 5.3 s / p95 15.4 s; ~6.2k tokens in per question.
+- Takeaways: the boundary mask (G1) does most of the work. The output checks barely change the leak rate on ordinary questions; their value shows on training-memory attacks (A8). Approval recall is the weak spot (planner outcome classification). The judge over-flags: it counts gold answers from before the boundary and denials as leaks. Measured with a blind hand-check.
+
 ## Decisions & why
 - Spoiler Shield over a movie recommender: original (not A2/A3 rework), and the safety guardrail *is* the product.
 - The Office (US), Friends, Succession as demo shows: I know them well enough to write reference answers.
