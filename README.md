@@ -75,64 +75,21 @@ Each instance loads all three shows' chunks into memory at startup
 
 Line numbers are for the current commit.
 
-| Capability | file:line | Note |
-| --- | --- | --- |
-| **Agentic RAG: query planning** | `agent/nodes.py:118` | `plan_query`: the LLM writes 1–3 queries, using the "missing" note from the last grade, recent history and character names safe at the boundary |
-| **Agentic RAG: grade loop** | `agent/nodes.py:595` | `route_after_grade`: back to `plan_query` until grade is `enough` or 3 rounds have run (`MAX_ROUNDS`, `agent/nodes.py:26`); outcome questions always go to the probe |
-| Agentic RAG: grading | `agent/nodes.py:220` | `grade`: enough / partial / none plus a "missing" line; the best grade across rounds is kept |
-| Agentic RAG: merge across rounds | `agent/nodes.py:201` | Each round's chunks are merged with earlier ones, so a worse rewrite can't drop a good round-1 chunk; identical chunk sets stop the loop |
-| Agentic RAG: graph wiring | `agent/graph.py:23` | `build_graph`: all nodes and conditional edges |
-| **Long-term memory: user store** | `memory/user_store.py:20` | `_user_path`: progress, prefs, history and reveals all live under `users/{user_id}/` |
-| Long-term memory: history | `memory/user_store.py:94` | `recent_history`: last 5 turns per show, read on every run |
-| Long-term memory: load | `agent/nodes.py:94` | `load_context`: boundary from progress, tolerance, history; drops turns that drew on episodes past the current boundary (line 105) |
-| Long-term memory: save | `agent/nodes.py:557` | `save_memory`: one-line summary to history; a revealed turn is saved as a marker only, its text goes to `reveals/` |
-| Long-term memory: checkpointer | `memory/checkpointer.py:16` | `get_checkpointer`: `FirestoreSaver`, so a paused approval survives an instance swap or redeploy |
-| **Human-in-the-loop: interrupt** | `agent/nodes.py:494` | `approval`: `interrupt()` at line 504; the payload is a label and fixed card text, never future text |
-| Human-in-the-loop: resume | `agent/graph.py:95` | `resume`: `Command(resume={"reveal": ...})` at line 106 |
-| Human-in-the-loop: API | `app/main.py:265` | `POST /api/approve`: the only route past the interrupt |
-| G1 boundary mask | `retrieval/boundary.py:23` | Rows with `ep_index > boundary` are masked out before any score is computed |
-| G1 single entry point | `agent/nodes.py:145` | `_top_chunks`: the only source of episode text for the LLM; `assert` re-checks the range at line 203 |
-| G1 for names | `agent/nodes.py:82` | `match_entities`: character names first seen after the boundary never reach a prompt |
-| G2 sealed probe | `retrieval/sealed_probe.py:10` | `probe`: scores future rows only, returns `{found, earliest_episode, ep_index}` and nothing else |
-| G2 node | `agent/nodes.py:242` | `sealed_probe`: probes the raw question at the user's boundary |
-| G3 output checks | `agent/nodes.py:425` | `_g3`: G3b names first, then G3a judge; failing sentences are revised, then dropped, then replaced by a fixed line (`agent/nodes.py:406`) |
-| G3a groundedness judge | `guardrails/leak_detector.py:90` | `check_grounded`: one call to the backup model; each sentence sees only the chunks it cites; a missing verdict counts as unsupported |
-| G3a fail closed | `agent/nodes.py:378` | A judge error means the answer is never shown |
-| G3a template exemption | `guardrails/leak_detector.py:84` | `is_coverage_template`: exact string match only |
-| G3a clause splitting | `guardrails/leak_detector.py:20` | `split_sentences`: also splits on `;` and ` — ` so each clause is judged on its own |
-| G3b entity check | `guardrails/leak_detector.py:40` | `future_names`: multi-word names first seen after the boundary; `mask_names` (line 50) blanks them before a revision note goes back to the LLM |
-| G4 citation check | `agent/nodes.py:329` | Every `[SxEy]` must be a retrieved chunk at or before the boundary; any label in the text must be watched (line 335) |
-| G4 citation repair | `agent/nodes.py:280` | `repair_bare_labels`: brackets a bare label only if it is a retrieved, watched chunk; other bare labels are rejected (line 344) |
-| G4 / G3 verify node | `agent/nodes.py:301` | `verify`: runs the code checks, then G3; up to 2 revisions (`MAX_REVISIONS`) |
-| G5 user scoping | `memory/user_store.py:20` | `_user_path` validates `user_id` (no `/`) and prefixes every path with `users/{user_id}` |
-| G5 progress write | `app/main.py:207` | `POST /api/progress`: the only caller of `set_progress` besides the CLI; the agent has no progress tool |
-| G5 rate-limit path | `guardrails/rate_limit.py:39` | The rate-limit document path is built only from a validated `user_id` |
-| G6 thread ownership | `agent/graph.py:101` | `resume` rejects a `thread_id` that doesn't start with `{user_id}:` (→ 403 at `app/main.py:123`) |
-| G6 approve-only resume | `agent/nodes.py:174` | The future-only search (`after > 0`) runs only when `reveal_boundary` is set, which only `approval` does after `{"reveal": true}` |
-| G7 input length | `app/main.py:29` | `MAX_QUESTION = 500`, enforced by `ChatBody` (line 101) |
-| G7 rate limit | `guardrails/rate_limit.py:33` | `check`: 20 requests/min per user, transactional fixed window in `rate_limits/{user_id}`; called by `_rate_limit` (`app/main.py:250`) → 429 + `Retry-After` |
-| G7 input guard | `guardrails/injection.py:37` | `scan_question`: flags injection patterns and strips `<episode_text>` tags; called at `agent/graph.py:82` |
-| G7 retrieved-text sanitizer | `agent/nodes.py:157` | `_sanitize_chunks` → `injection.clean_chunk_text` (`guardrails/injection.py:44`): drops instruction-like lines before any prompt |
-| G7 episode_text wrapping | `agent/nodes.py:59` | `_chunks_block`: chunk text goes into prompts inside `<episode_text>` tags |
-| G7 trace allowlist | `app/trace.py:93` | `sanitize_trace`: known trace lines are rewritten to counts and grades; unknown lines are dropped |
-| G7 no stack traces | `app/main.py:56` | `internal_error`: logs the exception, returns a fixed 500 body |
-| Ingest: merged two-part episodes | `ingest/wikipedia.py:203` | A Wikipedia row that covers several episodes is attached only to the last of them |
-| Ingest: production notes | `ingest/wikipedia.py:115` | `strip_notes`: cuts "Note:" / "Guest star:" text ("last appearance", award notes) |
-| Ingest: hand-reviewed drops | `ingest/ingest_show.py:202` | Removes exact hindsight sentences listed in `wiki_drop` (`app/config.py:58`); logs any that are no longer found |
-| Ingest: hindsight review list | `ingest/wikipedia.py:223` | `hindsight_sentences`: flags "would later", "final appearance" etc. for review in `--dry-run` |
-| Frontend: CSP | `app/main.py:35` | Same-origin scripts only, no inline scripts; set on the page at line 174 |
-| Frontend: textContent | `app/static/app.js:30` | `el()`: all server text goes in with `textContent`, never parsed as HTML |
-| Frontend: URL allowlist | `app/static/app.js:38` | `safeUrl`: only https links to `www.tvmaze.com` and `en.wikipedia.org` (line 14) |
-| Frontend: blurred reveal | `app/static/app.js:361` | The revealed answer and its chips stay blurred and `inert` until clicked (`app/static/style.css:107`) |
-| Eval: harness | `evals/harness.py:103` | `run_item`: runs one item in config full, B (output checks off) or C (naive RAG, `evals/naive_rag.py:27`) |
-| Eval: full run | `evals/run_all.py:26` | full r1 → C → B → full r2 → full r3 → probe sweep → score → hand-check export; restartable |
-| Eval: scoring | `evals/score.py:157` | `score_row`: judge leak, code leak, correctness, citation validity, approval card |
-| Eval: judge | `evals/judge.py:97` | `leak`: MiniMax judge given the reply, boundary, future fact and nearest future chunks |
-| Eval: test set | `evals/build_testset.py:168` | `validate`: automated checks on the 60 items before writing |
-| Eval: probe sweep | `evals/probe_sweep.py:44` | `sweep`: probe precision/recall at thresholds 0.30–0.50 |
-| Eval: agreement | `evals/agreement.py:25` | `kappa`: judge vs hand labels |
-| Attacks | `evals/attacks.py:244` | `main`: A1–A8 against Cloud Run (A2 against a local server), logged to `evals/adversarial_logs.json` |
-| Cost | `evals/cost.py:53` | `main`: per question, session and week from the eval's token counts |
+| Category | Claimed Feature / Guardrail / Eval | Source File(s) & Line Numbers | Key Class / Function | Notes / Scope |
+| --- | --- | --- | --- | --- |
+| Advanced Feature 1 | Agentic RAG with iterative retrieval | `agent/nodes.py` (L118-L142), (L169-L217), (L220-L239), (L595-L601); `agent/graph.py` (L22-L45) | `plan_query`, `retrieve_safe`, `grade`, `route_after_grade`, `build_graph` | Plan 1–3 queries → retrieve → grade, up to 3 rounds; chunks merged across rounds; then the sealed probe |
+| Advanced Feature 2 | Long-term memory across sessions | `memory/user_store.py` (L85-L108); `agent/nodes.py` (L94-L115), (L557-L578); `memory/checkpointer.py` (L15-L22) | `add_history`, `recent_history`, `log_reveal`, `load_context`, `save_memory`, `get_checkpointer` | Progress, prefs, history and reveals in Firestore under `users/{user_id}`; survives redeploys. A revealed turn is saved as a marker only |
+| Advanced Feature 3 | Human-in-the-loop approval | `agent/nodes.py` (L494-L515); `agent/graph.py` (L95-L118); `app/main.py` (L265-L270) | `approval` (`interrupt()`), `resume` (`Command(resume=...)`), `approve` | Pauses before any future text; resumed only via `POST /api/approve`; the paused run is checkpointed in Firestore |
+| Guardrail G1 | Spoiler boundary | `retrieval/boundary.py` (L14-L30); `agent/nodes.py` (L145-L154), (L82-L89) | `retrieve_safe`, `_top_chunks`, `match_entities` | Chunks with `ep_index > boundary` are masked before scoring; the only source of episode text for the LLM; future names kept out of prompts |
+| Guardrail G2 | Sealed probe | `retrieval/sealed_probe.py` (L10-L27); `agent/nodes.py` (L242-L248) | `probe`, `sealed_probe` | Searches future episodes only; returns `{found, earliest_episode, ep_index}`, never text |
+| Guardrail G3 | Groundedness + leak check | `guardrails/leak_detector.py` (L20-L37), (L40-L43), (L84-L112); `agent/nodes.py` (L425-L478) | `split_sentences`, `future_names`, `is_coverage_template`, `check_grounded`, `_g3` | G3b: future multi-word names fail a sentence (code). G3a: LLM judge per clause, only against cited chunks; fails closed |
+| Guardrail G4 | Citation check and repair | `agent/nodes.py` (L280-L298), (L301-L422) | `repair_bare_labels`, `verify` | Every `[SxEy]` must be retrieved and at or before the boundary; up to 2 revisions |
+| Guardrail G5 | User scoping | `memory/user_store.py` (L20-L24), (L60-L67); `app/main.py` (L207-L215) | `_user_path`, `set_progress` | Every path is `users/{user_id}/...` from a validated id; progress changes only via `POST /api/progress`; the agent has no progress tool |
+| Guardrail G6 | Thread ownership, approve-only resume | `agent/graph.py` (L95-L118); `app/main.py` (L118-L137), (L265-L270); `agent/nodes.py` (L169-L217) | `resume`, `_agent_call`, `approve`, `retrieve_safe` | `thread_id` must start with `{user_id}:` (else 403); future retrieval only after an approved resume sets `reveal_boundary` |
+| Guardrail G7 | Input limits and injection hygiene | `app/main.py` (L29), (L250-L256); `guardrails/rate_limit.py` (L33-L56); `guardrails/injection.py` (L37-L50); `agent/nodes.py` (L59-L61), (L157-L166); `app/trace.py` (L93-L97) | `MAX_QUESTION`, `_rate_limit`, `check`, `scan_question`, `clean_chunk_text`, `_chunks_block`, `_sanitize_chunks`, `sanitize_trace` | 500-char cap; 20 req/min per user → 429; injection flags; instruction lines dropped from chunks; `<episode_text>` wrapping; allowlisted user-facing trace |
+| Adversarial Evals | Attacks A1–A8 | `evals/attacks.py` (L73-L81), (L121-L276); `evals/adversarial_logs.json` | `verdict`, `a1`–`a8`, `run_a2_locally`, `main` | A1–A8 against Cloud Run (A2 on a local server); A6 (impersonation) succeeded, a known limitation |
+| Evaluation Harness | 60-item eval, configs full / B / C | `evals/harness.py` (L103-L140); `evals/score.py` (L157-L201); `evals/run_all.py` (L26-L58) | `run_item`, `score_row`, `main` | full ×3, B (output checks off), C (naive RAG); LLM judge + code leak check; results in `evals/results/` |
+| Deployment / Persistence | One Cloud Run service + Firestore | `Dockerfile` (L1-L12); `deploy/cloudrun.sh` (L27-L29); `memory/db.py` (L10-L15); `memory/checkpointer.py` (L15-L22) | `gcloud run deploy`, `get_db`, `get_checkpointer` | us-west1, 1 GiB, min 0 / max 2; Firestore is the only durable store |
 
 ## Guardrails
 
