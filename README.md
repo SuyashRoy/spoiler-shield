@@ -1,4 +1,4 @@
-# spoiler-shield
+# Spoiler Shield
 
 Spoiler Shield answers questions about *The Office* (US), *Friends* and *Succession*
 using only the episodes you have already watched. Every fact in an answer cites the
@@ -6,6 +6,9 @@ episode it came from. When the answer lies past your progress, it asks before re
 anything from later episodes.
 
 **Live:** https://spoiler-shield-wjcizbmyra-uw.a.run.app
+**"Leak rate 1% vs 58% for naive RAG, 100% valid citations, 82% accuracy (60-item eval)"**
+**"Built solo for USC CSCI 599 (Agentic AI), Fall 2026"**
+**"The live demo runs on NVIDIA's free hosted models, so it may be unavailable if NVIDIA has an outage."**
 
 ## Architecture
 
