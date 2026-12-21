@@ -1,14 +1,27 @@
 # Spoiler Shield
+[![Tests](https://github.com/SuyashRoy/spoiler-shield/actions/workflows/tests.yml/badge.svg)](https://github.com/SuyashRoy/spoiler-shield/actions/workflows/tests.yml)
+[![Live demo](https://img.shields.io/badge/demo-live-brightgreen?logo=googlecloud&logoColor=white)](https://spoiler-shield-wjcizbmyra-uw.a.run.app)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+![Spoiler leak rate](https://img.shields.io/badge/spoiler%20leak%20rate-1%25%20(vs%2058%25%20naive%20RAG)-brightgreen)
+
+![Python](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)
+![LangGraph](https://img.shields.io/badge/LangGraph-1C3C3C?logo=langchain&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)
+![Cloud Run](https://img.shields.io/badge/Cloud%20Run-4285F4?logo=googlecloud&logoColor=white)
+![Firestore](https://img.shields.io/badge/Firestore-FFCA28?logo=firebase&logoColor=black)
+![NVIDIA NIM](https://img.shields.io/badge/NVIDIA%20NIM-76B900?logo=nvidia&logoColor=white)
+![LangSmith](https://img.shields.io/badge/LangSmith-tracing-1C3C3C?logo=langchain&logoColor=white)
 
 Spoiler Shield answers questions about *The Office* (US), *Friends* and *Succession*
 using only the episodes you have already watched. Every fact in an answer cites the
 episode it came from. When the answer lies past your progress, it asks before revealing
 anything from later episodes.
 
-**Live:** https://spoiler-shield-wjcizbmyra-uw.a.run.app
-**"Leak rate 1% vs 58% for naive RAG, 100% valid citations, 82% accuracy (60-item eval)"**
-**"Built solo for USC CSCI 599 (Agentic AI), Fall 2026"**
-**"The live demo runs on NVIDIA's free hosted models, so it may be unavailable if NVIDIA has an outage."**
+## Headlines
+1. **Live:** https://spoiler-shield-wjcizbmyra-uw.a.run.app
+2. **Leak rate 1% vs 58% for naive RAG, 100% valid citations, 82% accuracy (60-item eval)**
+3. **Built solo for USC CSCI 599 (Agentic AI), Fall 2026**
+4. **The live demo runs on NVIDIA's free hosted models, so it may be unavailable if NVIDIA has an outage.**
 
 ## Architecture
 
